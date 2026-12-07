@@ -10,3 +10,9 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Düzeltme:** Şeritteki açıklama ve panel sekmesi gövdesi artık yalnızca giriş animasyonuyla değişiyor (çıkış yok). Şeridin arka planı daha opak (0.78 → 0.92); arkadaki pencere yazısı okunmayı bozmuyor.
 - **Test:** tsc + next build temiz; 1280×720'de tur iki kez baştan sona: 13/13 karede açıklama görünür.
 - **Ek:** `shot-tour.js` dil verilince sessionStorage'ı temizliyor (yoksa tur ikinci yüklemede oynamıyordu, test yanıltıyordu) ve `W`/`H` ortam değişkenleriyle ekran boyutu alıyor.
+
+### 2. Tur yarıda kesilince ada gizli ya da yarım cümleyle kalıyordu
+- **Sorun:** Ziyaretçi tura "Control ile gizle" sahnesinde dokunursa ada gizli kalıyordu (geri getirmenin yolu Control olduğunu bilmiyor). "Bas-konuş" sahnesinde dokunursa adanın girişinde yarım cümle ("Toplantıda ne…") kalıyordu.
+- **Düzeltme:** Tur gerçekten oynarken durdurulursa ada geri gelir ve giriş temizlenir.
+- **Test:** tsc + build temiz. Yeni `shot-tour.js … stop` senaryosu: konuşurken durdur → giriş boş ✓; gizliyken durdur → ada görünür ✓. Normal tur baştan sona oynadı.
+- **Ayrıca kontrol edildi, sorun yok:** 390 px mobil sayfa; masaüstünde konsol hatası yok.

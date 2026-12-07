@@ -293,13 +293,19 @@ export function Desktop() {
 
   // ---- the tour: a scripted minute that drives the real UI; any real touch hands control back
   const stopTour = useCallback(() => {
+    const wasRunning = !!tourAbort.current;
     tourAbort.current?.abort();
     tourAbort.current = null;
     setCaption(null);
     setKeys(null);
     setListening(false);
     setGhost((g) => ({ ...g, on: false }));
-  }, []);
+    if (wasRunning) {
+      // Stopped mid-scene: don't leave the island hidden or a half-spoken sentence in its input.
+      setDraft('');
+      toggleHidden(false);
+    }
+  }, [toggleHidden]);
 
   const playTour = useCallback(() => {
     stopTour();

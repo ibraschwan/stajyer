@@ -31,6 +31,26 @@ app.whenReady().then(async () => {
       console.log(at, cap);
       await shot(`t${String(at).padStart(2, '0')}`);
     }
+  } else if (mode === 'stop') {
+    // Stop the tour mid-scene (while listening, then while the island is hidden) and check nothing is left behind.
+    const waitFor = async (cond, ms = 90000) => {
+      for (const t = Date.now(); Date.now() - t < ms; await sleep(100)) if (await js(cond)) return true;
+      return false;
+    };
+    const stop = () => js(`document.querySelector('.tourbar button').click()`);
+    console.log('listening seen:', await waitFor(`!!document.querySelector('.isl-heard span:not(.dim):not(.isl-bars)')`));
+    await stop();
+    await sleep(800);
+    console.log('after stop while talking → draft empty:', await js(`(document.querySelector('.isl-input input')?.value ?? '') === '' && !document.querySelector('.isl-heard')`));
+    await shot('stop-talk');
+    await js(`document.querySelector('[data-target="menu-apple"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+    await sleep(200);
+    await js(`[...document.querySelectorAll('.mi')].find(b => b.textContent.match(/Demoyu izle|Watch the demo/)).click()`);
+    console.log('hidden seen:', await waitFor(`getComputedStyle(document.querySelector('.island-slide')).opacity < 0.2`));
+    await stop();
+    await sleep(1200);
+    console.log('after stop while hidden → island visible:', await js(`getComputedStyle(document.querySelector('.island-slide')).opacity > 0.9`));
+    await shot('stop-hidden');
   } else {
     await sleep(2500);
     // a real-looking pointerdown can't be synthesized as trusted, so stop the tour via its button
