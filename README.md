@@ -113,9 +113,17 @@ Token'lar `src/renderer/styles/tokens.css` içinde: koyu cam panel, açık giri�
 
 `web/` bir Next.js (React, TypeScript, `motion`) uygulamasıdır ve statik olarak dışa aktarılır (`web/out`, her yerde barındırılabilir). Sayfa bir tanıtım sayfası değil, tarayıcıda çalışan bir Mac masaüstüdür: menü çubuğu, çentikteki Stajyer adası, masaüstü simgeleri, Dock ve sürüklenebilir pencereler (Tablolar, Toplantı, Ayarlar, Nasıl çalışır, İndir). Adaya yazılan soru kurallı bir demo "beyni" (`web/lib/brain.ts`) ile cevaplanır; gösterilen adımlar gerçekten tıklanınca deterministik olarak işaretlenir (uygulamadaki adım takibiyle aynı). Telefonlarda sade bir sayfa gösterilir.
 
+- **Gerçekçi macOS:** Apple menüsü (Stajyer hakkında, Ayarlar, Demoyu izle, Dil, Demoyu sıfırla), odaktaki uygulamanın menüleri (bir menü açıkken diğerlerinin üstüne gelince geçer), Pencere menüsünde açık pencereler, küçült/büyüt düğmeleri, Dock'u gizle, tam ekran.
+- **Stajyer Ayarları:** macOS Sistem Ayarları düzeninde; uygulamanın gerçek ayarlarını gösterir. "Adım takibi" sayfasında bu sayfada yapılan her tıklamanın canlı kaydı var.
+- **Menü çubuğu paneli:** Sor, Toplantı, Gösterme, Takip, Ajan ve Kısayollar sekmeleri.
+- **Kendi kendine oynayan tur:** ilk ziyarette bir dakikalık tur gerçek arayüzü gerçek tıklamalarla kullanır (tablo → ⌘⏎ → gösterme → bas-konuş → toplantı notları → ajan → takip kaydı → Control ile gizleme). Ziyaretçi herhangi bir yere dokununca tur durur. Kod: `web/components/tour.ts`.
+- **Diller:** Türkçe, English, Português (Brasil), Español, Deutsch, Français, Italiano, 日本語, 简体中文. Metinler `web/lib/locales/` altında; Türkçe kaynak, diğerleri ona göre tiplenir (eksik anahtar derleme hatası verir). Dil tarayıcıdan seçilir, menü çubuğundaki 🌐 menüsünden değişir.
+
 ```bash
 npm run web:dev     # http://localhost:4174
 npm run web:build   # web/out
+electron scripts/shot-tour.js http://localhost:4174/ .context/tour tour [dil]   # turun ekran görüntüleri
+electron scripts/shot-tour.js http://localhost:4174/ .context/ui ui [dil]       # menüler, panel, ayarlar
 ```
 
-GitHub ve indirme bağlantıları `web/components/os.tsx` içindeki `GITHUB_URL` / `RELEASES_URL`'dedir (şimdilik yer tutucu).
+GitHub ve indirme bağlantıları `web/components/links.ts` içindedir (şimdilik yer tutucu).

@@ -1,0 +1,69 @@
+// Screenshots of the stajyer.app site.  electron scripts/shot-tour.js <url> <outPrefix> [tour|ui] [lang]
+//   tour: lets the self-playing demo run and captures it every few seconds
+//   ui:   stops the tour and opens menus, the Stajyer panel and Settings pages
+const { app, BrowserWindow } = require('electron');
+const fs = require('node:fs');
+const [url, prefix, mode = 'tour', lang] = process.argv.slice(2).filter((a) => !a.startsWith('--') && a !== '.');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+app.disableHardwareAcceleration();
+app.whenReady().then(async () => {
+  const win = new BrowserWindow({ width: 1440, height: 900, show: false, webPreferences: { offscreen: true } });
+  win.webContents.on('console-message', (e) => {
+    const { level, message } = e;
+    console.log('console:', level, String(message).slice(0, 300));
+  });
+  if (lang) {
+    await win.loadURL(url);
+    await win.webContents.executeJavaScript(`localStorage.setItem('stajyer.lang', '${lang}')`);
+  }
+  await win.loadURL(url);
+  const js = (code) => win.webContents.executeJavaScript(code);
+  const shot = async (name) => {
+    const img = await win.webContents.capturePage();
+    fs.writeFileSync(`${prefix}-${name}.png`, img.toPNG());
+    console.log('saved', name);
+  };
+  const t0 = Date.now();
+  if (mode === 'tour') {
+    for (const at of [3, 7, 11, 15, 19, 23, 28, 33, 38, 42, 46, 50, 55]) {
+      await sleep(at * 1000 - (Date.now() - t0));
+      const cap = await js(`document.querySelector('.tb-cap')?.textContent || '-'`);
+      console.log(at, cap);
+      await shot(`t${String(at).padStart(2, '0')}`);
+    }
+  } else {
+    await sleep(2500);
+    // a real-looking pointerdown can't be synthesized as trusted, so stop the tour via its button
+    await js(`document.querySelector('.tourbar button')?.click()`);
+    await sleep(600);
+    const down = (sel) => js(`document.querySelector('${sel}').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+    await down('[data-target="menu-apple"]');
+    await sleep(300);
+    await js(`[...document.querySelectorAll('.mi-wrap')].find(w => w.textContent.match(/Dil|Language|Idioma|Sprache|Langue|Lingua|言語|语言/))?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`);
+    await sleep(300);
+    await shot('1-apple');
+    await down('[data-target="menu-apple"]');
+    await down('[data-target="menubar-lang"]');
+    await sleep(300);
+    await shot('2-lang');
+    await down('[data-target="menubar-lang"]');
+    await down('[data-target="menubar-stajyer"]');
+    await sleep(400);
+    await shot('3-panel');
+    await js(`document.querySelector('[data-target="pn-tracking"]').click()`);
+    await sleep(300);
+    await shot('4-panel-track');
+    await js(`document.querySelector('[data-target="pn-settings"]').click()`);
+    await sleep(900);
+    await shot('5-settings-general');
+    for (const p of ['shortcuts', 'agents', 'instructions', 'permissions', 'tracking', 'about']) {
+      await js(p === 'about' ? `document.querySelector('.sys-me').click()` : `document.querySelector('[data-target="set-${p}"]').click()`);
+      await sleep(500);
+      await shot(`6-settings-${p}`);
+    }
+    await down('[data-target="menu-window"]');
+    await sleep(300);
+    await shot('7-window-menu');
+  }
+  app.quit();
+});

@@ -1,66 +1,147 @@
 'use client';
 
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { type AppId, type Reply, type Step, SUGGESTIONS, think } from '@/lib/brain';
-import { About, Download, Meeting, Settings, Sheets } from './apps';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type AppId, type Reply, type Step, suggestions, think } from '@/lib/brain';
+import { useLang } from '@/lib/i18n';
+import { LANGS } from '@/lib/strings';
+import { About, Download, InfoBox, Meeting, Sheets } from './apps';
+import { DEFAULT_PREFS, DemoCtx, type LogEntry, type Prefs, recording } from './ctx';
 import { Island, type Turn } from './Island';
-import { DesktopIcons, Dock, MenuBar, Notification, Pointer, Wallpaper, Window, type WinState } from './os';
+import { Apple } from './icons';
+import { GITHUB_URL } from './links';
+import { type MenuDef, MenuBar } from './MenuBar';
+import { DesktopIcons, Dock, Ghost, Keycaps, Notification, Pointer, TourBar, Wallpaper, Window, type WinState } from './os';
+import { SettingsApp } from './SettingsApp';
+import { runTour, TOUR_STEPS, type TourApi } from './tour';
 
-const TITLES: Record<AppId, string> = {
-  sheets: 'Tablolar — Q1 Bütçesi',
-  meeting: 'Toplantı — Ürün planlama',
-  about: 'Nasıl çalışır',
-  download: 'Stajyer’i indir',
-  settings: 'Stajyer Ayarları',
-};
+const APPS: AppId[] = ['sheets', 'meeting', 'about', 'download', 'settings', 'info'];
 
 // Default window frames, relative to the viewport.
-function frames(W: number, H: number): Record<AppId, Omit<WinState, 'open' | 'z'>> {
+function frames(W: number, H: number): Record<AppId, Pick<WinState, 'x' | 'y' | 'w' | 'h'>> {
   const cx = (w: number) => Math.max(16, Math.round((W - w) / 2));
+  const sw = Math.min(860, W - 40);
   return {
     sheets: { w: Math.min(760, W - 40), h: Math.min(500, H - 330), x: cx(Math.min(760, W - 40)) - 60, y: Math.max(230, Math.round(H * 0.26)) },
     meeting: { w: Math.min(820, W - 40), h: Math.min(470, H - 320), x: cx(Math.min(820, W - 40)) + 40, y: Math.max(226, Math.round(H * 0.25)) },
     about: { w: Math.min(640, W - 40), h: Math.min(600, H - 250), x: Math.max(24, Math.round(W * 0.1)), y: Math.max(130, Math.round(H * 0.15)) },
     download: { w: 380, h: 430, x: cx(380) + 120, y: Math.max(220, Math.round(H * 0.24)) },
-    settings: { w: Math.min(640, W - 40), h: 440, x: cx(Math.min(640, W - 40)) + 30, y: Math.max(220, Math.round(H * 0.24)) },
+    settings: { w: sw, h: Math.min(600, H - 190), x: cx(sw) - 20, y: Math.max(110, Math.round(H * 0.13)) },
+    info: { w: 300, h: 260, x: cx(300), y: Math.max(160, Math.round(H * 0.22)) },
   };
 }
 
-const APPS: AppId[] = ['sheets', 'meeting', 'about', 'download', 'settings'];
+// "⌘ ⏎", "⌥ Space": the same notation the shortcut recorder writes.
+function comboOf(e: KeyboardEvent) {
+  const mods = [e.ctrlKey && '⌃', e.altKey && '⌥', e.shiftKey && '⇧', e.metaKey && '⌘'].filter(Boolean);
+  const key = e.code === 'Space' ? 'Space' : e.key === 'Enter' ? '⏎' : e.code.replace(/^Key|^Digit/, '');
+  return [...mods, key].join(' ');
+}
+
+const now = (locale: string) => new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 export function Desktop() {
+  const { t, lang, setLang } = useLang();
   const [wins, setWins] = useState<Record<AppId, WinState> | null>(null);
   const z = useRef(1);
   const [islandOpen, setIslandOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [draft, setDraft] = useState('');
   const [turn, setTurn] = useState<Turn | null>(null);
-  const [chips, setChips] = useState<string[]>(SUGGESTIONS);
+  const [chips, setChips] = useState<string[]>([]);
   const [guide, setGuide] = useState<{ steps: Step[]; idx: number } | null>(null);
   const [tick, setTick] = useState<{ x: number; y: number; k: number } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [notif, setNotif] = useState(false);
+  const [notif, setNotif] = useState<'start' | 'end' | null>(null);
+  const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const [settingsPage, setSettingsPage] = useState('general');
+  const [meetingLive, setMeetingLive] = useState(true);
+  const [dockHidden, setDockHidden] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  // tour
+  const [caption, setCaption] = useState<string | null>(null);
+  const [tourStep, setTourStep] = useState(0);
+  const [keys, setKeys] = useState<{ caps: string[]; held?: string } | null>(null);
+  const [ghost, setGhost] = useState({ x: 0, y: 0, on: false, click: 0 });
+  const tourAbort = useRef<AbortController | null>(null);
   const streamTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const tRef = useRef(t);
+  tRef.current = t;
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
+  const guideRef = useRef(guide);
+  guideRef.current = guide;
+
+  const setPrefs = useCallback((patch: Partial<Prefs>) => setPrefsState((p) => ({ ...p, ...patch })), []);
+  const addLog = useCallback((text: string) => {
+    if (!prefsRef.current.tracking) return;
+    setLog((l) => [{ k: Date.now() + Math.random(), time: now(tRef.current.locale), text }, ...l].slice(0, 40));
+  }, []);
+
+  const appName = useCallback((a: AppId | null) => {
+    const n = tRef.current.appName;
+    return a === 'sheets' ? n.sheets : a === 'meeting' ? n.meeting : a ? n.stajyer : n.finder;
+  }, []);
+  const winName = useCallback((a: AppId) => tRef.current.titles[a] || appName(a), [appName]);
 
   useEffect(() => {
     const f = frames(window.innerWidth, window.innerHeight);
-    setWins(Object.fromEntries(APPS.map((a) => [a, { ...f[a], open: false, z: 0 }])) as Record<AppId, WinState>);
-    const t = setTimeout(() => setNotif(true), 900);
-    return () => clearTimeout(t);
+    setWins(Object.fromEntries(APPS.map((a) => [a, { ...f[a], open: false, min: false, zoom: false, z: 0 }])) as Record<AppId, WinState>);
   }, []);
 
-  const focus = useCallback((a: AppId) => setWins((w) => (w ? { ...w, [a]: { ...w[a], z: ++z.current } } : w)), []);
-  const open = useCallback((a: AppId) => setWins((w) => (w ? { ...w, [a]: { ...w[a], open: true, z: ++z.current } } : w)), []);
-  const close = useCallback((a: AppId) => setWins((w) => (w ? { ...w, [a]: { ...w[a], open: false } } : w)), []);
-  const move = useCallback((a: AppId, x: number, y: number) => setWins((w) => (w ? { ...w, [a]: { ...w[a], x, y } } : w)), []);
-  const openApps = wins ? APPS.filter((a) => wins[a].open) : [];
+  const focused: AppId | null = useMemo(() => {
+    if (!wins) return null;
+    const vis = APPS.filter((a) => wins[a].open && !wins[a].min);
+    return vis.length ? vis.reduce((m, a) => (wins[a].z > wins[m].z ? a : m)) : null;
+  }, [wins]);
+
+  const winsRef = useRef(wins);
+  winsRef.current = wins;
+  const focus = useCallback(
+    (a: AppId) => {
+      const w = winsRef.current;
+      if (!w || w[a].z === Math.max(...APPS.map((x) => w[x].z))) return;
+      addLog(tRef.current.act.focused(winName(a)));
+      const zz = ++z.current;
+      setWins((v) => (v ? { ...v, [a]: { ...v[a], z: zz } } : v));
+    },
+    [addLog, winName],
+  );
+  const open = useCallback(
+    (a: AppId) => {
+      const w = winsRef.current;
+      if (!w) return;
+      addLog(w[a].open && !w[a].min ? tRef.current.act.focused(winName(a)) : tRef.current.act.opened(winName(a)));
+      const zz = ++z.current;
+      setWins((v) => (v ? { ...v, [a]: { ...v[a], open: true, min: false, z: zz } } : v));
+    },
+    [addLog, winName],
+  );
+  const close = useCallback(
+    (a: AppId) => {
+      addLog(tRef.current.act.closed(winName(a)));
+      setWins((v) => (v ? { ...v, [a]: { ...v[a], open: false, zoom: false } } : v));
+    },
+    [addLog, winName],
+  );
+  const patchWin = useCallback((a: AppId, p: Partial<WinState>) => setWins((w) => (w ? { ...w, [a]: { ...w[a], ...p } } : w)), []);
+  const openApps = wins ? APPS.filter((a) => wins[a].open && !wins[a].min) : [];
+  const openAppsRef = useRef(openApps);
+  openAppsRef.current = openApps;
 
   // ---- ask: answer streams in word by word, then the guided steps start
   const ask = useCallback(
     (text: string) => {
       setIslandOpen(true);
-      setNotif(false);
+      setHidden(false);
+      setNotif(null);
       setToast(null);
-      const reply: Reply = think(text, openApps);
+      addLog(tRef.current.act.asked(text.trim()));
+      const reply: Reply = think(text, openAppsRef.current, lang);
+      if (reply.settingsPage) setSettingsPage(reply.settingsPage);
       reply.open?.forEach(open);
       setGuide(null);
       setChips([]);
@@ -81,101 +162,419 @@ export function Desktop() {
       };
       streamTimer.current = setTimeout(step, 280);
     },
-    [openApps, open],
+    [open, lang, addLog],
   );
 
-  // ---- ⌘⏎ anywhere = "look at the screen"; Esc closes the island
+  const hiddenRef = useRef(hidden);
+  hiddenRef.current = hidden;
+  const toggleHidden = useCallback(
+    (v?: boolean) => {
+      const next = v ?? !hiddenRef.current;
+      if (next === hiddenRef.current) return;
+      hiddenRef.current = next;
+      addLog(next ? tRef.current.act.hidden : tRef.current.act.shown);
+      setHidden(next);
+    },
+    [addLog],
+  );
+
+  // ---- keyboard: the look / toggle shortcuts from Settings, Esc, and a lone Control tap = hide
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    let ctrlDown = 0;
+    let ctrlClean = false;
+    let lastTap = 0;
+    const onDown = (e: KeyboardEvent) => {
+      if (recording.on) return;
+      if (e.key === 'Control') {
+        ctrlDown = Date.now();
+        ctrlClean = true;
+        return;
+      }
+      ctrlClean = false;
+      const combo = comboOf(e);
+      const p = prefsRef.current;
+      if (combo === p.keys.look || (p.keys.look === '⌘ ⏎' && combo === '⌃ ⏎')) {
         e.preventDefault();
         ask('');
+      } else if (combo === p.keys.toggle) {
+        e.preventDefault();
+        setHidden(false);
+        setIslandOpen((v) => !v);
       } else if (e.key === 'Escape') {
         setIslandOpen(false);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [ask]);
+    const onUp = (e: KeyboardEvent) => {
+      if (e.key !== 'Control' || !ctrlClean || Date.now() - ctrlDown > 400 || recording.on) return;
+      if (prefsRef.current.hideKey !== 'control') return;
+      const nowMs = Date.now();
+      if (prefsRef.current.tapMode === 1 && nowMs - lastTap > 400) {
+        lastTap = nowMs;
+        return;
+      }
+      lastTap = 0;
+      toggleHidden();
+    };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+    };
+  }, [ask, toggleHidden]);
 
-  // ---- deterministic step tracking: a click on the pointed control ticks it off
+  // ---- deterministic step tracking + activity log: every click is read, not guessed
   useEffect(() => {
-    if (!guide) return;
     const onClick = (e: MouseEvent) => {
-      const st = guide.steps[guide.idx];
+      const el = (e.target as HTMLElement).closest?.('button, a, [role=switch], .sys-row.click') as HTMLElement | null;
+      if (el) {
+        const label = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 32);
+        const win = el.closest('.win');
+        const app = win ? APPS.find((a) => win.classList.contains(`win-${a}`)) ?? null : null;
+        if (label && !['close', 'minimize', 'zoom'].includes(label)) addLog(tRef.current.act.clicked(label, app ? appName(app) : el.closest('.menubar') ? tRef.current.act.menubar : tRef.current.act.desktop));
+      }
+      const g = guideRef.current;
+      if (!g || g.idx < 0) return;
+      const st = g.steps[g.idx];
       const hit = (e.target as HTMLElement).closest?.(`[data-target="${st.target}"]`);
       if (!hit) return;
       const r = hit.getBoundingClientRect();
       setTick({ x: r.left + r.width / 2, y: r.top + r.height / 2, k: Date.now() });
       setTimeout(() => setTick(null), 900);
-      const next = guide.idx + 1;
-      if (next < guide.steps.length) setTimeout(() => setGuide({ steps: guide.steps, idx: next }), 450);
-      else {
+      addLog(tRef.current.act.step(st.label));
+      const next = g.idx + 1;
+      if (next < g.steps.length) {
+        setGuide({ ...g, idx: -1 }); // between steps
+        setTimeout(() => setGuide({ steps: g.steps, idx: next }), 450);
+      } else {
         setGuide(null);
-        setToast(guide.steps.length > 1 ? 'Tüm adımlar tamam ✓' : 'Tamam ✓');
+        setToast(g.steps.length > 1 ? tRef.current.toast.all : tRef.current.toast.one);
         setTimeout(() => setToast(null), 2600);
       }
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
-  }, [guide]);
+  }, [addLog, appName]);
 
-  const current = guide ? guide.steps[guide.idx] : null;
+  const current = guide && guide.idx >= 0 ? guide.steps[guide.idx] : null;
+  const previous = guide && guide.idx > 0 ? guide.steps[guide.idx - 1] : null;
 
   // Never point at something hidden behind another window: raise the window that holds the target.
   useEffect(() => {
     if (!current) return;
-    const t = setTimeout(() => {
+    const id = setTimeout(() => {
       const win = document.querySelector(`[data-target="${current.target}"]`)?.closest('.win');
-      const id = win && APPS.find((a) => win.classList.contains(`win-${a}`));
-      if (id) focus(id);
+      const a = win && APPS.find((x) => win.classList.contains(`win-${x}`));
+      if (a) focus(a);
     }, 60);
-    return () => clearTimeout(t);
+    return () => clearTimeout(id);
   }, [current, focus]);
-  const previous = guide && guide.idx > 0 ? guide.steps[guide.idx - 1] : null;
+
+  // ---- reset
+  const reset = useCallback(() => {
+    tourAbort.current?.abort();
+    const f = frames(window.innerWidth, window.innerHeight);
+    setWins(Object.fromEntries(APPS.map((a) => [a, { ...f[a], open: false, min: false, zoom: false, z: 0 }])) as Record<AppId, WinState>);
+    setIslandOpen(false);
+    setHidden(false);
+    setTurn(null);
+    setChips([]);
+    setGuide(null);
+    setDraft('');
+    setLog([]);
+    setPrefsState(DEFAULT_PREFS);
+    setSettingsPage('general');
+    setMeetingLive(true);
+    setDockHidden(false);
+    setNotif(null);
+    setToast(tRef.current.toast.reset);
+    setTimeout(() => setToast(null), 1800);
+  }, []);
+
+  // ---- the tour: a scripted minute that drives the real UI; any real touch hands control back
+  const stopTour = useCallback(() => {
+    tourAbort.current?.abort();
+    tourAbort.current = null;
+    setCaption(null);
+    setKeys(null);
+    setListening(false);
+    setGhost((g) => ({ ...g, on: false }));
+  }, []);
+
+  const playTour = useCallback(() => {
+    stopTour();
+    const ac = new AbortController();
+    tourAbort.current = ac;
+    setNotif(null);
+    window.dispatchEvent(new Event('stajyer:menus-close'));
+    const f = frames(window.innerWidth, window.innerHeight);
+    setWins(Object.fromEntries(APPS.map((a) => [a, { ...f[a], open: false, min: false, zoom: false, z: 0 }])) as Record<AppId, WinState>);
+    setIslandOpen(false);
+    setHidden(false);
+    setTurn(null);
+    setChips([]);
+    setGuide(null);
+    setDraft('');
+    setPrefsState((p) => ({ ...p, pointing: true, tracking: true, agent: 'claude' }));
+    setGhost({ x: window.innerWidth / 2, y: window.innerHeight - 160, on: true, click: 0 });
+    const api: TourApi = {
+      signal: ac.signal,
+      t: () => tRef.current,
+      caption: (key, i) => {
+        setCaption(tRef.current.tour.caps[key]);
+        setTourStep(i);
+      },
+      ghostTo: (x, y) => setGhost((g) => ({ ...g, x, y, on: true })),
+      ghostClick: () => setGhost((g) => ({ ...g, click: g.click + 1 })),
+      keys: setKeys,
+      ask,
+      openIsland: (v) => setIslandOpen(v),
+      listen: setListening,
+      draft: setDraft,
+      hide: (v) => toggleHidden(v),
+      settingsPage: setSettingsPage,
+      fresh: () => {
+        setTurn(null);
+        setChips([]);
+        setGuide(null);
+      },
+    };
+    runTour(api)
+      .then(() => {
+        if (ac.signal.aborted) return;
+        tourAbort.current = null;
+        setCaption(null);
+        setGhost((g) => ({ ...g, on: false }));
+        setNotif('end');
+      })
+      .catch(() => {});
+  }, [ask, stopTour, toggleHidden]);
+
+  // A real (trusted) touch, key or scroll stops the tour; the tour's own clicks are synthetic.
+  useEffect(() => {
+    const onReal = (e: Event) => {
+      if (!e.isTrusted || !tourAbort.current) return;
+      if ((e.target as HTMLElement)?.closest?.('.tourbar')) return;
+      stopTour();
+    };
+    for (const ev of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, onReal, true);
+    return () => {
+      for (const ev of ['pointerdown', 'keydown', 'wheel']) window.removeEventListener(ev, onReal, true);
+    };
+  }, [stopTour]);
+
+  // First visit in this tab: play the tour by itself. Afterwards: offer it.
+  useEffect(() => {
+    if (!wins || window.innerWidth <= 820) return; // phones get the plain page
+    if (sessionStorage.getItem('stajyer.toured')) {
+      const id = setTimeout(() => setNotif('start'), 900);
+      return () => clearTimeout(id);
+    }
+    sessionStorage.setItem('stajyer.toured', '1');
+    const id = setTimeout(playTour, 1400);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wins === null]);
+
+  // ---- menus
+  const m = t.menu;
+  const name = appName(focused);
+  const menus: MenuDef[] = [
+    {
+      id: 'apple',
+      title: <Apple />,
+      items: [
+        { label: m.about, act: () => open('info') },
+        'sep',
+        { label: m.settings, kbd: '⌘,', act: () => open('settings') },
+        { label: m.download, act: () => open('download') },
+        'sep',
+        { label: m.watch, act: playTour },
+        { label: m.language, sub: LANGS.map((l) => ({ label: `${l.flag}  ${l.name}`, checked: l.id === lang, act: () => setLang(l.id) })) },
+        'sep',
+        { label: m.reset, act: reset },
+      ],
+    },
+    {
+      id: 'app',
+      bold: true,
+      title: name,
+      items: [
+        { label: m.about, act: () => open('info') },
+        { label: m.settings, kbd: '⌘,', act: () => open('settings') },
+        'sep',
+        { label: m.watch, act: playTour },
+      ],
+    },
+    {
+      id: 'file',
+      title: m.file,
+      items: [
+        { label: m.newWindow, kbd: '⌘N', disabled: true },
+        { label: m.closeWindow, kbd: '⌘W', disabled: !focused, act: () => focused && close(focused) },
+      ],
+    },
+    {
+      id: 'edit',
+      title: m.edit,
+      items: [
+        { label: m.undo, kbd: '⌘Z', disabled: true },
+        'sep',
+        { label: m.cut, kbd: '⌘X', disabled: true },
+        { label: m.copy, kbd: '⌘C', disabled: true },
+        { label: m.paste, kbd: '⌘V', disabled: true },
+        { label: m.selectAll, kbd: '⌘A', disabled: true },
+      ],
+    },
+    {
+      id: 'view',
+      title: m.view,
+      items: [
+        {
+          label: fullscreen ? m.exitFullscreen : m.fullscreen,
+          kbd: '⌃⌘F',
+          act: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()).catch?.(() => {}),
+        },
+        { label: dockHidden ? m.showDock : m.hideDock, kbd: '⌥⌘D', act: () => setDockHidden((v) => !v) },
+      ],
+    },
+    {
+      id: 'go',
+      title: m.go,
+      items: [
+        { label: t.dock.sheets, act: () => open('sheets') },
+        { label: t.dock.meeting, act: () => open('meeting') },
+        { label: t.titles.settings, act: () => open('settings') },
+        { label: t.dock.about, act: () => open('about') },
+        { label: t.dock.download, act: () => open('download') },
+        'sep',
+        { label: m.github, act: () => window.open(GITHUB_URL, '_blank', 'noopener') },
+      ],
+    },
+    {
+      id: 'window',
+      title: m.window,
+      items: [
+        { label: m.minimize, kbd: '⌘M', disabled: !focused, act: () => focused && patchWin(focused, { min: true }) },
+        { label: m.zoom, disabled: !focused, act: () => focused && wins && patchWin(focused, { zoom: !wins[focused].zoom }) },
+        'sep',
+        {
+          label: m.bringAll,
+          disabled: !wins || !APPS.some((a) => wins[a].open),
+          act: () => setWins((w) => (w ? (Object.fromEntries(APPS.map((a) => [a, w[a].open ? { ...w[a], min: false } : w[a]])) as Record<AppId, WinState>) : w)),
+        },
+        'sep',
+        ...(wins && APPS.some((a) => wins[a].open)
+          ? APPS.filter((a) => wins[a].open).map((a) => ({ label: winName(a) || t.menu.about, checked: a === focused, act: () => open(a) }))
+          : [{ label: m.noWindows, disabled: true }]),
+      ],
+    },
+    {
+      id: 'help',
+      title: m.help,
+      items: [
+        { label: m.askStajyer, kbd: '⌘⏎', act: () => (setHidden(false), setIslandOpen(true)) },
+        { label: m.watch, act: playTour },
+        { label: t.dock.about, act: () => open('about') },
+      ],
+    },
+  ];
+
+  useEffect(() => {
+    const onFs = () => setFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+
+  const demo = useMemo(
+    () => ({
+      prefs,
+      setPrefs,
+      log,
+      open,
+      ask,
+      openIsland: () => (setHidden(false), setIslandOpen(true)),
+      hidden,
+      setHidden: (v: boolean) => toggleHidden(v),
+      settingsPage,
+      setSettingsPage,
+      playTour,
+      reset,
+    }),
+    [prefs, setPrefs, log, open, ask, hidden, toggleHidden, settingsPage, playTour, reset],
+  );
+
+  // Before the visitor asks anything, the island offers the suggestions.
+  const shownChips = turn ? chips : suggestions(lang);
 
   return (
-    <div className="desktop-root">
-      <Wallpaper />
-      <MenuBar onIsland={() => setIslandOpen(true)} onOpen={open} />
-      <Island
-        open={islandOpen}
-        setOpen={setIslandOpen}
-        turn={turn}
-        chips={chips}
-        progress={guide ? `${guide.idx + 1}/${guide.steps.length}` : null}
-        onAsk={ask}
-      />
-      <DesktopIcons onOpen={open} />
+    <DemoCtx.Provider value={demo}>
+      <div className="desktop-root">
+        <Wallpaper />
+        <MenuBar menus={menus} meetingLive={meetingLive} setMeetingLive={setMeetingLive} />
+        <Island
+          open={islandOpen}
+          setOpen={setIslandOpen}
+          hidden={hidden}
+          listening={listening}
+          turn={turn}
+          chips={shownChips}
+          progress={guide ? `${Math.max(0, guide.idx) + 1}/${guide.steps.length}` : null}
+          value={draft}
+          setValue={setDraft}
+          onAsk={ask}
+          lookKey={prefs.keys.look}
+        />
+        <DesktopIcons onOpen={open} />
 
-      {wins &&
-        APPS.map((a) => (
-          <Window key={a} id={a} title={TITLES[a]} state={wins[a]} onClose={() => close(a)} onFocus={() => focus(a)} onMove={(x, y) => move(a, x, y)} className={`win-${a}`}>
-            {a === 'sheets' && <Sheets />}
-            {a === 'meeting' && <Meeting />}
-            {a === 'about' && <About />}
-            {a === 'download' && <Download />}
-            {a === 'settings' && <Settings />}
-          </Window>
-        ))}
+        {wins &&
+          APPS.map((a) => (
+            <Window
+              key={a}
+              id={a}
+              title={t.titles[a]}
+              state={wins[a]}
+              focused={a === focused}
+              bare={a === 'settings'}
+              onClose={() => close(a)}
+              onFocus={() => focus(a)}
+              onMove={(x, y) => patchWin(a, { x, y })}
+              onMin={() => patchWin(a, { min: true })}
+              onZoom={() => patchWin(a, { zoom: !wins[a].zoom })}
+              className={`win-${a}`}
+            >
+              {a === 'sheets' && <Sheets />}
+              {a === 'meeting' && <Meeting live={meetingLive} />}
+              {a === 'about' && <About />}
+              {a === 'download' && <Download />}
+              {a === 'settings' && <SettingsApp />}
+              {a === 'info' && <InfoBox />}
+            </Window>
+          ))}
 
-      <Dock open={openApps} onOpen={open} onIsland={() => setIslandOpen(true)} />
-      <Notification
-        show={notif}
-        onTry={() => {
-          setNotif(false);
-          setIslandOpen(true);
-        }}
-        onClose={() => setNotif(false)}
-      />
-      <Pointer step={current} fallback={previous} stepNo={guide ? guide.idx + 1 : 0} total={guide ? guide.steps.length : 0} tick={tick} />
-      <AnimatePresence>
-        {toast && (
-          <motion.div className="toast" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+        <Dock open={openApps} onOpen={open} onIsland={() => (setHidden(false), setIslandOpen(true))} hidden={dockHidden} />
+        <Notification
+          show={!!notif && !caption}
+          mode={notif ?? 'start'}
+          onPrimary={playTour}
+          onSecondary={() => {
+            setNotif(null);
+            setIslandOpen(true);
+          }}
+          onClose={() => setNotif(null)}
+        />
+        <Pointer step={prefs.pointing ? current : null} fallback={previous} stepNo={guide ? guide.idx + 1 : 0} total={guide ? guide.steps.length : 0} tick={tick} />
+        <AnimatePresence>
+          {toast && (
+            <motion.div className="toast" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+              {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <Keycaps keys={keys} />
+        <TourBar caption={caption} step={tourStep} total={TOUR_STEPS} onStop={stopTour} />
+        <Ghost pos={ghost} />
+      </div>
+    </DemoCtx.Provider>
   );
 }

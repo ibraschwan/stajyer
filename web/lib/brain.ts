@@ -2,7 +2,9 @@
 // (Claude Code, Codex, Antigravity…) and looks at your real screen; this page can't, so it
 // matches a few intents and says so when it doesn't know.
 
-export type AppId = 'sheets' | 'meeting' | 'about' | 'download' | 'settings';
+import { STRINGS, type Lang } from './strings';
+
+export type AppId = 'sheets' | 'meeting' | 'about' | 'download' | 'settings' | 'info';
 
 export type Step = { target: string; label: string };
 
@@ -12,107 +14,66 @@ export type Reply = {
   steps?: Step[];
   chips?: string[];
   scrollTo?: string; // section id inside the About window
+  settingsPage?: string;
 };
 
-export const SUGGESTIONS = ['Tabloya grafik nasıl eklerim?', 'Toplantıda ne yaparsın?', 'Hangi ajanlarla çalışırsın?', 'Nasıl indiririm?'];
+export const suggestions = (lang: Lang) => STRINGS[lang].brain.suggestions;
 
-const norm = (s: string) => s.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}\s]/gu, ' ');
-const has = (t: string, ...words: string[]) => words.some((w) => t.includes(w));
+const norm = (s: string, lang: Lang = 'tr') => s.toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en').replace(/[^\p{L}\p{N}\s]/gu, ' ');
+const has = (t: string, words: readonly string[]) => words.some((w) => t.includes(w));
+type Kw = keyof (typeof STRINGS)['tr']['brain']['kw'];
+// A question may be typed in any language: the visitor's own, plus Turkish and English.
+const kw = (lang: Lang, k: Kw) => [...STRINGS[lang].brain.kw[k], ...STRINGS.tr.brain.kw[k], ...STRINGS.en.brain.kw[k]];
 
-export function think(input: string, openApps: AppId[]): Reply {
-  const t = norm(input);
+export function think(input: string, openApps: AppId[], lang: Lang): Reply {
+  const r = STRINGS[lang].brain;
+  const t = norm(input, lang);
+  const is = (k: Kw) => has(t, kw(lang, k).map((w) => norm(w, lang)));
+  const chart = (): Reply => ({
+    text: r.chart,
+    open: ['sheets'],
+    steps: [
+      { target: 'ekle', label: r.labels.ekle },
+      { target: 'grafik', label: r.labels.grafik },
+    ],
+  });
 
   if (!t.trim()) {
     // ⌘⏎ with nothing typed: "look at the screen"
-    if (openApps.includes('sheets')) {
-      return {
-        text: `Ekranında **Q1 Bütçesi** açık, ama tabloda grafik yok. Rakamlar mart ayında yükseliyor; bunu bir grafikle göstermek işe yarar. İstersen adım adım gösteririm.`,
-        chips: ['Göster'],
-      };
-    }
-    if (openApps.includes('meeting')) {
-      return {
-        text: `Toplantıda lansman tarihi konuşuluyor. Az önce sana bir soru soruldu: söyleyebileceğin cümle **“Elif'in takvimi uyarsa 28 Mart'ı hedefleyelim.”** Notlar için “Stajyer notları”na bas.`,
-        steps: [{ target: 'notlar', label: 'Stajyer notları' }],
-      };
-    }
-    return {
-      text: `Masaüstün boş görünüyor. Bir uygulama aç ya da bana bir şey sor; gerçek Stajyer bu anda senin ekranına bakar.`,
-      chips: SUGGESTIONS,
-    };
+    if (openApps.includes('sheets')) return { text: r.lookSheets, chips: [r.show] };
+    if (openApps.includes('meeting')) return { text: r.lookMeeting, steps: [{ target: 'notlar', label: r.labels.notlar }] };
+    return { text: r.lookEmpty, chips: r.suggestions };
   }
 
-  if (has(t, 'göster') && openApps.includes('sheets')) return chartGuide();
+  if (is('show') && openApps.includes('sheets')) return chart();
+  if (is('chart')) return chart();
 
-  if (has(t, 'grafik', 'chart', 'tablo', 'excel', 'bütçe')) return chartGuide();
-
-  if (has(t, 'toplant', 'meeting', 'teams', 'zoom', 'transkript', 'not ')) {
-    return {
-      text: `Toplantıyı bu Mac'te yazıya dökerim; konuları gruplar, rakamları ve kararları toplarım. Sana soru sorulunca söyleyeceğin cümleyi veririm. Notları görmek için şuraya bas:`,
-      open: ['meeting'],
-      steps: [{ target: 'notlar', label: 'Stajyer notları' }],
-    };
+  if (is('meeting')) {
+    return { text: r.meeting, open: ['meeting'], steps: [{ target: 'notlar', label: r.labels.notlar }] };
   }
-
-  if (has(t, 'indir', 'kur', 'download', 'yükle', 'install')) {
-    return {
-      text: `Apple Silicon Mac'ler için. İndir'e bas, Stajyer'i Uygulamalar'a sürükle, aç: bir dakikalık tanıtım gerisini gösterir.`,
-      open: ['download'],
-      steps: [{ target: 'indir-btn', label: 'İndir' }],
-    };
+  if (is('download')) {
+    return { text: r.download, open: ['download'], steps: [{ target: 'indir-btn', label: r.labels.indir }] };
   }
-
-  if (has(t, 'ajan', 'claude', 'codex', 'antigravity', 'opencode', 'model', 'gemini', 'beyin')) {
-    return {
-      text: `Kendi modelimi getirmem; senin kodlama ajanınla düşünürüm: **Claude Code, Codex, Antigravity, OpenCode** ya da ACP konuşan herhangi biri. API anahtarı gerekmez. Ajanı buradan seçersin:`,
-      open: ['settings'],
-      steps: [{ target: 'ajan-secici', label: 'Ajan seç' }],
-    };
+  if (is('agents')) {
+    return { text: r.agents, open: ['settings'], settingsPage: 'agents', steps: [{ target: 'ajan-secici', label: r.labels.ajan }] };
   }
-
-  if (has(t, 'github', 'kaynak', 'açık kaynak', 'open source', 'kod')) {
-    return {
-      text: `Açık kaynağım; ne yaptığımı görmek için kodumu okuyabilirsin. GitHub şurada:`,
-      steps: [{ target: 'icon-github', label: 'GitHub' }],
-    };
+  if (is('github')) {
+    return { text: r.github, steps: [{ target: 'icon-github', label: r.labels.github }] };
   }
-
-  if (has(t, 'gizli', 'kayıt', 'kaydet', 'privacy', 'veri', 'güven', 'izin')) {
-    return {
-      text: `Ekrana yalnızca sen sorunca bakarım. Ses bu Mac'te yazıya dökülür. Ne yaptığını takip ederken yazdığın metni kaydetmem; her şey bellekte, 15 dakika. Ayrıntılar:`,
-      open: ['about'],
-      scrollTo: 'gizlilik',
-    };
+  if (is('privacy')) {
+    return { text: r.privacy, open: ['about'], scrollTo: 'gizlilik' };
   }
-
-  if (has(t, 'beğen', 'like', 'nasıl gösterir', 'gösterme', 'işaret', 'imleç', 'pointer')) {
-    return {
-      ...chartGuide(),
-      text: `Bir yeri gösterirken imleci tahminle değil, macOS Erişilebilirlik ağacındaki gerçek düğmenin üstüne koyarım. Sen tıklayınca bunu da ölçerim: ✓ koyar, sonraki adıma geçerim. Dene:`,
-    };
+  if (is('tracking')) {
+    return { text: r.tracking, open: ['settings'], settingsPage: 'tracking', steps: [{ target: 'live-log', label: r.labels.log }] };
   }
-
-  if (has(t, 'kimsin', 'nedir', 'stajyer', 'ne yap', 'merhaba', 'selam', 'nasıl çalış')) {
-    return {
-      text: `Ben **Stajyer**: Mac'inin üstünde, çentiğin altında duran bir yardımcıyım. Ekranına bakarım, toplantını dinlerim, projeni bilirim ve gereken düğmeyi gösteririm. Bu sayfa canlı bir demo; aşağıdakilerden birini dene.`,
-      open: ['about'],
-      chips: SUGGESTIONS,
-    };
+  if (is('settings')) {
+    return { text: r.settings, open: ['settings'], settingsPage: 'general' };
   }
-
-  return {
-    text: `Bu sayfada ben kuralları olan küçük bir demoyum; gerçek Stajyer senin ajanınla düşünür ve senin ekranına bakar, bu soruyu da cevaplardı. Şunları deneyebilirsin:`,
-    chips: SUGGESTIONS,
-  };
-}
-
-function chartGuide(): Reply {
-  return {
-    text: `Önce **Ekle** menüsünü aç, sonra **Grafik**'i seç. Gösteriyorum; gösterdiğim yere tıkla.`,
-    open: ['sheets'],
-    steps: [
-      { target: 'ekle', label: 'Ekle' },
-      { target: 'grafik', label: 'Grafik' },
-    ],
-  };
+  if (is('pointing')) {
+    return { ...chart(), text: r.pointing };
+  }
+  if (is('whoami')) {
+    return { text: r.whoami, open: ['about'], chips: r.suggestions };
+  }
+  return { text: r.fallback, chips: r.suggestions };
 }

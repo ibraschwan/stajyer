@@ -1,42 +1,43 @@
 'use client';
 
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { Rich, useLang } from '@/lib/i18n';
 import { Enter, Ring, Sparkle } from './icons';
 
 export type Turn = { q: string; a: string; streaming: boolean };
 
-// **bold** → <b>
-function Rich({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return (
-    <>
-      {parts.map((p, i) => (p.startsWith('**') ? <b key={i}>{p.slice(2, -2)}</b> : <span key={i}>{p}</span>))}
-    </>
-  );
-}
-
 export function Island({
   open,
   setOpen,
+  hidden,
+  listening,
   turn,
   chips,
   progress,
+  value,
+  setValue,
   onAsk,
+  lookKey,
 }: {
   open: boolean;
   setOpen: (v: boolean) => void;
+  hidden: boolean;
+  listening: boolean; // push-to-talk held: the draft is what's being heard
   turn: Turn | null;
   chips: string[];
   progress: string | null; // "1/2" while guiding
+  value: string;
+  setValue: (v: string) => void;
   onAsk: (text: string) => void;
+  lookKey: string;
 }) {
-  const [value, setValue] = useState('');
+  const { t } = useLang();
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) setTimeout(() => input.current?.focus(), 120);
-  }, [open]);
+    if (open && !listening) setTimeout(() => input.current?.focus({ preventScroll: true }), 120);
+  }, [open, listening]);
 
   const submit = (text: string) => {
     onAsk(text);
@@ -45,6 +46,7 @@ export function Island({
 
   return (
     <div className="island-anchor">
+      <motion.div className="island-slide" initial={false} animate={{ y: hidden ? -90 : 0, opacity: hidden ? 0 : 1 }} transition={{ type: 'spring', stiffness: 380, damping: 34 }}>
       <motion.div
         layout
         className={`island${open ? ' open' : ''}`}
@@ -52,19 +54,20 @@ export function Island({
         onClick={() => !open && setOpen(true)}
         role={open ? 'dialog' : 'button'}
         aria-label="Stajyer"
+        data-target="island"
       >
         {!open ? (
           <motion.div layout="position" className="isl-pill">
             <span className="isl-ring">
               <Ring size={13} />
             </span>
-            <span className="isl-hint">{progress ? `Adım ${progress}` : 'Stajyer’e sor'}</span>
+            <span className="isl-hint">{progress ? `${t.island.step} ${progress}` : t.island.ask}</span>
             {progress ? <span className="isl-live" /> : <kbd className="isl-kbd">⌘⏎</kbd>}
           </motion.div>
         ) : (
           <motion.div layout="position" className="isl-panel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.08 }}>
             <form
-              className="isl-input"
+              className={`isl-input${listening ? ' listening' : ''}`}
               onSubmit={(e) => {
                 e.preventDefault();
                 if (value.trim()) submit(value);
@@ -73,17 +76,29 @@ export function Island({
               <span className="isl-ring">
                 <Ring size={14} />
               </span>
-              <input
-                ref={input}
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                placeholder="Bir şey sor… (ör. Tabloya grafik nasıl eklerim?)"
-                aria-label="Stajyer'e sor"
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setOpen(false);
-                }}
-              />
-              <button type="submit" className={`isl-send${value.trim() ? ' ready' : ''}`} aria-label="Gönder">
+              {listening ? (
+                <div className="isl-heard">
+                  <span className="isl-bars" aria-hidden>
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <i key={i} style={{ animationDelay: `${i * 0.12}s` }} />
+                    ))}
+                  </span>
+                  <span className={value ? '' : 'dim'}>{value || t.island.listening}</span>
+                </div>
+              ) : (
+                <input
+                  ref={input}
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  placeholder={t.island.placeholder}
+                  aria-label={t.island.ask}
+                  data-target="island-input"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setOpen(false);
+                  }}
+                />
+              )}
+              <button type="submit" className={`isl-send${value.trim() ? ' ready' : ''}`} aria-label={t.island.send}>
                 <Enter size={14} />
               </button>
             </form>
@@ -91,7 +106,13 @@ export function Island({
             <AnimatePresence mode="popLayout">
               {turn && (
                 <motion.div key={turn.q} className="isl-turn" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  {turn.q ? <div className="isl-q">{turn.q}</div> : <div className="isl-q auto"><Sparkle size={12} /> Ekrana bak</div>}
+                  {turn.q ? (
+                    <div className="isl-q">{turn.q}</div>
+                  ) : (
+                    <div className="isl-q auto">
+                      <Sparkle size={12} /> {t.island.look}
+                    </div>
+                  )}
                   <div className={`isl-a${turn.streaming ? ' streaming' : ''}`}>
                     <Rich text={turn.a} />
                   </div>
@@ -101,8 +122,8 @@ export function Island({
 
             {chips.length > 0 && (
               <div className="isl-chips">
-                {chips.map((c) => (
-                  <button key={c} onClick={() => submit(c)}>
+                {chips.map((c, i) => (
+                  <button key={c} onClick={() => submit(c)} data-target={`chip-${i}`}>
                     {c}
                   </button>
                 ))}
@@ -111,16 +132,16 @@ export function Island({
 
             <div className="isl-foot">
               <span>
-                <kbd>⌘</kbd>
-                <kbd>⏎</kbd> ekrana bak
+                <kbd>{lookKey}</kbd> {t.island.lookKey}
               </span>
               <span>
-                <kbd>esc</kbd> kapat
+                <kbd>esc</kbd> {t.island.close}
               </span>
-              <span className="isl-demo">Bu sayfadaki Stajyer kuralları olan bir demo</span>
+              <span className="isl-demo">{t.island.demo}</span>
             </div>
           </motion.div>
         )}
+      </motion.div>
       </motion.div>
     </div>
   );

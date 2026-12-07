@@ -3,11 +3,11 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import type { AppId, Step } from '@/lib/brain';
-import { Apple, Arrow, Battery, Check, Doc, Gear, GitHub, Grid, Ring, Video, Wifi } from './icons';
+import { useLang } from '@/lib/i18n';
+import { Arrow, Check, Doc, Gear, GitHub, Grid, Ring, Video } from './icons';
+import { GITHUB_URL } from './links';
 
-export const GITHUB_URL = 'https://github.com/';
-export const RELEASES_URL = 'https://github.com/';
-
+export { GITHUB_URL, RELEASES_URL } from './links';
 // ---------------------------------------------------------------- wallpaper (our own: midnight blue, luminous waves)
 
 export function Wallpaper() {
@@ -60,136 +60,57 @@ export function Wallpaper() {
   );
 }
 
-// ---------------------------------------------------------------- menu bar
-
-function useClock() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 15_000);
-    return () => clearInterval(t);
-  }, []);
-  if (!now) return '';
-  const day = now.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' });
-  const time = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  return `${day} ${time}`;
-}
-
-export function MenuBar({ onIsland, onOpen }: { onIsland: () => void; onOpen: (a: AppId) => void }) {
-  const clock = useClock();
-  const [menu, setMenu] = useState(false);
-  useEffect(() => {
-    if (!menu) return;
-    const close = () => setMenu(false);
-    window.addEventListener('pointerdown', close);
-    return () => window.removeEventListener('pointerdown', close);
-  }, [menu]);
-  return (
-    <header className="menubar">
-      <div className="mb-left">
-        <span className="mb-apple">
-          <Apple />
-        </span>
-        <b>Finder</b>
-        {['Dosya', 'Düzen', 'Görüntü', 'Git', 'Pencere', 'Yardım'].map((m) => (
-          <span key={m} className="mb-item">
-            {m}
-          </span>
-        ))}
-      </div>
-      <div className="mb-right">
-        <button
-          className={`mb-status${menu ? ' on' : ''}`}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={() => setMenu((v) => !v)}
-          aria-label="Stajyer menüsü"
-          data-target="menubar-stajyer"
-        >
-          <Ring size={15} />
-        </button>
-        <span className="mb-icon">
-          <Wifi size={16} />
-        </span>
-        <span className="mb-icon">
-          <Battery />
-        </span>
-        <span className="mb-item">TR</span>
-        <span className="mb-clock" suppressHydrationWarning>
-          {clock}
-        </span>
-        <AnimatePresence>
-          {menu && (
-            <motion.div
-              className="mb-menu"
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.14 }}
-              onPointerDown={(e) => e.stopPropagation()}
-            >
-              <div className="mm-head">
-                <Ring size={13} /> Stajyer çalışıyor
-              </div>
-              <button onClick={() => (setMenu(false), onIsland())}>
-                Adayı aç <kbd>⌘⏎</kbd>
-              </button>
-              <button onClick={() => (setMenu(false), onOpen('about'))}>Nasıl çalışır</button>
-              <button onClick={() => (setMenu(false), onOpen('settings'))}>Ayarlar…</button>
-              <hr />
-              <button onClick={() => (setMenu(false), onOpen('download'))}>Stajyer'i indir</button>
-              <a href={GITHUB_URL} target="_blank" rel="noopener">
-                GitHub
-              </a>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </header>
-  );
-}
-
 // ---------------------------------------------------------------- desktop icons + dock
 
 export function DesktopIcons({ onOpen }: { onOpen: (a: AppId) => void }) {
+  const { t } = useLang();
   return (
-    <nav className="desk-icons" aria-label="Masaüstü">
+    <nav className="desk-icons" aria-label="Desktop">
+      <button className="desk-icon" onDoubleClick={() => onOpen('settings')} onClick={() => onOpen('settings')} data-target="icon-settings">
+        <span className="di-img di-gray">
+          <Gear size={30} />
+        </span>
+        <span className="di-label">{t.icons.settings}</span>
+      </button>
       <button className="desk-icon" onClick={() => onOpen('download')} data-target="icon-download">
         <span className="di-img di-blue">
           <Arrow size={30} />
         </span>
-        <span className="di-label">Stajyer'i indir</span>
+        <span className="di-label">{t.icons.download}</span>
       </button>
       <a className="desk-icon" href={GITHUB_URL} target="_blank" rel="noopener" data-target="icon-github">
         <span className="di-img di-dark">
           <GitHub size={30} />
         </span>
-        <span className="di-label">GitHub</span>
+        <span className="di-label">{t.icons.github}</span>
       </a>
       <button className="desk-icon" onClick={() => onOpen('about')} data-target="icon-about">
         <span className="di-img di-paper">
           <Doc size={28} />
         </span>
-        <span className="di-label">Nasıl çalışır</span>
+        <span className="di-label">{t.icons.about}</span>
       </button>
     </nav>
   );
 }
 
-type DockItem = { id: string; label: string; icon: React.ReactNode; cls: string; app?: AppId; island?: boolean; href?: string };
+type DockItem = { id: string; icon: React.ReactNode; cls: string; app?: AppId; island?: boolean; href?: string };
 
-export function Dock({ open, onOpen, onIsland }: { open: AppId[]; onOpen: (a: AppId) => void; onIsland: () => void }) {
+export function Dock({ open, onOpen, onIsland, hidden }: { open: AppId[]; onOpen: (a: AppId) => void; onIsland: () => void; hidden: boolean }) {
+  const { t } = useLang();
   const items: (DockItem | 'sep')[] = [
-    { id: 'stajyer', label: 'Stajyer', icon: <Ring size={26} />, cls: 'dk-stajyer', island: true },
-    { id: 'sheets', label: 'Tablolar', icon: <Grid size={26} />, cls: 'dk-sheets', app: 'sheets' },
-    { id: 'meeting', label: 'Toplantı', icon: <Video size={26} />, cls: 'dk-meeting', app: 'meeting' },
-    { id: 'settings', label: 'Ayarlar', icon: <Gear size={26} />, cls: 'dk-settings', app: 'settings' },
-    { id: 'about', label: 'Nasıl çalışır', icon: <Doc size={25} />, cls: 'dk-about', app: 'about' },
+    { id: 'stajyer', icon: <Ring size={26} />, cls: 'dk-stajyer', island: true },
+    { id: 'sheets', icon: <Grid size={26} />, cls: 'dk-sheets', app: 'sheets' },
+    { id: 'meeting', icon: <Video size={26} />, cls: 'dk-meeting', app: 'meeting' },
+    { id: 'settings', icon: <Gear size={26} />, cls: 'dk-settings', app: 'settings' },
+    { id: 'about', icon: <Doc size={25} />, cls: 'dk-about', app: 'about' },
     'sep',
-    { id: 'download', label: 'İndir', icon: <Arrow size={26} />, cls: 'dk-download', app: 'download' },
-    { id: 'github', label: 'GitHub', icon: <GitHub size={26} />, cls: 'dk-github', href: GITHUB_URL },
+    { id: 'download', icon: <Arrow size={26} />, cls: 'dk-download', app: 'download' },
+    { id: 'github', icon: <GitHub size={26} />, cls: 'dk-github', href: GITHUB_URL },
   ];
+  const label = (id: string) => t.dock[id as keyof typeof t.dock];
   return (
-    <div className="dock-wrap">
+    <div className={`dock-wrap${hidden ? ' away' : ''}`}>
       <nav className="dock" aria-label="Dock">
         {items.map((it, i) =>
           it === 'sep' ? (
@@ -197,13 +118,13 @@ export function Dock({ open, onOpen, onIsland }: { open: AppId[]; onOpen: (a: Ap
           ) : it.href ? (
             <a key={it.id} className="dock-item" href={it.href} target="_blank" rel="noopener" data-target={`dock-${it.id}`}>
               <span className={`dk-img ${it.cls}`}>{it.icon}</span>
-              <span className="dk-tip">{it.label}</span>
+              <span className="dk-tip">{label(it.id)}</span>
             </a>
           ) : (
             <button key={it.id} className="dock-item" onClick={() => (it.island ? onIsland() : it.app && onOpen(it.app))} data-target={`dock-${it.id}`}>
               <span className={`dk-img ${it.cls}`}>{it.icon}</span>
-              <span className="dk-tip">{it.label}</span>
-              {it.app && open.includes(it.app) && <span className="dk-dot" />}
+              <span className="dk-tip">{label(it.id)}</span>
+              {((it.app && open.includes(it.app)) || it.island) && <span className="dk-dot" />}
             </button>
           ),
         )}
@@ -214,7 +135,20 @@ export function Dock({ open, onOpen, onIsland }: { open: AppId[]; onOpen: (a: Ap
 
 // ---------------------------------------------------------------- notification
 
-export function Notification({ show, onTry, onClose }: { show: boolean; onTry: () => void; onClose: () => void }) {
+export function Notification({
+  show,
+  mode,
+  onPrimary,
+  onSecondary,
+  onClose,
+}: {
+  show: boolean;
+  mode: 'start' | 'end';
+  onPrimary: () => void;
+  onSecondary: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useLang();
   return (
     <AnimatePresence>
       {show && (
@@ -230,12 +164,12 @@ export function Notification({ show, onTry, onClose }: { show: boolean; onTry: (
             <Ring size={20} />
           </span>
           <div className="notif-text">
-            <b>Stajyer çalışıyor</b>
-            <span>Bu Mac canlı bir demo. Adaya bir şey sor; gösterdiği yere tıkla.</span>
+            <b>{mode === 'start' ? t.notif.title : t.notif.endTitle}</b>
+            <span>{mode === 'start' ? t.notif.body : t.notif.endBody}</span>
           </div>
           <div className="notif-actions">
-            <button onClick={onTry}>Dene</button>
-            <button onClick={onClose}>Kapat</button>
+            <button onClick={onPrimary}>{mode === 'start' ? t.notif.watch : t.notif.again}</button>
+            <button onClick={mode === 'start' ? onSecondary : onClose}>{mode === 'start' ? t.notif.try : t.notif.close}</button>
           </div>
         </motion.div>
       )}
@@ -245,8 +179,9 @@ export function Notification({ show, onTry, onClose }: { show: boolean; onTry: (
 
 // ---------------------------------------------------------------- window
 
-export type WinState = { open: boolean; z: number; x: number; y: number; w: number; h: number };
+export type WinState = { open: boolean; min: boolean; zoom: boolean; z: number; x: number; y: number; w: number; h: number };
 
+// Drag from any element marked data-drag (the title bar, or a settings window's toolbar).
 export function Window({
   id,
   title,
@@ -254,8 +189,12 @@ export function Window({
   onClose,
   onFocus,
   onMove,
+  onMin,
+  onZoom,
   children,
   className = '',
+  bare = false,
+  focused,
 }: {
   id: AppId;
   title: string;
@@ -263,46 +202,129 @@ export function Window({
   onClose: () => void;
   onFocus: () => void;
   onMove: (x: number, y: number) => void;
+  onMin: () => void;
+  onZoom: () => void;
   children: React.ReactNode;
   className?: string;
+  bare?: boolean; // no title bar: the content draws its own (System Settings style)
+  focused: boolean;
 }) {
   const drag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
+  const box = state.zoom
+    ? { left: 8, top: 40, width: 'calc(100vw - 16px)', height: 'calc(100vh - 130px)' }
+    : { left: state.x, top: state.y, width: state.w, height: state.h };
+  const lights = (
+    <div className="lights">
+      <button className="l-close" onClick={onClose} aria-label="close" />
+      <button className="l-min" onClick={onMin} aria-label="minimize" />
+      <button className="l-max" onClick={onZoom} aria-label="zoom" />
+    </div>
+  );
   return (
     <AnimatePresence>
-      {state.open && (
+      {state.open && !state.min && (
         <motion.section
           key={id}
-          className={`win ${className}`}
-          style={{ left: state.x, top: state.y, width: state.w, height: state.h, zIndex: 10 + state.z }}
+          className={`win ${className}${bare ? ' bare' : ''}${focused ? ' focused' : ''}`}
+          style={{ ...box, zIndex: 10 + state.z }}
           initial={{ opacity: 0, scale: 0.94, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 10 }}
+          exit={{ opacity: 0, scale: 0.6, y: 300, transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } }}
           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-          onPointerDown={onFocus}
+          onPointerDown={(e) => {
+            onFocus();
+            const el = e.target as HTMLElement;
+            if (!el.closest('[data-drag]') || el.closest('button, input, a, select, textarea') || state.zoom) return;
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            drag.current = { sx: e.clientX, sy: e.clientY, x: state.x, y: state.y };
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current;
+            if (d) onMove(d.x + e.clientX - d.sx, Math.max(30, d.y + e.clientY - d.sy));
+          }}
+          onPointerUp={() => (drag.current = null)}
+          onDoubleClick={(e) => (e.target as HTMLElement).closest('[data-drag]') && !(e.target as HTMLElement).closest('button') && onZoom()}
           aria-label={title}
         >
-          <div
-            className="win-bar"
-            onPointerDown={(e) => {
-              if ((e.target as HTMLElement).closest('button')) return;
-              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-              drag.current = { sx: e.clientX, sy: e.clientY, x: state.x, y: state.y };
-            }}
-            onPointerMove={(e) => {
-              const d = drag.current;
-              if (d) onMove(d.x + e.clientX - d.sx, Math.max(30, d.y + e.clientY - d.sy));
-            }}
-            onPointerUp={() => (drag.current = null)}
-          >
-            <div className="lights">
-              <button className="l-close" onClick={onClose} aria-label="Kapat" />
-              <span className="l-min" />
-              <span className="l-max" />
+          {bare ? (
+            <div className="win-lights-float">{lights}</div>
+          ) : (
+            <div className="win-bar" data-drag>
+              {lights}
+              <span className="win-title">{title}</span>
             </div>
-            <span className="win-title">{title}</span>
-          </div>
+          )}
           <div className="win-body">{children}</div>
         </motion.section>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// ---------------------------------------------------------------- the visitor's own cursor during the tour
+
+export function Ghost({ pos }: { pos: { x: number; y: number; on: boolean; click: number } }) {
+  return (
+    <div className="ghost-layer" aria-hidden>
+      <motion.div
+        className="ghost"
+        initial={false}
+        animate={{ x: pos.x, y: pos.y, opacity: pos.on ? 1 : 0 }}
+        transition={{ x: { type: 'spring', stiffness: 70, damping: 17 }, y: { type: 'spring', stiffness: 70, damping: 17 }, opacity: { duration: 0.3 } }}
+      >
+        <svg width="22" height="30" viewBox="0 0 22 30">
+          <path d="M2 1.5v23.2l5.6-5.3 3.6 8.4 3.9-1.7-3.5-8.3H19L2 1.5Z" fill="#000" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+        </svg>
+        <AnimatePresence>
+          {pos.click > 0 && (
+            <motion.span key={pos.click} className="ghost-click" initial={{ scale: 0.3, opacity: 0.9 }} animate={{ scale: 1.6, opacity: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} />
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </div>
+  );
+}
+
+// Keys being pressed during the tour (⌘ ⏎, right ⌥ held, control).
+export function Keycaps({ keys }: { keys: { caps: string[]; held?: string } | null }) {
+  return (
+    <AnimatePresence>
+      {keys && (
+        <motion.div className="keycaps" initial={{ opacity: 0, y: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }} transition={{ type: 'spring', stiffness: 380, damping: 28 }}>
+          {keys.caps.map((k) => (
+            <motion.kbd key={k} initial={{ y: 0 }} animate={{ y: [0, 3, 0] }} transition={{ duration: 0.25, delay: 0.1 }}>
+              {k}
+            </motion.kbd>
+          ))}
+          {keys.held && <span>{keys.held}</span>}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// The narrator: what the tour is showing right now.
+export function TourBar({ caption, step, total, onStop }: { caption: string | null; step: number; total: number; onStop: () => void }) {
+  const { t } = useLang();
+  return (
+    <AnimatePresence>
+      {caption !== null && (
+        <motion.div className="tourbar" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} transition={{ type: 'spring', stiffness: 300, damping: 28 }}>
+          <span className="tb-live">
+            <i /> {t.tour.playing}
+          </span>
+          <AnimatePresence mode="wait">
+            <motion.span key={caption} className="tb-cap" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2 }}>
+              {caption}
+            </motion.span>
+          </AnimatePresence>
+          <span className="tb-dots">
+            {Array.from({ length: total }, (_, i) => (
+              <i key={i} className={i < step ? 'done' : i === step ? 'now' : ''} />
+            ))}
+          </span>
+          <button onClick={onStop}>{t.tour.stop}</button>
+        </motion.div>
       )}
     </AnimatePresence>
   );
@@ -325,6 +347,7 @@ export function Pointer({
   total: number;
   tick: { x: number; y: number; k: number } | null;
 }) {
+  const first = useLang().t.pointerFirst;
   const [rect, setRect] = useState<Rect | null>(null);
   const [usingFallback, setUsingFallback] = useState(false);
   const [cursor, setCursor] = useState({ x: 0, y: 0, visible: false });
@@ -375,7 +398,7 @@ export function Pointer({
             style={{ left: rect.x - 6, top: rect.y - 6, width: rect.w + 12, height: rect.h + 12 }}
           >
             <span className="pl-label">
-              {usingFallback && fallback ? `Önce: ${fallback.label}` : total > 1 ? `${stepNo}/${total} · ${step.label}` : step.label}
+              {usingFallback && fallback ? `${first}: ${fallback.label}` : total > 1 ? `${stepNo}/${total} · ${step.label}` : step.label}
             </span>
           </motion.div>
         )}

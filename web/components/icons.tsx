@@ -108,3 +108,112 @@ export const Wave = (p: P) => (
     <path d="M4 10v4M8 7.5v9M12 4.5v15M16 7.5v9M20 10v4" />
   </S>
 );
+
+export const Search = (p: P) => (
+  <S {...p}>
+    <circle cx="10.5" cy="10.5" r="6" />
+    <path d="m15 15 5 5" />
+  </S>
+);
+
+export const Chevron = ({ dir = 'right', ...p }: P & { dir?: 'left' | 'right' | 'down' }) => (
+  <S {...p} style={{ transform: dir === 'left' ? 'rotate(180deg)' : dir === 'down' ? 'rotate(90deg)' : undefined }}>
+    <path d="m9 5 7 7-7 7" />
+  </S>
+);
+
+export const Cursor = (p: P) => (
+  <S {...p}>
+    <path d="M5 3.5 19 10l-6.2 1.9L10 18.5 5 3.5Z" />
+  </S>
+);
+
+export const Activity = (p: P) => (
+  <S {...p}>
+    <path d="M3 12h4l2.5-6 5 12 2.5-6h4" />
+  </S>
+);
+
+export const Cpu = (p: P) => (
+  <S {...p}>
+    <rect x="6" y="6" width="12" height="12" rx="2.5" />
+    <path d="M9.5 2.5v3M14.5 2.5v3M9.5 18.5v3M14.5 18.5v3M2.5 9.5h3M2.5 14.5h3M18.5 9.5h3M18.5 14.5h3" />
+  </S>
+);
+
+export const Command = (p: P) => (
+  <S {...p}>
+    <path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9Zm0 0h6m-6 0v6m6-6V6.5A2.5 2.5 0 1 1 17.5 9H15Zm0 0v6m0 0h2.5a2.5 2.5 0 1 1-2.5 2.5V15Zm0 0H9m0 0v2.5A2.5 2.5 0 1 1 6.5 15H9Z" />
+  </S>
+);
+
+export const Monitor = (p: P) => (
+  <S {...p}>
+    <rect x="3" y="4.5" width="18" height="12" rx="2" />
+    <path d="M9 20h6M12 16.5V20" />
+  </S>
+);
+
+export const Lock = (p: P) => (
+  <S {...p}>
+    <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+    <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+  </S>
+);
+
+export const Info = (p: P) => (
+  <S {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5.5M12 7.6v.1" />
+  </S>
+);
+
+export const Hand = (p: P) => (
+  <S {...p}>
+    <path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5v-6a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V12m0-3.5a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-6.5 6.5h-1A6.5 6.5 0 0 1 6 18.6l-2.4-4a1.5 1.5 0 0 1 2.4-1.8L8 15" />
+  </S>
+);
+
+export const Mic = (p: P) => (
+  <S {...p}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+  </S>
+);
+
+export const Globe = (p: P) => (
+  <S {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z" />
+  </S>
+);
+
+export const Island = (p: P) => (
+  <S {...p}>
+    <rect x="3" y="4.5" width="18" height="15" rx="3" />
+    <rect x="8" y="4.5" width="8" height="3.5" rx="1.75" fill="currentColor" stroke="none" />
+  </S>
+);
+
+export const Power = (p: P) => (
+  <S {...p}>
+    <path d="M12 3v8" />
+    <path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0" />
+  </S>
+);
+
+export const EyeOff = (p: P) => (
+  <S {...p}>
+    <path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.3-2.3 3.5M6.6 6.6C4.6 7.9 3.2 9.9 2.5 12c1 2.5 4.5 7 9.5 7 1.9 0 3.6-.6 5-1.5" />
+    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+  </S>
+);
+
+export const Controls = (p: P) => (
+  <S {...p}>
+    <rect x="3" y="5" width="18" height="6" rx="3" />
+    <circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none" />
+    <rect x="3" y="13" width="18" height="6" rx="3" />
+    <circle cx="16" cy="16" r="1.6" fill="currentColor" stroke="none" />
+  </S>
+);
