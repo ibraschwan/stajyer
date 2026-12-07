@@ -800,6 +800,16 @@
       openPrivacy: (pane) => stajyer.ui.openPrivacy(pane),
       pauseShortcuts: (p) => stajyer.settings.pauseShortcuts(p),
       openOnboarding: () => stajyer.ui.openOnboarding(),
+      setTtsKey: (p, k) => stajyer.settings.setTtsKey(p, k),
+      ttsOptions: (p) => stajyer.settings.ttsOptions(p),
+      ttsTest: () => stajyer.settings.ttsTest(),
+      installLocalVoice: () => stajyer.settings.installLocalVoice(),
+      openExternal: (u) => stajyer.ui.openExternal(u),
+      applySettings: (settings, status) => {
+        S.settings = settings;
+        if (status) S.status = status;
+      },
+      rerender: () => S.view === 'settings' && renderSettings(),
       quit: () => stajyer.ui.quit(),
     });
   }

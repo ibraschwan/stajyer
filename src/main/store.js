@@ -93,6 +93,14 @@ const DEFAULT_SETTINGS = {
   pttKey: 'option-right', // hold to talk: same key names as hideKey, or 'off'
   speakReplies: 'voice', // 'voice' = answer out loud when asked by voice | 'always' | 'off'
   pointing: true, // let the agent point at things on screen
+  ttsProvider: 'local', // spoken replies: 'local' (Piper, open source) | 'elevenlabs' | 'openai' | 'macos'
+  localVoice: '', // path of a Piper .onnx voice; empty = first installed
+  localRate: 1.05,
+  ttsKeys: {}, // provider -> API key encrypted with the macOS keychain (safeStorage), base64
+  elevenVoice: '',
+  elevenModel: '',
+  openaiVoice: 'coral',
+  openaiTtsModel: 'gpt-4o-mini-tts',
   onboarded: false,
   onboardingStep: 0,
   bounds: null,

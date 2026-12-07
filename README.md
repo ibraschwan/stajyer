@@ -15,7 +15,10 @@ npm run dev        # DevTools açık
 
 - **Ekranda gösterme:** ekran görüntüsüyle giden sorularda ajana `[POINT:x,y:etiket]` yazabileceği söylenir (görüntü boyutuyla). Cevap gelince şeffaf, tıklamayı engellemeyen bir katmanda imleç fareden oraya kavisle uçar, halka atar, etiketi gösterir; birden çok nokta sırayla gösterilir. Metinde etiket "↗ etiket" olarak görünür.
 - **Bas-konuş:** sağ Option (ayarlanabilir) basılı tutulunca mikrofon dinlenir, bırakınca yerel Whisper ile yazıya dökülüp ekranla birlikte gönderilir. Tuşla birlikte başka bir tuşa basılırsa iptal olur.
-- **Sesli cevap:** sesle sorulan soruya macOS sesiyle (Türkçe: Yelda) cevap verilir; Ayarlar'dan "her zaman" ya da "kapalı" yapılabilir. Esc susturur.
+- **Sesli cevap:** sesle sorulan soru sesli cevaplanır (Ayarlar'dan "her zaman" ya da "kapalı"). Esc susturur. Ses sağlayıcıları:
+  - **Yerel (açık kaynak, varsayılan):** [Piper](https://github.com/OHF-Voice/piper1-gpl) + `tr_TR-dfki-medium` sesi; `~/.stajyer/tts-env` ve `~/.stajyer/voices`. Ayarlar'daki "Yerel sesi kur" düğmesi kurar (~70 MB). Tamamen çevrimdışı, cümle başına ~0,1 sn. Cevap cümlelere bölünür; bir cümle çalarken sonraki üretilir.
+  - **Bulut:** ElevenLabs (en doğal Türkçe; ses ve model listesi hesaptan çekilir) ya da OpenAI. API anahtarı macOS anahtar zinciriyle şifrelenir; yalnızca cevap metni gönderilir.
+  - **macOS:** `say` (varsa Gelişmiş/Premium Türkçe ses seçilir). Diğerleri başarısız olursa yedek.
 - **Öğret modu:** adım adım, her adımda ilgili kontrolü göstererek öğretir.
 - **Tanıtım:** ilk açılışta karşılama → ajan seçimi → canlı izin durumları → bas-konuş denemesi → kısayol alıştırması → imleç gösterisi. macOS izin sonrası uygulamayı yeniden başlatsa da kalınan adımdan devam eder. Tepsi menüsünden ya da Ayarlar'dan tekrar açılır.
 
