@@ -52,7 +52,11 @@ const DEFAULT_SETTINGS = {
   activeProfileId: 'general',
   profiles: DEFAULT_PROFILES,
   promptMode: 'replace', // 'replace' = only these instructions; 'append' = Claude Code's default prompt + these
-  model: 'haiku', // fastest; switchable from the toolbar
+  agent: 'claude', // which coding agent answers: claude | codex | antigravity | opencode | gemini | custom id
+  model: 'haiku', // Claude Code model; fastest; switchable from the toolbar
+  agentModels: {}, // other agents' chosen model: { codex: 'gpt-6-luna', antigravity: '…' }
+  agentModelLists: {}, // models learned from ACP agents
+  customAgents: [], // extra ACP agents: [{ id, name, command }]
   effort: 'default',
   cwd: os.homedir(),
   claudePath: '',
@@ -171,8 +175,9 @@ class Store {
     return this.history.find((c) => c.id === id) || null;
   }
 
-  createChat(profileId, linked = null) {
+  createChat(profileId, linked = null, agent = 'claude') {
     const chat = {
+      agent,
       linked, // { id, cwd, title } of a Claude Code session this chat continues from
       id: crypto.randomUUID(),
       sessionId: null,

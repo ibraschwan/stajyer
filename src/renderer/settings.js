@@ -13,13 +13,6 @@
     return el;
   }
 
-  const MODELS = [
-    ['haiku', 'Haiku (en hızlı)'],
-    ['sonnet', 'Sonnet'],
-    ['opus', 'Opus'],
-    ['fable', 'Fable'],
-    ['default', 'Claude Code varsayılanı'],
-  ];
   const EFFORTS = [
     ['default', 'Varsayılan efor'],
     ['low', 'Düşük'],
@@ -223,13 +216,51 @@
       ),
     );
 
-    // ---------------- model
+    // ---------------- agent + model
+    const agentId = state.agentId || 'claude';
+    const agentKind = ((state.agents || []).find((a) => a.id === agentId) || {}).kind;
+    const curModel = agentId === 'claude' ? s.model : (s.agentModels || {})[agentId] || '';
+    const modelOptions = (state.models || []).map((m) => [m.id, m.name]);
+    if (agentId !== 'claude') modelOptions.unshift(['', 'Ajanın varsayılanı']);
+    const customText = (s.customAgents || []).map((a) => `${a.name} = ${a.command}`).join('\n');
+    const customBox = h('textarea', {
+      class: 'prompt',
+      style: 'min-height:52px',
+      placeholder: 'Her satıra bir ajan: Ad = komut\nör. Gemini = gemini --experimental-acp',
+      onchange: (e) => {
+        const customAgents = e.target.value
+          .split('\n')
+          .map((l) => l.trim())
+          .filter((l) => l.includes('='))
+          .map((l) => {
+            const [name, ...rest] = l.split('=');
+            const n = name.trim();
+            return { id: `custom-${n.toLocaleLowerCase('tr').replace(/[^a-z0-9]+/g, '-')}`, name: n, command: rest.join('=').trim() };
+          });
+        save({ customAgents });
+      },
+    });
+    customBox.value = customText;
     container.append(
       h(
         'div',
         { class: 'set-group' },
-        h('span', { class: 'label' }, 'Model'),
-        h('div', { class: 'set-row' }, select(MODELS, s.model, (v) => save({ model: v })), select(EFFORTS, s.effort, (v) => save({ effort: v }))),
+        h('span', { class: 'label' }, 'Ajan ve model'),
+        h(
+          'div',
+          { class: 'set-row' },
+          select(
+            (state.agents || []).map((a) => [a.id, a.available ? a.name : `${a.name} (kurulu değil)`]),
+            agentId,
+            (v) => api.switchAgent(v),
+          ),
+          modelOptions.length
+            ? select(modelOptions, curModel, (v) => save(agentId === 'claude' ? { model: v } : { agentModels: { ...(s.agentModels || {}), [agentId]: v } }))
+            : h('span', { class: 'set-desc' }, 'Modeller ilk mesajdan sonra listelenir.'),
+          agentKind === 'acp' ? null : select(EFFORTS, s.effort, (v) => save({ effort: v })),
+        ),
+        h('div', { class: 'set-desc' }, 'Claude Code, Codex, Antigravity ve OpenCode otomatik bulunur. ACP konuşan başka bir ajanı (ör. Gemini CLI) aşağıya ekleyebilirsin.'),
+        customBox,
       ),
     );
 

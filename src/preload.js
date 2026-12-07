@@ -22,8 +22,13 @@ contextBridge.exposeInMainWorld('stajyer', {
     onEvent: on('chat:event'),
     onReset: on('chat:reset'),
   },
+  agents: {
+    list: () => ipcRenderer.invoke('agents:list'),
+    models: (id) => ipcRenderer.invoke('agents:models', id),
+    onModels: on('agents:models'),
+  },
   sessions: {
-    list: (query) => ipcRenderer.invoke('sessions:list', query),
+    list: (query, agent) => ipcRenderer.invoke('sessions:list', query, agent),
     link: (info) => ipcRenderer.invoke('chat:link', info),
   },
   history: {

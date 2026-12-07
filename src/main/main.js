@@ -14,11 +14,11 @@ const {
 } = require('electron');
 const path = require('node:path');
 const { Store } = require('./store');
-const { ClaudeSession, resolveBinary } = require('./claude');
+const { resolveBinary } = require('./claude');
+const agents = require('./agents/registry');
 const { captureScreen, screenPermission } = require('./capture');
 const { Transcriber } = require('./transcriber');
 const { TapKey } = require('./hotkey');
-const { listSessions } = require('./sessions');
 
 // System-audio loopback for getDisplayMedia on macOS (ScreenCaptureKit).
 app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
@@ -232,23 +232,31 @@ function triggerAssist() {
 
 // ---------------------------------------------------------------- claude
 
-function sessionOptions() {
+function currentAgentId() {
+  return (chat && chat.agent) || store.getSettings().agent || 'claude';
+}
+
+function sessionOptions(agent) {
   const s = store.getSettings();
   const profile = store.activeProfile();
   const linked = chat && chat.linked;
+  const isClaude = agent.kind === 'claude';
   return {
+    persist: true,
+    ownSession: !!(chat && chat.sessionId),
     claudePath: s.claudePath,
     // A linked chat runs in that session's project folder: resume looks sessions up by folder,
     // and the read-only tools can then look things up in the project's code.
     cwd: linked ? linked.cwd : s.cwd,
-    model: s.model,
-    effort: s.effort,
+    model: isClaude ? s.model : (s.agentModels || {})[agent.id] || agents.defaultModel(agent, s),
+    effort: agent.kind === 'acp' ? null : s.effort,
     systemPrompt: linked ? `${profile.prompt}\n\n${LINKED_NOTE}` : profile.prompt,
     promptMode: s.promptMode,
     loadUserSettings: s.loadUserSettings,
     allowTools: s.allowTools || !!linked,
     resumeId: chat ? chat.sessionId || (linked ? linked.id : null) : null,
-    forkFrom: linked && !chat.sessionId ? linked.id : null,
+    // Claude Code and Codex can copy a session (fork); ACP agents continue it in place.
+    forkFrom: linked && !chat.sessionId && agent.kind !== 'acp' ? linked.id : null,
   };
 }
 
@@ -256,6 +264,7 @@ function resetClaude() {
   needsRestart = false;
   if (!claude) return;
   claude.removeAllListeners();
+  claude.on('error', () => {}); // a killed backend may still report its exit; nobody needs it now
   claude.kill();
   claude = null;
 }
@@ -263,8 +272,21 @@ function resetClaude() {
 function ensureClaude() {
   if (claude && needsRestart && !claude.busy) resetClaude();
   if (claude) return claude;
-  const c = new ClaudeSession(sessionOptions());
+  const s = store.getSettings();
+  const agent = agents.getAgent(s, currentAgentId());
+  if (!agent || !agent.available) {
+    const name = agent ? agent.name : currentAgentId();
+    throw new Error(`${name} bu bilgisayarda bulunamadı. Ajanı değiştirin ya da kurun.`);
+  }
+  const c = agents.createSession(agent, sessionOptions(agent));
+  c.agentId = agent.id;
   claude = c;
+  c.on('models', (models) => {
+    const list = agents.rememberModels(agent.id, models);
+    const cur = store.getSettings();
+    store.setSettings({ agentModelLists: { ...(cur.agentModelLists || {}), [agent.id]: list } });
+    send('agents:models', { agent: agent.id, models: list, current: models.current });
+  });
   c.on('session', (id) => {
     if (chat) {
       chat.sessionId = id;
@@ -327,7 +349,7 @@ const LINKED_NOTE =
   'You cannot edit files or run commands here.';
 
 function ensureChat() {
-  if (!chat) chat = store.createChat(store.activeProfile().id);
+  if (!chat) chat = store.createChat(store.activeProfile().id, null, store.getSettings().agent || 'claude');
   return chat;
 }
 
@@ -339,7 +361,12 @@ function formatTranscript(segs) {
 }
 
 async function handleSend({ text = '', withScreen = false }) {
-  const c = ensureClaude();
+  let c;
+  try {
+    c = ensureClaude();
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
   if (c.busy) return { ok: false, error: 'Önceki yanıt hâlâ sürüyor.' };
   const current = ensureChat();
   const s = store.getSettings();
@@ -381,7 +408,7 @@ async function handleSend({ text = '', withScreen = false }) {
 
 // ---------------------------------------------------------------- IPC
 
-const CLAUDE_KEYS = ['activeProfileId', 'profiles', 'promptMode', 'model', 'effort', 'cwd', 'claudePath', 'loadUserSettings', 'allowTools'];
+const CLAUDE_KEYS = ['agent', 'agentModels', 'customAgents', 'activeProfileId', 'profiles', 'promptMode', 'model', 'effort', 'cwd', 'claudePath', 'loadUserSettings', 'allowTools'];
 
 function statusInfo() {
   const s = store.getSettings();
@@ -435,21 +462,37 @@ function registerIpc() {
     if (!c) return null;
     resetClaude();
     chat = c;
+    if (c.agent && c.agent !== store.getSettings().agent) store.setSettings({ agent: c.agent });
     pendingShot = null;
     prewarm();
     return c;
   });
 
   ipcMain.handle('history:list', () => store.listHistory());
-  ipcMain.handle('sessions:list', (_e, query) => {
+  ipcMain.handle('agents:list', async () => {
+    const s = store.getSettings();
+    const list = agents.listAgents(s);
+    const current = agents.getAgent(s, s.agent) || list[0];
+    return { agents: list, current: current.id, models: await agents.listModels(current, s) };
+  });
+  ipcMain.handle('agents:models', (_e, id) => agents.listModels(agents.getAgent(store.getSettings(), id), store.getSettings()));
+  ipcMain.handle('sessions:list', async (_e, query, agentId) => {
+    const s = store.getSettings();
+    const agent = agents.getAgent(s, agentId || s.agent);
     const own = store.history.map((c) => c.sessionId).filter(Boolean);
-    return listSessions({ query: query || '', excludeIds: own });
+    try {
+      return await agents.listAgentSessions(agent, query || '', own);
+    } catch (err) {
+      return { supported: false, sessions: [], error: err.message };
+    }
   });
   ipcMain.handle('chat:link', (_e, info) => {
     if (!info || !info.id || !info.cwd) return null;
     resetClaude();
     if (chat) store.touch(chat);
-    chat = store.createChat(store.activeProfile().id, { id: info.id, cwd: info.cwd, title: info.title });
+    const agentId = info.agent || store.getSettings().agent || 'claude';
+    if (agentId !== store.getSettings().agent) store.setSettings({ agent: agentId });
+    chat = store.createChat(store.activeProfile().id, { id: info.id, cwd: info.cwd, title: info.title, agent: agentId }, agentId);
     chat.title = `↪ ${info.title}`.slice(0, 70);
     pendingShot = null;
     prewarm();
@@ -589,6 +632,10 @@ app.whenReady().then(() => {
   createTray();
   registerShortcuts();
   prewarm();
+
+  // Learn Codex's model list early so a sensible default model is ready.
+  const codexAgent = agents.getAgent(store.getSettings(), 'codex');
+  if (codexAgent && codexAgent.available) agents.listModels(codexAgent, store.getSettings()).catch(() => {});
 
   tapKey = new TapKey(path.join(app.getPath('userData'), 'bin'));
   tapKey.on('tap', tapToggle);

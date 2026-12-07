@@ -59,11 +59,12 @@
 
           <section id="view-sessions" class="view" hidden>
             <div class="section-head">
-              <span class="label">Claude Code oturumuna bağlan</span>
+              <span class="label">Önceki oturuma bağlan</span>
               <button id="sessions-close" class="ghost-btn"><i data-icon="back"></i>Geri</button>
             </div>
+            <div id="sessions-tabs" class="profile-tabs" style="margin-bottom:8px"></div>
             <input id="sessions-query" class="field" placeholder="Ara: proje, konu, klasör…" spellcheck="false" />
-            <div class="set-desc" style="margin:8px 0 10px">Seçtiğin oturumun bir kopyasından devam edilir; o oturumda konuşulan her şeyi bilir ve projenin kodunu okuyabilir. Orijinal oturum değişmez.</div>
+            <div class="set-desc" style="margin:8px 0 10px">Seçtiğin oturumdan devam edilir; o oturumda konuşulan her şeyi bilir. Claude Code ve Codex oturumları kopyalanır (orijinal değişmez); ACP ajanlarında (Antigravity, OpenCode) aynı oturuma eklenir.</div>
             <div id="sessions-list" class="history-list"></div>
           </section>
 

@@ -47,7 +47,11 @@
     statusLabel: null,
     hasShot: false,
     chatTitle: null,
-    linked: null, // Claude Code session this chat continues from
+    linked: null, // past agent session this chat continues from
+    agents: [], // installed coding agents
+    agentId: 'claude',
+    models: [], // models of the current agent
+    sessionsAgent: null, // tab shown in the session picker
     transcript: [],
     listening: false,
     paused: false,
@@ -59,13 +63,6 @@
 
   const SPEAKER = { mic: 'Ben', system: 'Karşı taraf' };
   const LANG_NAMES = { tr: 'Türkçe', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', auto: 'Otomatik' };
-  const MODELS = [
-    ['haiku', 'Haiku', 'En hızlı'],
-    ['sonnet', 'Sonnet', 'Dengeli'],
-    ['opus', 'Opus', 'En güçlü'],
-    ['fable', 'Fable', ''],
-    ['default', 'Varsayılan', 'Claude Code ayarı'],
-  ];
 
   // ------------------------------------------------------------------ markdown
 
@@ -152,9 +149,8 @@
       el.btnEye.innerHTML = S.settings.autoScreen ? ICONS.eye : ICONS.eyeOff;
       el.btnEye.title = S.settings.autoScreen ? 'Ekran her soruda ekleniyor (kapat)' : 'Ekran eklenmiyor (aç)';
       const prof = S.settings.profiles.find((p) => p.id === S.settings.activeProfileId);
-      const model = MODELS.find((m) => m[0] === S.settings.model);
       el.modeName.innerHTML = `<span class="m-model"></span><span class="m-sep">·</span><span class="m-mode"></span>`;
-      el.modeName.firstChild.textContent = model ? model[1] : S.settings.model;
+      el.modeName.firstChild.textContent = agentLabel();
       el.modeName.lastChild.textContent = prof ? prof.name : '';
       if (S.linked) {
         el.modeName.insertAdjacentHTML('beforeend', '<span class="m-sep">·</span><span class="m-link"></span>');
@@ -293,7 +289,8 @@
     } else if (ev.type === 'done') {
       last.streaming = false;
       if (ev.text && ev.text.length >= last.text.length) last.text = ev.text;
-      if (ev.isError) last.error = ev.errorText || 'Bir hata oluştu.';
+      if (ev.isError && !last.text) last.error = ev.errorText || 'Bir hata oluştu.';
+      else if (ev.isError) last.text += `\n\n_${ev.errorText || 'Bir hata oluştu.'}_`;
       last.interrupted = !!ev.interrupted;
       S.busy = false;
       S.statusLabel = null;
@@ -445,16 +442,29 @@
       b.addEventListener('click', onClick);
       el.modes.append(b);
     };
+    head('Ajan');
+    for (const a of S.agents.filter((x) => x.available)) {
+      item(a.id === S.agentId, a.name, a.kind === 'acp' ? 'ACP' : '', async () => {
+        closeModes();
+        if (a.id === S.agentId) return;
+        await save({ agent: a.id });
+        await loadAgents();
+        newChat();
+        notice(`${a.name} ile yeni sohbet`, 'info');
+      });
+    }
+    el.modes.insertAdjacentHTML('beforeend', '<div class="menu-sep"></div>');
     head('Model');
-    for (const [id, label, hint] of MODELS) {
-      item(s.model === id, label, hint, async () => {
-        await save({ model: id });
+    if (!S.models.length) item(false, 'Ajanın varsayılanı', 'ilk mesajdan sonra listelenir', () => closeModes());
+    for (const m of S.models) {
+      item(currentModel() === m.id, m.name, m.hint || '', async () => {
+        await save(S.agentId === 'claude' ? { model: m.id } : { agentModels: { ...(S.settings.agentModels || {}), [S.agentId]: m.id } });
         closeModes();
       });
     }
     el.modes.insertAdjacentHTML('beforeend', '<div class="menu-sep"></div>');
     head('Bağlam');
-    item(!!S.linked, S.linked ? `↪ ${S.linked.title}` : 'Claude Code oturumuna bağlan…', S.linked ? 'değiştir' : '', () => {
+    item(!!S.linked, S.linked ? `↪ ${S.linked.title}` : 'Önceki oturuma bağlan…', S.linked ? 'değiştir' : '', () => {
       closeModes();
       setView('sessions');
     });
@@ -527,12 +537,33 @@
   // ------------------------------------------------------------------ Claude Code sessions
 
   let sessionsTimer = null;
+  let sessionsReq = 0;
   async function renderSessions() {
     const box = $('sessions-list');
-    const list = await stajyer.sessions.list($('sessions-query').value);
+    const tabs = $('sessions-tabs');
+    if (!S.sessionsAgent) S.sessionsAgent = S.agentId;
+    tabs.replaceChildren(
+      ...S.agents
+        .filter((a) => a.available)
+        .map((a) => {
+          const b = document.createElement('button');
+          b.className = `profile-tab${a.id === S.sessionsAgent ? ' sel' : ''}`;
+          b.textContent = a.name;
+          b.addEventListener('click', () => {
+            S.sessionsAgent = a.id;
+            renderSessions();
+          });
+          return b;
+        }),
+    );
+    const req = ++sessionsReq;
+    box.innerHTML = '<div class="empty">Yükleniyor…</div>';
+    const res = await stajyer.sessions.list($('sessions-query').value, S.sessionsAgent);
+    if (req !== sessionsReq) return;
+    const list = (res && res.sessions) || [];
     box.replaceChildren();
     if (!list.length) {
-      box.innerHTML = '<div class="empty">Oturum bulunamadı.</div>';
+      box.innerHTML = `<div class="empty">${res && res.error ? res.error : res && res.supported === false ? 'Bu ajan oturum listelemeyi desteklemiyor.' : 'Oturum bulunamadı.'}</div>`;
       return;
     }
     for (const s of list) {
@@ -542,7 +573,7 @@
       row.querySelector('.h-title').textContent = s.title;
       row.querySelector('.h-meta').textContent = `${s.cwd.replace(/^\/Users\/[^/]+/, '~').split('/').slice(-2).join('/')} · ${timeAgo(s.updatedAt)}`;
       row.title = `${s.cwd}\n${s.lastPrompt || s.firstPrompt || ''}`;
-      row.addEventListener('click', () => linkSession(s));
+      row.addEventListener('click', () => linkSession({ ...s, agent: S.sessionsAgent }));
       box.append(row);
     }
   }
@@ -559,6 +590,7 @@
     S.busy = false;
     S.chatTitle = chat.title;
     S.linked = chat.linked;
+    await loadAgents();
     setView('chat');
     renderMessages();
     notice(`Bağlandı: ${s.title}. İlk cevap oturum büyükse biraz uzun sürebilir.`, 'info');
@@ -573,6 +605,7 @@
     S.chatTitle = chat.title;
     S.linked = chat.linked || null;
     S.busy = false;
+    await loadAgents();
     setView(S.messages.length ? 'chat' : 'transcript');
     renderMessages();
   }
@@ -696,6 +729,36 @@
     refresh();
   });
 
+  // ------------------------------------------------------------------ agents
+
+  function currentModel() {
+    if (S.agentId === 'claude') return S.settings.model;
+    return (S.settings.agentModels || {})[S.agentId] || null;
+  }
+
+  function agentLabel() {
+    const agent = S.agents.find((a) => a.id === S.agentId);
+    const m = S.models.find((x) => x.id === currentModel());
+    const model = m ? m.name : currentModel();
+    if (!agent || agent.id === 'claude') return model || 'Claude Code';
+    return model ? `${agent.name} · ${model}` : agent.name;
+  }
+
+  async function loadAgents() {
+    const r = await stajyer.agents.list();
+    S.agents = r.agents;
+    S.agentId = r.current;
+    S.models = r.models || [];
+    refresh();
+  }
+
+  stajyer.agents.onModels(({ agent, models }) => {
+    if (agent === S.agentId) {
+      S.models = models;
+      refresh();
+    }
+  });
+
   // ------------------------------------------------------------------ settings
 
   async function save(patch, opts = {}) {
@@ -707,7 +770,13 @@
   }
 
   function renderSettings() {
-    SettingsView.render(el.views.settings, { settings: S.settings, status: S.status }, {
+    SettingsView.render(el.views.settings, { settings: S.settings, status: S.status, agents: S.agents, agentId: S.agentId, models: S.models }, {
+      switchAgent: async (id) => {
+        await save({ agent: id });
+        await loadAgents();
+        newChat();
+        renderSettings();
+      },
       save,
       current: () => S.settings,
       close: () => setView('chat'),
@@ -800,5 +869,6 @@
     setView('chat');
     renderMessages();
     el.input.focus();
+    loadAgents();
   })();
 })();
