@@ -1,9 +1,10 @@
-// halo-keys: listens (read-only) for a lone tap of Control or Fn and prints it.
+// halo-keys: listens (read-only) for a lone tap of a modifier key and prints it.
 //
 // A "tap" = the modifier goes down and up again within 400 ms with no other key,
 // modifier or mouse button in between, so Ctrl+C, Fn+F5 etc. never count.
 //
-// Output (one per line): "ready", "permission:missing", "tap:control", "tap:fn".
+// Output (one per line): "ready", "permission:missing", "tap:<key>:<side>"
+// where key = control | option | command | shift | fn and side = left | right.
 // Exits when stdin closes (parent quit). Needs Input Monitoring permission.
 
 import Cocoa
@@ -17,24 +18,21 @@ func emit(_ s: String) {
 }
 
 let tapMaxSeconds = 0.4
-let otherModifiers: CGEventFlags = [.maskCommand, .maskShift, .maskAlternate]
 
-var downKey: String? = nil
+var downKey: String? = nil // "control:left" etc.
 var downAt: TimeInterval = 0
 var dirty = false
 var tap: CFMachPort? = nil
 
-func keyName(_ keycode: Int64) -> String? {
-    switch keycode {
-    case 59, 62: return "control" // left / right control
-    case 63: return "fn"          // fn / globe
-    default: return nil
-    }
-}
-
-func isDown(_ name: String, _ flags: CGEventFlags) -> Bool {
-    name == "control" ? flags.contains(.maskControl) : flags.contains(.maskSecondaryFn)
-}
+// keycode -> (key, side, flag)
+let modifierKeys: [Int64: (String, String, CGEventFlags)] = [
+    59: ("control", "left", .maskControl), 62: ("control", "right", .maskControl),
+    58: ("option", "left", .maskAlternate), 61: ("option", "right", .maskAlternate),
+    55: ("command", "left", .maskCommand), 54: ("command", "right", .maskCommand),
+    56: ("shift", "left", .maskShift), 60: ("shift", "right", .maskShift),
+    63: ("fn", "left", .maskSecondaryFn),
+]
+let allModifiers: CGEventFlags = [.maskControl, .maskAlternate, .maskCommand, .maskShift]
 
 let callback: CGEventTapCallBack = { _, type, event, _ in
     switch type {
@@ -44,9 +42,11 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
         let flags = event.flags
         let code = event.getIntegerValueField(.keyboardEventKeycode)
         let now = Date().timeIntervalSince1970
-        if let name = keyName(code) {
-            if isDown(name, flags) {
-                if downKey == nil && flags.intersection(otherModifiers).isEmpty {
+        if let (key, side, flag) = modifierKeys[code] {
+            let name = "\(key):\(side)"
+            if flags.contains(flag) {
+                // Only this modifier may be held (fn is ignored as an "other" flag: arrows set it).
+                if downKey == nil && flags.intersection(allModifiers).subtracting(flag).isEmpty {
                     downKey = name
                     downAt = now
                     dirty = false

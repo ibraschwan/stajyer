@@ -9,7 +9,7 @@ const img = path.join(os.tmpdir(), 'halo-test.png');
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=red:s=200x120', '-frames:v', '1', img]);
 const b64 = fs.readFileSync(img).toString('base64');
 
-const s = new ClaudeSession({ systemPrompt: 'You are terse. Answer in at most one short sentence.', promptMode: 'replace', model: 'haiku' });
+const s = new ClaudeSession({ systemPrompt: 'You are terse. Answer in at most one short sentence.', promptMode: 'replace', model: 'haiku', persist: false });
 s.on('session', (id) => console.log('[session]', id));
 s.on('status', (st) => console.log('[status]', JSON.stringify(st)));
 s.on('error', (e) => { console.error('[error]', e); process.exit(1); });

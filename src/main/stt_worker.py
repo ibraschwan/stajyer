@@ -45,7 +45,14 @@ for line in sys.stdin:
     try:
         audio = np.fromfile(req["path"], dtype="<f4")
         r = run(audio, req.get("language"), req.get("prompt"))
-        segs = [s for s in r.get("segments", []) if s.get("no_speech_prob", 0) < 0.6]
+        # Drop segments Whisper likely invented: highly repetitive text ("the the the…")
+        # or low-confidence text over near-silence.
+        segs = [
+            s for s in r.get("segments", [])
+            if s.get("compression_ratio", 0) <= 2.4
+            and not (s.get("no_speech_prob", 0) > 0.5 and s.get("avg_logprob", 0) < -0.8)
+            and s.get("avg_logprob", 0) > -1.2
+        ]
         text = " ".join(s["text"].strip() for s in segs).strip() if segs else ""
         print(json.dumps({"id": req["id"], "text": text, "language": r.get("language")}), flush=True)
     except Exception as e:

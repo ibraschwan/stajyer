@@ -57,6 +57,16 @@
             <div id="history-list" class="history-list"></div>
           </section>
 
+          <section id="view-sessions" class="view" hidden>
+            <div class="section-head">
+              <span class="label">Claude Code oturumuna bağlan</span>
+              <button id="sessions-close" class="ghost-btn"><i data-icon="back"></i>Geri</button>
+            </div>
+            <input id="sessions-query" class="field" placeholder="Ara: proje, konu, klasör…" spellcheck="false" />
+            <div class="set-desc" style="margin:8px 0 10px">Seçtiğin oturumun bir kopyasından devam edilir; o oturumda konuşulan her şeyi bilir ve projenin kodunu okuyabilir. Orijinal oturum değişmez.</div>
+            <div id="sessions-list" class="history-list"></div>
+          </section>
+
           <section id="view-settings" class="view settings" hidden></section>
         </div>
 

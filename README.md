@@ -13,12 +13,14 @@ npm run dev        # DevTools açık, dock simgesi görünür
 | Kısayol | İş |
 | --- | --- |
 | `⌘ Enter` (her yerde) | Ekrana + konuşmaya bak, yardım et (kutuda yazı varsa onu sorar) |
-| `⌘ \` (her yerde) | Göster / gizle |
-| `Control`'e tek dokunuş (her yerde) | Gizle / göster (odağı çalmaz). Ayarlar'dan `Fn` yapılabilir veya kapatılabilir |
+| `⌥ Space` (her yerde) | Göster / gizle |
+| `Control`'e tek dokunuş (her yerde) | Gizle / göster (odağı çalmaz) |
+
+Ayarlar → Kısayollar: kombinasyonlar "bas ve kaydet" ile değiştirilir; gizleme tuşu Control, sağ Control, (sağ) Option, sağ Command, sağ Shift veya Fn olabilir, tek ya da çift dokunuşla.
 | `Enter` | Gönder (`Shift+Enter` yeni satır) |
 | `⌘ R` | Yeni sohbet |
 | `⌘ ,` | Ayarlar / sistem talimatları |
-| `Esc` | Durdur → geri → gizle |
+| `Esc` | Durdur → geri (gizlemez) |
 
 Global kısayollar Ayarlar'dan değiştirilebilir. Paneli alt çubuğun boş yerinden sürükleyerek taşıyabilirsin.
 
@@ -27,6 +29,10 @@ Global kısayollar Ayarlar'dan değiştirilebilir. Paneli alt çubuğun boş yer
 - **Halka** – ayarlar · **Haiku · Mod** – model ve mod seçici
 - **Görsel** – bir sonraki soruya ekran görüntüsü iliştir · **Göz** – her soruda ekranı otomatik ekle
 - **Izgara** – model / mod menüsü · **Dalga** – dinlemeyi başlat (duraklat, bitir, süre → transkript)
+
+## Önceki bir Claude Code oturumundan devam
+
+Model/mod menüsü → *Claude Code oturumuna bağlan…* yerel oturumları (`~/.claude/projects`) listeler. Seçilen oturum `--resume <id> --fork-session` ile kopyalanır: Halo o oturumda konuşulan her şeyi bilir, projenin klasöründe salt okunur araçlarla (Read/Grep/Glob) koda bakarak cevap verir; orijinal oturum değişmez. Büyük oturumlarda ilk cevap 20–30 sn sürebilir, sonrakiler önbellekten hızlı gelir.
 
 ## Sistem talimatları (modlar)
 

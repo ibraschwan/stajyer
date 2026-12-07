@@ -38,6 +38,61 @@
   ];
 
   let selected = null; // profile id being edited
+
+  // ---- shortcut recorder: press the combination instead of typing accelerator names
+  const CODE_KEYS = {
+    Space: 'Space', Enter: 'Enter', Tab: 'Tab', Backspace: 'Backspace', Delete: 'Delete', Escape: null,
+    ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Home: 'Home', End: 'End',
+    PageUp: 'PageUp', PageDown: 'PageDown', Backslash: '\\', Slash: '/', Period: '.', Comma: ',',
+    Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`',
+  };
+  function accelFromEvent(e) {
+    let key = null;
+    if (/^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
+    else if (/^Digit\d$/.test(e.code)) key = e.code.slice(5);
+    else if (/^F\d{1,2}$/.test(e.code)) key = e.code;
+    else if (e.code in CODE_KEYS) key = CODE_KEYS[e.code];
+    if (!key) return null;
+    const mods = [];
+    if (e.metaKey) mods.push('CommandOrControl');
+    if (e.ctrlKey) mods.push('Control');
+    if (e.altKey) mods.push('Alt');
+    if (e.shiftKey) mods.push('Shift');
+    if (!mods.length && !/^F\d/.test(key)) return null; // a global shortcut needs a modifier
+    return [...mods, key].join('+');
+  }
+  const PRETTY = { CommandOrControl: '⌘', Command: '⌘', Control: '⌃', Ctrl: '⌃', Alt: '⌥', Option: '⌥', Shift: '⇧', Enter: '⏎', Space: 'Space' };
+  const pretty = (accel) => (accel ? accel.split('+').map((p) => PRETTY[p] || p).join(' ') : 'Yok');
+
+  function recorder(value, onchange, api) {
+    const btn = h('button', { class: 'pill-btn recorder' }, pretty(value));
+    let stop = null;
+    btn.addEventListener('click', () => {
+      if (stop) return stop();
+      btn.textContent = 'Tuşlara basın… (Esc iptal)';
+      btn.classList.add('recording');
+      api.pauseShortcuts(true);
+      const onKey = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === 'Escape') return stop();
+        const accel = accelFromEvent(e);
+        if (accel) {
+          stop(accel);
+          onchange(accel);
+        }
+      };
+      stop = (accel) => {
+        window.removeEventListener('keydown', onKey, true);
+        btn.classList.remove('recording');
+        btn.textContent = pretty(accel || value);
+        api.pauseShortcuts(false);
+        stop = null;
+      };
+      window.addEventListener('keydown', onKey, true);
+    });
+    return btn;
+  }
   let promptTimer = null;
 
   function select(options, value, onchange) {
@@ -283,7 +338,7 @@
         'div',
         { class: 'set-group' },
         h('span', { class: 'label' }, 'Kısayollar'),
-        row('Ekrana bak ve yardım et', null, h('input', { class: 'field', style: 'width:200px', value: s.assistShortcut, onchange: (e) => save({ assistShortcut: e.target.value.trim() }) })),
+        row('Ekrana bak ve yardım et', null, recorder(s.assistShortcut, (v) => save({ assistShortcut: v }), api)),
         row(
           'Tek tuşla gizle / göster',
           {
@@ -292,21 +347,40 @@
             building: 'Hazırlanıyor…',
             error: 'Başlatılamadı.',
           }[status.hideKey] || 'Kapalı.',
-          select(
-            [
-              ['control', 'Control'],
-              ['fn', 'Fn / 🌐'],
-              ['off', 'Kapalı'],
-            ],
-            s.hideKey,
-            (v) => save({ hideKey: v }),
+          h(
+            'div',
+            { class: 'set-row' },
+            select(
+              [
+                ['control', 'Control'],
+                ['control-right', 'Sağ Control'],
+                ['option-right', 'Sağ Option ⌥'],
+                ['option', 'Option ⌥'],
+                ['command-right', 'Sağ Command ⌘'],
+                ['shift-right', 'Sağ Shift ⇧'],
+                ['fn', 'Fn / 🌐'],
+                ['off', 'Kapalı'],
+              ],
+              s.hideKey,
+              (v) => save({ hideKey: v }),
+            ),
+            s.hideKey !== 'off'
+              ? select(
+                  [
+                    ['single', 'Tek dokunuş'],
+                    ['double', 'Çift dokunuş'],
+                  ],
+                  s.hideTapMode || 'single',
+                  (v) => save({ hideTapMode: v }),
+                )
+              : null,
           ),
         ),
         s.hideKey === 'fn'
           ? h('div', { class: 'set-desc' }, 'Fn için: Sistem Ayarları → Klavye → “🌐 tuşuna basınca” = “Hiçbir şey yapma”, yoksa macOS da tepki verir.')
           : null,
-        row('Göster / gizle', null, h('input', { class: 'field', style: 'width:200px', value: s.toggleShortcut, onchange: (e) => save({ toggleShortcut: e.target.value.trim() }) })),
-        h('div', { class: 'set-desc' }, 'Electron biçimi: CommandOrControl+Enter, CommandOrControl+\\, Alt+Space … Pencere odaktayken: Enter gönder, ⌘R yeni sohbet, Esc gizle.'),
+        row('Göster / gizle (kombinasyon)', null, recorder(s.toggleShortcut, (v) => save({ toggleShortcut: v }), api)),
+        h('div', { class: 'set-desc' }, 'Değiştirmek için düğmeye basıp yeni kombinasyona basın. Pencere odaktayken: Enter gönder, ⌘R yeni sohbet, Esc durdur/geri.'),
       ),
       h(
         'div',

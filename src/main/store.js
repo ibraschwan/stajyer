@@ -69,10 +69,11 @@ const DEFAULT_SETTINGS = {
   sttGlossary: '', // names / terms that help Whisper spell things right
   captureSystemAudio: true, // other participants in Teams/Zoom/Meet (ScreenCaptureKit loopback)
   assistShortcut: 'CommandOrControl+Enter',
-  toggleShortcut: 'CommandOrControl+\\',
-  hideKey: 'control', // lone tap hides/shows the overlay: 'control' | 'fn' | 'off'
+  toggleShortcut: 'Alt+Space', // ⌥ Space: same key on every keyboard layout (⌘\ needs ⌥ on Turkish Q)
+  hideKey: 'control', // tap hides/shows the overlay: 'control' | 'control-right' | 'option-right' | … | 'fn' | 'off'
+  hideTapMode: 'single', // 'single' | 'double'
   bounds: null,
-  settingsVersion: 5,
+  settingsVersion: 6,
 };
 
 class Store {
@@ -104,6 +105,11 @@ class Store {
       // v5: system-audio capture verified working; on by default so online meetings hear the other side.
       saved.captureSystemAudio = true;
       saved.settingsVersion = 5;
+    }
+    if (saved.settingsVersion < 6) {
+      // v6: ⌘\ can't be typed on Turkish layouts, so a hidden overlay couldn't be brought back.
+      if (!saved.toggleShortcut || saved.toggleShortcut === 'CommandOrControl+\\') saved.toggleShortcut = 'Alt+Space';
+      saved.settingsVersion = 6;
     }
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
     if (fs.existsSync(this.settingsFile) && savedVersion !== this.settings.settingsVersion) writeJson(this.settingsFile, this.settings);
@@ -138,11 +144,12 @@ class Store {
 
   listHistory() {
     return this.history
-      .map(({ id, title, updatedAt, profileId, messages }) => ({
+      .map(({ id, title, updatedAt, profileId, messages, linked }) => ({
         id,
         title,
         updatedAt,
         profileId,
+        linked: linked ? linked.title : null,
         count: messages.length,
       }))
       .sort((a, b) => b.updatedAt - a.updatedAt);
@@ -152,8 +159,9 @@ class Store {
     return this.history.find((c) => c.id === id) || null;
   }
 
-  createChat(profileId) {
+  createChat(profileId, linked = null) {
     const chat = {
+      linked, // { id, cwd, title } of a Claude Code session this chat continues from
       id: crypto.randomUUID(),
       sessionId: null,
       title: 'Yeni sohbet',

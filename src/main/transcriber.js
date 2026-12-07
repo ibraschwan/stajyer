@@ -14,22 +14,40 @@ const { childEnv } = require('./claude');
 const { discover } = require('./stt-discovery');
 
 const NOISE = /^\s*[[(](blank_audio|silence|music|noise|inaudible|applause|laughter|müzik|sessizlik)[^\])]*[\])]\s*$/i;
-// Classic Whisper hallucinations on near-silent audio.
-const HALLUCINATIONS = new Set([
-  'thank you.', 'thank you', 'thanks for watching!', 'thank you for watching.', 'you', '.', 'bye.',
-  'altyazı m.k.', 'izlediğiniz için teşekkürler.', 'izlediğiniz için teşekkür ederim.', 'abone olmayı unutmayın.',
-  'altyazı', 'teşekkürler.', 'hoşça kalın.',
-]);
+// Classic Whisper hallucinations (YouTube-subtitle phrases it emits over silence), compared normalized.
+const HALLUCINATIONS = [
+  'thank you', 'thanks for watching', 'thank you for watching', 'you', 'bye', 'subscribe',
+  'altyazı mk', 'altyazı', 'izlediğiniz için teşekkürler', 'izlediğiniz için teşekkür ederim',
+  'abone olmayı unutmayın', 'abone ol', 'teşekkürler', 'hoşça kalın', 'görüşmek üzere',
+  'bir sonraki videoda görüşmek üzere', 'altyazılar', 'mm-hmm', 'hmm',
+];
+const norm = (s) => s.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, ' ').trim();
+const HALLUCINATION_SET = new Set(HALLUCINATIONS.map(norm));
+const LATIN_LANGS = new Set(['tr', 'en', 'de', 'fr', 'es', 'it', 'nl', 'pt']);
 
-function clean(text) {
-  const t = String(text || '')
+function clean(text, lang = 'tr') {
+  let t = String(text || '')
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l && !NOISE.test(l))
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return HALLUCINATIONS.has(t.toLowerCase()) ? '' : t;
+  // Collapse runaway repetition: "the the the …" and "şey yapabilirsin. …şey yapabilirsin. …"
+  t = t.replace(/(\b[\p{L}']+\b)(?:[\s,.…]+\1\b){2,}/giu, '$1');
+  t = t.replace(/((?:\S+\s+){1,7}?\S+?)(?:[\s.…,]+\1){2,}/gu, '$1');
+  // For Latin-script languages, drop clips that came out mostly in another script (Cyrillic, CJK…).
+  if (LATIN_LANGS.has(lang) || lang === 'auto') {
+    const letters = t.match(/\p{L}/gu) || [];
+    const foreign = t.match(/[^\p{Script=Latin}\P{L}]/gu) || [];
+    if (letters.length && foreign.length / letters.length > 0.3) return '';
+    t = t.replace(/[^\p{Script=Latin}\P{L}]+/gu, '').replace(/\s+/g, ' ').trim();
+  }
+  const n = norm(t);
+  if (!n || HALLUCINATION_SET.has(n)) return '';
+  // Mostly a single repeated word after collapsing (e.g. "Evet evet evet") is fine; a lone filler isn't.
+  if (n.split(' ').length === 1 && n.length < 3) return '';
+  return t;
 }
 
 class Transcriber extends EventEmitter {
@@ -141,7 +159,7 @@ class Transcriber extends EventEmitter {
       fs.writeFileSync(file, Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength));
       await this.startWorker();
       const res = await this.request({ path: file, language: lang === 'auto' ? null : lang, prompt: this.contextPrompt(source) });
-      return clean(res.text);
+      return clean(res.text, lang);
     }
     const file = path.join(this.tmpDir, `chunk-${slot}.wav`);
     fs.writeFileSync(file, encodeWav(samples, 16000));
@@ -151,7 +169,7 @@ class Transcriber extends EventEmitter {
     return new Promise((resolve, reject) => {
       execFile(f.binary, args, { env: childEnv(), timeout: 30000, maxBuffer: 1 << 20 }, (err, stdout) => {
         if (err) return reject(new Error(`whisper.cpp hata: ${err.message.split('\n')[0]}`));
-        resolve(clean(stdout));
+        resolve(clean(stdout, lang));
       });
     });
   }

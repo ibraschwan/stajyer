@@ -1,4 +1,4 @@
-// Single-key hide/show: a lone tap of Control or Fn, detected by the native
+// Single-key hide/show: a lone (or double) tap of a modifier key, detected by the native
 // helper in src/native/halo-keys.swift (compiled on first use with swiftc).
 
 const { spawn, execFile } = require('node:child_process');
@@ -13,7 +13,9 @@ class TapKey extends EventEmitter {
     super();
     this.bin = path.join(binDir, 'halo-keys');
     this.proc = null;
-    this.key = 'off';
+    this.key = 'off'; // 'control' (either side) | 'control-right' | 'option-left' | … | 'fn' | 'off'
+    this.mode = 'single'; // 'single' | 'double'
+    this.lastTap = 0;
     this.state = 'off'; // off | building | waiting-permission | ready | error
   }
 
@@ -35,8 +37,25 @@ class TapKey extends EventEmitter {
     });
   }
 
-  /** @param {'control'|'fn'|'off'} key */
-  async setKey(key) {
+  matches(line) {
+    // line: "tap:control:right"
+    const [, key, side] = line.split(':');
+    const [wantKey, wantSide] = this.key.split('-');
+    return key === wantKey && (!wantSide || wantSide === side);
+  }
+
+  onTap(line) {
+    if (!this.matches(line)) return;
+    if (this.mode !== 'double') return this.emit('tap');
+    const now = Date.now();
+    if (now - this.lastTap < 450) {
+      this.lastTap = 0;
+      this.emit('tap');
+    } else this.lastTap = now;
+  }
+
+  async setKey(key, mode = 'single') {
+    this.mode = mode;
     this.key = key || 'off';
     if (this.key === 'off') return this.stop();
     if (this.proc) return;
@@ -60,10 +79,11 @@ class TapKey extends EventEmitter {
       while ((nl = buf.indexOf('\n')) !== -1) {
         const line = buf.slice(0, nl).trim();
         buf = buf.slice(nl + 1);
+        this.log(line);
         if (line === 'ready') this.setState('ready');
         else if (line === 'permission:missing') this.setState('waiting-permission');
         else if (line.startsWith('error:')) this.setState('error', 'Klavye dinleyicisi başlatılamadı.');
-        else if (line.startsWith('tap:') && line.slice(4) === this.key) this.emit('tap');
+        else if (line.startsWith('tap:')) this.onTap(line);
       }
     });
     proc.on('exit', () => {
@@ -72,6 +92,14 @@ class TapKey extends EventEmitter {
         if (this.state !== 'off') this.setState('error', 'Klavye dinleyicisi kapandı.');
       }
     });
+  }
+
+  log(line) {
+    try {
+      fs.appendFileSync(path.join(path.dirname(this.bin), '..', 'halo-keys.log'), `${new Date().toISOString()} ${line}\n`);
+    } catch {
+      /* ignore */
+    }
   }
 
   setState(state, message) {

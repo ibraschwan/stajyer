@@ -18,6 +18,7 @@ const { ClaudeSession, resolveBinary } = require('./claude');
 const { captureScreen, screenPermission } = require('./capture');
 const { Transcriber } = require('./transcriber');
 const { TapKey } = require('./hotkey');
+const { listSessions } = require('./sessions');
 
 // System-audio loopback for getDisplayMedia on macOS (ScreenCaptureKit).
 app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
@@ -183,9 +184,18 @@ function registerShortcuts() {
   if (failed.length) send('ui:notice', { kind: 'warn', text: `Kısayol kaydedilemedi: ${failed.join(', ')}` });
 }
 
-// Lone Control/Fn tap: hide, or bring back without stealing focus from the meeting app.
+const HIDE_KEY_LABELS = {
+  control: 'Control', 'control-left': 'Sol Control', 'control-right': 'Sağ Control',
+  option: 'Option', 'option-left': 'Sol Option', 'option-right': 'Sağ Option',
+  command: 'Command', 'command-left': 'Sol Command', 'command-right': 'Sağ Command',
+  shift: 'Shift', 'shift-left': 'Sol Shift', 'shift-right': 'Sağ Shift', fn: 'Fn',
+};
+const hideKeyLabel = (k) => HIDE_KEY_LABELS[k] || k;
+
+// Modifier tap: hide, or bring back without stealing focus from the meeting app.
 function tapToggle() {
   if (!win) return;
+  tapKey.log(`toggle visible=${win.isVisible()}`);
   if (win.isVisible()) win.hide();
   else showOverlay(false);
 }
@@ -201,16 +211,20 @@ function triggerAssist() {
 function sessionOptions() {
   const s = store.getSettings();
   const profile = store.activeProfile();
+  const linked = chat && chat.linked;
   return {
     claudePath: s.claudePath,
-    cwd: s.cwd,
+    // A linked chat runs in that session's project folder: resume looks sessions up by folder,
+    // and the read-only tools can then look things up in the project's code.
+    cwd: linked ? linked.cwd : s.cwd,
     model: s.model,
     effort: s.effort,
-    systemPrompt: profile.prompt,
+    systemPrompt: linked ? `${profile.prompt}\n\n${LINKED_NOTE}` : profile.prompt,
     promptMode: s.promptMode,
     loadUserSettings: s.loadUserSettings,
-    allowTools: s.allowTools,
-    resumeId: chat ? chat.sessionId : null,
+    allowTools: s.allowTools || !!linked,
+    resumeId: chat ? chat.sessionId || (linked ? linked.id : null) : null,
+    forkFrom: linked && !chat.sessionId ? linked.id : null,
   };
 }
 
@@ -281,6 +295,12 @@ function newChat() {
   send('chat:reset');
   prewarm();
 }
+
+const LINKED_NOTE =
+  'This conversation continues from an earlier Claude Code working session on the user\'s project; everything above ' +
+  'this point is that session. Use what was learned there. When asked about specifics (parameters, numbers, file ' +
+  'contents, results), look them up in the project with Read/Grep/Glob instead of guessing, and answer briefly. ' +
+  'You cannot edit files or run commands here.';
 
 function ensureChat() {
   if (!chat) chat = store.createChat(store.activeProfile().id);
@@ -354,7 +374,10 @@ function registerIpc() {
     if (['sttBackend', 'sttPython', 'sttModel', 'whisperPath'].some((k) => k in patch && patch[k] !== before[k])) {
       transcriber.refresh();
     }
-    if ('hideKey' in patch && patch.hideKey !== before.hideKey) tapKey.setKey(patch.hideKey);
+    if (('hideKey' in patch && patch.hideKey !== before.hideKey) || ('hideTapMode' in patch && patch.hideTapMode !== before.hideTapMode)) {
+      tapKey.stop();
+      tapKey.setKey(next.hideKey, next.hideTapMode);
+    }
     if ('assistShortcut' in patch || 'toggleShortcut' in patch) {
       registerShortcuts();
       createTrayMenuLater();
@@ -389,6 +412,20 @@ function registerIpc() {
   });
 
   ipcMain.handle('history:list', () => store.listHistory());
+  ipcMain.handle('sessions:list', (_e, query) => {
+    const own = store.history.map((c) => c.sessionId).filter(Boolean);
+    return listSessions({ query: query || '', excludeIds: own });
+  });
+  ipcMain.handle('chat:link', (_e, info) => {
+    if (!info || !info.id || !info.cwd) return null;
+    resetClaude();
+    if (chat) store.touch(chat);
+    chat = store.createChat(store.activeProfile().id, { id: info.id, cwd: info.cwd, title: info.title });
+    chat.title = `↪ ${info.title}`.slice(0, 70);
+    pendingShot = null;
+    prewarm();
+    return chat;
+  });
   ipcMain.handle('history:delete', (_e, id) => {
     if (chat && chat.id === id) newChat();
     store.deleteChat(id);
@@ -447,6 +484,8 @@ function registerIpc() {
     const { x, y } = win.getBounds();
     store.setSettings({ bounds: { x, y } });
   });
+  // Free the global shortcuts while the settings recorder captures a new combination.
+  ipcMain.on('shortcuts:pause', (_e, paused) => (paused ? globalShortcut.unregisterAll() : registerShortcuts()));
   ipcMain.on('ui:focus', () => win && (win.show(), win.focus()));
   ipcMain.handle('window:hide', () => win && win.hide());
   ipcMain.handle('app:quit', () => app.quit());
@@ -516,13 +555,13 @@ app.whenReady().then(() => {
         action: 'input-permission',
       });
     } else if (state === 'ready') {
-      const key = store.getSettings().hideKey === 'fn' ? 'Fn' : 'Control';
-      send('ui:notice', { kind: 'info', text: `${key} tuşuna tek dokunuşla gizle / göster` });
+      const st = store.getSettings();
+      send('ui:notice', { kind: 'info', text: `${hideKeyLabel(st.hideKey)} tuşuna ${st.hideTapMode === 'double' ? 'çift' : 'tek'} dokunuşla gizle / göster` });
     } else if (state === 'error') {
       send('ui:notice', { kind: 'warn', text: message });
     }
   });
-  tapKey.setKey(store.getSettings().hideKey);
+  tapKey.setKey(store.getSettings().hideKey, store.getSettings().hideTapMode);
 });
 
 app.on('second-instance', () => showOverlay(true));

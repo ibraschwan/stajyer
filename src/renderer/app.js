@@ -13,6 +13,7 @@
       chat: $('view-chat'),
       transcript: $('view-transcript'),
       history: $('view-history'),
+      sessions: $('view-sessions'),
       settings: $('view-settings'),
     },
     messages: $('messages'),
@@ -46,6 +47,7 @@
     statusLabel: null,
     hasShot: false,
     chatTitle: null,
+    linked: null, // Claude Code session this chat continues from
     transcript: [],
     listening: false,
     paused: false,
@@ -123,6 +125,10 @@
     S.view = view;
     for (const [name, node] of Object.entries(el.views)) node.hidden = name !== view;
     if (view === 'history') renderHistory();
+    if (view === 'sessions') {
+      renderSessions();
+      setTimeout(() => $('sessions-query').focus(), 0);
+    }
     if (view === 'settings') renderSettings();
     if (view === 'transcript') renderTranscript();
     if (view === 'chat') scrollToEnd();
@@ -150,6 +156,11 @@
       el.modeName.innerHTML = `<span class="m-model"></span><span class="m-sep">·</span><span class="m-mode"></span>`;
       el.modeName.firstChild.textContent = model ? model[1] : S.settings.model;
       el.modeName.lastChild.textContent = prof ? prof.name : '';
+      if (S.linked) {
+        el.modeName.insertAdjacentHTML('beforeend', '<span class="m-sep">·</span><span class="m-link"></span>');
+        el.modeName.lastChild.textContent = `↪ ${S.linked.title}`;
+        el.modeName.title = `Bağlı oturum: ${S.linked.title}\n${S.linked.cwd}`;
+      } else el.modeName.title = 'Model ve mod seç';
     }
     el.btnModes.classList.toggle('on', !el.modes.hidden);
     el.btnLogoActive = S.view === 'settings';
@@ -247,12 +258,19 @@
     requestAnimationFrame(() => (b.scrollTop = b.scrollHeight));
   }
 
+  const TOOL_LABELS = {
+    Read: 'Dosya okunuyor…',
+    Grep: 'Kodda aranıyor…',
+    Glob: 'Dosyalara bakılıyor…',
+    WebSearch: 'Web’de aranıyor…',
+    WebFetch: 'Sayfa okunuyor…',
+  };
   function statusText(st) {
     switch (st.kind) {
       case 'starting':
-        return 'Claude Code başlatılıyor…';
+        return S.linked ? 'Bağlı oturum yükleniyor…' : 'Claude Code başlatılıyor…';
       case 'tool':
-        return `${st.label || 'Araç'} kullanılıyor…`;
+        return TOOL_LABELS[st.label] || `${st.label || 'Araç'} kullanılıyor…`;
       case 'thinking':
         return 'Düşünüyor…';
       default:
@@ -295,6 +313,7 @@
     S.busy = false;
     S.hasShot = false;
     S.chatTitle = null;
+    S.linked = null;
     if (!S.listening) S.transcript = [];
     el.shotChip.hidden = true;
     renderMessages();
@@ -358,7 +377,7 @@
       if (!el.modes.hidden) closeModes();
       else if (S.busy) halo.chat.stop();
       else if (S.view !== 'chat') setView('chat');
-      else halo.ui.hide();
+      // Esc never hides the overlay: too easy to hit by accident with no obvious way back.
     } else if ((e.metaKey || e.ctrlKey) && e.key === ',') {
       e.preventDefault();
       setView(S.view === 'settings' ? 'chat' : 'settings');
@@ -434,6 +453,16 @@
       });
     }
     el.modes.insertAdjacentHTML('beforeend', '<div class="menu-sep"></div>');
+    head('Bağlam');
+    item(!!S.linked, S.linked ? `↪ ${S.linked.title}` : 'Claude Code oturumuna bağlan…', S.linked ? 'değiştir' : '', () => {
+      closeModes();
+      setView('sessions');
+    });
+    if (S.linked) item(false, 'Bağlantıyı kaldır (yeni sohbet)', '⌘ R', () => {
+      closeModes();
+      newChat();
+    });
+    el.modes.insertAdjacentHTML('beforeend', '<div class="menu-sep"></div>');
     head('Mod');
     for (const p of s.profiles) {
       item(p.id === s.activeProfileId, p.name, '', async () => {
@@ -477,7 +506,7 @@
       row.className = 'h-item';
       row.innerHTML = `<div class="h-title"></div><div class="h-meta"></div><button class="icon-btn" title="Sil">${ICONS.trash}</button>`;
       row.querySelector('.h-title').textContent = item.title;
-      row.querySelector('.h-meta').textContent = `${timeAgo(item.updatedAt)} · ${Math.ceil(item.count / 2)} soru`;
+      row.querySelector('.h-meta').textContent = `${timeAgo(item.updatedAt)} · ${Math.ceil(item.count / 2)} soru${item.linked ? ' · bağlı' : ''}`;
       row.addEventListener('click', () => openChat(item.id));
       row.querySelector('button').addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -488,12 +517,61 @@
     }
   }
 
+  // An assistant message saved with no text means the app closed mid-answer.
+  function restoreMessages(list) {
+    return list.map((m) =>
+      m.role === 'assistant' && !m.text && !m.error ? { ...m, streaming: false, error: 'Yanıt yarıda kaldı (uygulama kapanmıştı). Soruyu tekrar gönderin.' } : { ...m, streaming: false },
+    );
+  }
+
+  // ------------------------------------------------------------------ Claude Code sessions
+
+  let sessionsTimer = null;
+  async function renderSessions() {
+    const box = $('sessions-list');
+    const list = await halo.sessions.list($('sessions-query').value);
+    box.replaceChildren();
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">Oturum bulunamadı.</div>';
+      return;
+    }
+    for (const s of list) {
+      const row = document.createElement('div');
+      row.className = 'h-item';
+      row.innerHTML = '<div class="h-title"></div><div class="h-meta"></div>';
+      row.querySelector('.h-title').textContent = s.title;
+      row.querySelector('.h-meta').textContent = `${s.cwd.replace(/^\/Users\/[^/]+/, '~').split('/').slice(-2).join('/')} · ${timeAgo(s.updatedAt)}`;
+      row.title = `${s.cwd}\n${s.lastPrompt || s.firstPrompt || ''}`;
+      row.addEventListener('click', () => linkSession(s));
+      box.append(row);
+    }
+  }
+  $('sessions-query').addEventListener('input', () => {
+    clearTimeout(sessionsTimer);
+    sessionsTimer = setTimeout(renderSessions, 150);
+  });
+  $('sessions-close').addEventListener('click', () => setView('chat'));
+
+  async function linkSession(s) {
+    const chat = await halo.sessions.link(s);
+    if (!chat) return;
+    S.messages = [];
+    S.busy = false;
+    S.chatTitle = chat.title;
+    S.linked = chat.linked;
+    setView('chat');
+    renderMessages();
+    notice(`Bağlandı: ${s.title}. İlk cevap oturum büyükse biraz uzun sürebilir.`, 'info');
+    el.input.focus();
+  }
+
   async function openChat(id) {
     const chat = await halo.chat.open(id);
     if (!chat) return;
-    S.messages = chat.messages.filter((m) => m.role === 'user' || m.text || m.error).map((m) => ({ ...m, streaming: false }));
+    S.messages = restoreMessages(chat.messages);
     S.transcript = chat.transcript || [];
     S.chatTitle = chat.title;
+    S.linked = chat.linked || null;
     S.busy = false;
     setView(S.messages.length ? 'chat' : 'transcript');
     renderMessages();
@@ -646,6 +724,7 @@
         refresh();
       },
       openPrivacy: (pane) => halo.ui.openPrivacy(pane),
+      pauseShortcuts: (p) => halo.settings.pauseShortcuts(p),
       quit: () => halo.ui.quit(),
     });
   }
@@ -711,10 +790,12 @@
     S.settings = r.settings;
     S.status = r.status;
     const current = await halo.chat.current();
+    if (current) S.linked = current.linked || null;
     if (current && current.messages.length) {
-      S.messages = current.messages.map((m) => ({ ...m, streaming: false }));
+      S.messages = restoreMessages(current.messages);
       S.transcript = current.transcript || [];
       S.chatTitle = current.title;
+      S.linked = current.linked || null;
     }
     setView('chat');
     renderMessages();

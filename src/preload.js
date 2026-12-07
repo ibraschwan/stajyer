@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('halo', {
     get: () => ipcRenderer.invoke('settings:get'),
     set: (patch) => ipcRenderer.invoke('settings:set', patch),
     resetProfiles: () => ipcRenderer.invoke('settings:reset-profiles'),
+    pauseShortcuts: (paused) => ipcRenderer.send('shortcuts:pause', paused),
   },
   chat: {
     send: (args) => ipcRenderer.invoke('chat:send', args),
@@ -20,6 +21,10 @@ contextBridge.exposeInMainWorld('halo', {
     open: (id) => ipcRenderer.invoke('chat:open', id),
     onEvent: on('chat:event'),
     onReset: on('chat:reset'),
+  },
+  sessions: {
+    list: (query) => ipcRenderer.invoke('sessions:list', query),
+    link: (info) => ipcRenderer.invoke('chat:link', info),
   },
   history: {
     list: () => ipcRenderer.invoke('history:list'),

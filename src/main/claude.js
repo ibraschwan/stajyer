@@ -81,7 +81,7 @@ const READ_ONLY_TOOLS = ['Read', 'Grep', 'Glob', 'WebSearch', 'WebFetch'];
 class ClaudeSession extends EventEmitter {
   constructor(opts) {
     super();
-    this.opts = opts; // { claudePath, cwd, model, effort, systemPrompt, promptMode, loadUserSettings, allowTools, resumeId }
+    this.opts = opts; // { claudePath, cwd, model, effort, systemPrompt, promptMode, loadUserSettings, allowTools, resumeId, forkFrom }
     this.sessionId = opts.resumeId || null;
     this.proc = null;
     this.buffer = '';
@@ -118,7 +118,13 @@ class ClaudeSession extends EventEmitter {
       // Fast start: skip user/project settings, CLAUDE.md, MCP servers.
       args.push('--setting-sources', '', '--strict-mcp-config');
     }
-    if (this.sessionId) args.push('--resume', this.sessionId);
+    if (o.persist === false) args.push('--no-session-persistence'); // tests: leave no session behind
+    if (this.sessionId) {
+      args.push('--resume', this.sessionId);
+      // Continuing from someone else's session (e.g. a project session): copy it
+      // into a new session id so the original is never modified.
+      if (o.forkFrom && this.sessionId === o.forkFrom) args.push('--fork-session');
+    }
     return args;
   }
 
