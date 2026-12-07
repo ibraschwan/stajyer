@@ -17,6 +17,7 @@ const { Store } = require('./store');
 const { ClaudeSession, resolveBinary } = require('./claude');
 const { captureScreen, screenPermission } = require('./capture');
 const { Transcriber } = require('./transcriber');
+const { TapKey } = require('./hotkey');
 
 // System-audio loopback for getDisplayMedia on macOS (ScreenCaptureKit).
 app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
@@ -40,6 +41,7 @@ let claude = null;
 let chat = null;
 let pendingShot = null;
 let needsRestart = false;
+let tapKey = null;
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -179,6 +181,13 @@ function registerShortcuts() {
     }
   }
   if (failed.length) send('ui:notice', { kind: 'warn', text: `Kısayol kaydedilemedi: ${failed.join(', ')}` });
+}
+
+// Lone Control/Fn tap: hide, or bring back without stealing focus from the meeting app.
+function tapToggle() {
+  if (!win) return;
+  if (win.isVisible()) win.hide();
+  else showOverlay(false);
 }
 
 function triggerAssist() {
@@ -332,6 +341,7 @@ function statusInfo() {
     whisper: transcriber.status(),
     screen: screenPermission(),
     microphone: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted',
+    hideKey: tapKey ? tapKey.state : 'off',
   };
 }
 
@@ -344,6 +354,7 @@ function registerIpc() {
     if (['sttBackend', 'sttPython', 'sttModel', 'whisperPath'].some((k) => k in patch && patch[k] !== before[k])) {
       transcriber.refresh();
     }
+    if ('hideKey' in patch && patch.hideKey !== before.hideKey) tapKey.setKey(patch.hideKey);
     if ('assistShortcut' in patch || 'toggleShortcut' in patch) {
       registerShortcuts();
       createTrayMenuLater();
@@ -443,7 +454,7 @@ function registerIpc() {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
   });
   ipcMain.handle('app:open-privacy', (_e, pane) => {
-    const anchors = { screen: 'Privacy_ScreenCapture', microphone: 'Privacy_Microphone' };
+    const anchors = { screen: 'Privacy_ScreenCapture', microphone: 'Privacy_Microphone', input: 'Privacy_ListenEvent' };
     shell.openExternal(`x-apple.systempreferences:com.apple.preference.security?${anchors[pane] || ''}`);
   });
 }
@@ -493,12 +504,32 @@ app.whenReady().then(() => {
   createTray();
   registerShortcuts();
   prewarm();
+
+  tapKey = new TapKey(path.join(app.getPath('userData'), 'bin'));
+  tapKey.on('tap', tapToggle);
+  tapKey.on('state', ({ state, message }) => {
+    send('hidekey:state', state);
+    if (state === 'waiting-permission') {
+      send('ui:notice', {
+        kind: 'warn',
+        text: 'Tek tuşla gizleme için Giriş İzleme izni gerekiyor. Listede Halo/Electron’u açın.',
+        action: 'input-permission',
+      });
+    } else if (state === 'ready') {
+      const key = store.getSettings().hideKey === 'fn' ? 'Fn' : 'Control';
+      send('ui:notice', { kind: 'info', text: `${key} tuşuna tek dokunuşla gizle / göster` });
+    } else if (state === 'error') {
+      send('ui:notice', { kind: 'warn', text: message });
+    }
+  });
+  tapKey.setKey(store.getSettings().hideKey);
 });
 
 app.on('second-instance', () => showOverlay(true));
 app.on('window-all-closed', (e) => e.preventDefault());
 app.on('will-quit', () => {
   globalShortcut.unregisterAll();
+  if (tapKey) tapKey.stop();
   resetClaude();
   if (store) store.flush();
   if (transcriber) transcriber.dispose();

@@ -50,6 +50,7 @@ contextBridge.exposeInMainWorld('halo', {
     onShown: on('ui:shown'),
     onOpen: on('ui:open'),
     onNotice: on('ui:notice'),
+    onHideKeyState: on('hidekey:state'),
   },
   platform: process.platform,
 });

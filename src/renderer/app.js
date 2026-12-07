@@ -682,9 +682,15 @@
     noticeTimer = setTimeout(() => (el.notice.hidden = true), kind === 'info' ? 3500 : 9000);
   }
 
-  halo.ui.onNotice((n) =>
-    notice(n.text, n.kind, n.action === 'screen-permission' ? { label: 'İzin ver', run: () => halo.ui.openPrivacy('screen') } : null),
-  );
+  const NOTICE_ACTIONS = {
+    'screen-permission': { label: 'İzin ver', run: () => halo.ui.openPrivacy('screen') },
+    'input-permission': { label: 'İzin ver', run: () => halo.ui.openPrivacy('input') },
+  };
+  halo.ui.onNotice((n) => notice(n.text, n.kind, NOTICE_ACTIONS[n.action] || null));
+  halo.ui.onHideKeyState((state) => {
+    S.status = { ...S.status, hideKey: state };
+    if (S.view === 'settings') renderSettings();
+  });
 
   function flash(node) {
     node.classList.add('flash');

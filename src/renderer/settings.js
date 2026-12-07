@@ -284,6 +284,27 @@
         { class: 'set-group' },
         h('span', { class: 'label' }, 'Kısayollar'),
         row('Ekrana bak ve yardım et', null, h('input', { class: 'field', style: 'width:200px', value: s.assistShortcut, onchange: (e) => save({ assistShortcut: e.target.value.trim() }) })),
+        row(
+          'Tek tuşla gizle / göster',
+          {
+            ready: 'Çalışıyor. Tuşa tek başına dokunup bırakın; Ctrl+C gibi kombinasyonlar etkilemez.',
+            'waiting-permission': 'Giriş İzleme izni bekleniyor (aşağıdaki İzinler).',
+            building: 'Hazırlanıyor…',
+            error: 'Başlatılamadı.',
+          }[status.hideKey] || 'Kapalı.',
+          select(
+            [
+              ['control', 'Control'],
+              ['fn', 'Fn / 🌐'],
+              ['off', 'Kapalı'],
+            ],
+            s.hideKey,
+            (v) => save({ hideKey: v }),
+          ),
+        ),
+        s.hideKey === 'fn'
+          ? h('div', { class: 'set-desc' }, 'Fn için: Sistem Ayarları → Klavye → “🌐 tuşuna basınca” = “Hiçbir şey yapma”, yoksa macOS da tepki verir.')
+          : null,
         row('Göster / gizle', null, h('input', { class: 'field', style: 'width:200px', value: s.toggleShortcut, onchange: (e) => save({ toggleShortcut: e.target.value.trim() }) })),
         h('div', { class: 'set-desc' }, 'Electron biçimi: CommandOrControl+Enter, CommandOrControl+\\, Alt+Space … Pencere odaktayken: Enter gönder, ⌘R yeni sohbet, Esc gizle.'),
       ),
@@ -292,6 +313,7 @@
         { class: 'set-group' },
         h('span', { class: 'label' }, 'İzinler'),
         row('Ekran kaydı', null, h('div', { class: 'set-row' }, badge(status.screen === 'granted', status.screen), h('button', { class: 'ghost-btn', onclick: () => api.openPrivacy('screen') }, 'Aç'))),
+        row('Giriş İzleme (tek tuş)', null, h('div', { class: 'set-row' }, badge(status.hideKey === 'ready', status.hideKey === 'ready' ? 'granted' : status.hideKey === 'off' ? 'kapalı' : 'gerekli'), h('button', { class: 'ghost-btn', onclick: () => api.openPrivacy('input') }, 'Aç'))),
         row('Mikrofon', null, h('div', { class: 'set-row' }, badge(status.microphone === 'granted', status.microphone), h('button', { class: 'ghost-btn', onclick: () => api.openPrivacy('microphone') }, 'Aç'))),
       ),
       h(

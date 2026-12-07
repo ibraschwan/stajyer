@@ -70,6 +70,7 @@ const DEFAULT_SETTINGS = {
   captureSystemAudio: true, // other participants in Teams/Zoom/Meet (ScreenCaptureKit loopback)
   assistShortcut: 'CommandOrControl+Enter',
   toggleShortcut: 'CommandOrControl+\\',
+  hideKey: 'control', // lone tap hides/shows the overlay: 'control' | 'fn' | 'off'
   bounds: null,
   settingsVersion: 5,
 };

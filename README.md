@@ -14,6 +14,7 @@ npm run dev        # DevTools açık, dock simgesi görünür
 | --- | --- |
 | `⌘ Enter` (her yerde) | Ekrana + konuşmaya bak, yardım et (kutuda yazı varsa onu sorar) |
 | `⌘ \` (her yerde) | Göster / gizle |
+| `Control`'e tek dokunuş (her yerde) | Gizle / göster (odağı çalmaz). Ayarlar'dan `Fn` yapılabilir veya kapatılabilir |
 | `Enter` | Gönder (`Shift+Enter` yeni satır) |
 | `⌘ R` | Yeni sohbet |
 | `⌘ ,` | Ayarlar / sistem talimatları |
@@ -45,7 +46,7 @@ Talimat ya da model değişince açık sohbet aynı Claude Code oturumundan (`--
 
 ## İzinler (macOS)
 
-İlk kullanımda **Ekran Kaydı** ve **Mikrofon** izni istenir (geliştirme modunda izin "Electron" adına görünür). Ayarlar → İzinler'den sistem ayarlarına gidilebilir.
+Tek tuşla gizleme için **Giriş İzleme** izni gerekir (`src/native/halo-keys.swift`, ilk kullanımda `swiftc` ile derlenir; klavyeyi yalnızca dinler, tuş vuruşu kaydetmez, sadece Control/Fn'e tek başına dokunulduğunu bildirir). İlk kullanımda **Ekran Kaydı** ve **Mikrofon** izni istenir (geliştirme modunda izin "Electron" adına görünür). Ayarlar → İzinler'den sistem ayarlarına gidilebilir.
 
 ## Testler
 
