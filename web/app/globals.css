@@ -1140,6 +1140,10 @@ kbd {
   display: flex;
   align-items: center;
 }
+.mb-slot.cut {
+  visibility: hidden;
+  pointer-events: none;
+}
 .mb-title {
   height: 24px;
   display: inline-flex;

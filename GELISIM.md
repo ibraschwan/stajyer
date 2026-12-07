@@ -16,3 +16,9 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Düzeltme:** Tur gerçekten oynarken durdurulursa ada geri gelir ve giriş temizlenir.
 - **Test:** tsc + build temiz. Yeni `shot-tour.js … stop` senaryosu: konuşurken durdur → giriş boş ✓; gizliyken durdur → ada görünür ✓. Normal tur baştan sona oynadı.
 - **Ayrıca kontrol edildi, sorun yok:** 390 px mobil sayfa; masaüstünde konsol hatası yok.
+
+### 3. Uzun dillerde son menü adanın altına giriyordu
+- **Sorun:** 1280 px genişlikte Almanca (ve benzeri uzun dillerde) "Hilfe" menüsü çentikteki adanın altında kalıyor, yarısı görünüp tıklanamıyordu.
+- **Düzeltme:** Gerçek çentikli Mac'teki gibi: adaya çarpacak menüler gizlenir. Ölçüm pencere boyutu, dil ve öndeki uygulama adı değişince yenilenir.
+- **Test:** tsc + build temiz; Almanca 1280×800'de menü çubuğu "Fenster"de bitiyor, ada temiz; Türkçe 1440'ta tüm menüler görünür.
+- **Not (test aracı):** `ui` modunda tur bazen hiç başlamadan "Stajyer çalışıyor" bildirimi çıkıyor; gerçek kullanıcıda görülmedi (durdurma testinde yok). İzlenecek.

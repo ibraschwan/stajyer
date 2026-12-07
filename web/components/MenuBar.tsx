@@ -4,7 +4,7 @@
 // open, like the real thing), the Stajyer status item, a language menu and the clock.
 
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLang } from '@/lib/i18n';
 import { LANGS } from '@/lib/strings';
 import { Apple, Battery, Check, Chevron, Globe, Ring, Wifi } from './icons';
@@ -74,6 +74,21 @@ export function MenuBar({
   const clock = useClock(t.locale);
   const [open, setOpen] = useState<string | null>(null); // menu id, 'stajyer' or 'lang'
 
+  // Like macOS with a notch: menus that would run under the island are left out.
+  const left = useRef<HTMLDivElement>(null);
+  const [cut, setCut] = useState(Infinity);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const slots = [...(left.current?.children ?? [])] as HTMLElement[];
+      const limit = window.innerWidth / 2 - 118 - 14; // collapsed island is 236 px wide, centred
+      const i = slots.findIndex((el) => el.getBoundingClientRect().right > limit);
+      setCut(i < 0 ? Infinity : i);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [menus.map((m) => (typeof m.title === 'string' ? m.title : m.id)).join('|')]);
+
   useEffect(() => {
     if (!open) return;
     const close = () => setOpen(null);
@@ -101,9 +116,9 @@ export function MenuBar({
 
   return (
     <header className="menubar">
-      <div className="mb-left">
-        {menus.map((m) => (
-          <div key={m.id} className="mb-slot">
+      <div className="mb-left" ref={left}>
+        {menus.map((m, i) => (
+          <div key={m.id} className={`mb-slot${i >= cut ? ' cut' : ''}`} aria-hidden={i >= cut || undefined}>
             <button {...title(m.id)} aria-haspopup="menu" aria-expanded={open === m.id}>
               {m.bold ? <b>{m.title}</b> : m.title}
             </button>
