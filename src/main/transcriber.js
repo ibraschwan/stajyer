@@ -86,6 +86,7 @@ class Transcriber extends EventEmitter {
     this.discovering = discover(this.getSettings())
       .then((r) => {
         this.found = r;
+        if (r.backend) this.emit('found', { backend: r.backend, python: r.python || null, binary: r.binary || null, model: r.model });
         this.emit('status', this.status());
         return r;
       })

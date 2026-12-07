@@ -65,6 +65,7 @@ const DEFAULT_SETTINGS = {
   sttPython: '', // override: python with mlx_whisper
   sttModel: '', // override: model dir (mlx) or .bin/.gguf (whisper.cpp)
   whisperPath: '', // override: whisper-cli binary
+  sttCache: null, // last setup found ({ backend, python, binary, model }); Spotlight can't see protected folders from every app
   language: 'tr', // spoken language for transcription; 'auto' re-detects per clip and is unreliable on short clips
   sttGlossary: '', // names / terms that help Whisper spell things right
   captureSystemAudio: true, // other participants in Teams/Zoom/Meet (ScreenCaptureKit loopback)

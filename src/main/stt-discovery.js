@@ -101,8 +101,8 @@ async function findMlxModels() {
     .sort((a, b) => b.rank - a.rank);
 }
 
-async function findMlxPythons() {
-  const candidates = new Set();
+async function findMlxPythons(extra = []) {
+  const candidates = new Set(extra.filter(Boolean));
   for (const p of await spotlight('kMDItemFSName == "mlx_whisper" && kMDItemContentType == "public.folder"')) {
     const m = p.match(/^(.*)\/lib\/python[\d.]+\/site-packages\/mlx_whisper$/);
     if (m) candidates.add(path.join(m[1], 'bin', 'python'));
@@ -156,7 +156,18 @@ async function findGgmlModels() {
  *   label?: string, candidates: { mlxModels, ggmlModels, pythons, whisperCli } }>}
  */
 async function discover(settings = {}) {
-  const [mlxModels, pythons, ggmlModels] = await Promise.all([findMlxModels(), findMlxPythons(), findGgmlModels()]);
+  const cache = settings.sttCache || {};
+  const [mlxModels, pythons, ggmlModels] = await Promise.all([
+    findMlxModels(),
+    findMlxPythons([settings.sttPython, cache.python]),
+    findGgmlModels(),
+  ]);
+  // Remembered model first in its list if it still exists and wasn't rediscovered.
+  if (cache.model && exists(cache.model)) {
+    const list = cache.backend === 'whispercpp' ? ggmlModels : mlxModels;
+    if (!list.some((m) => m.path === cache.model)) list.push({ path: cache.model, label: labelFor(cache.model), rank: rankModel(cache.model) });
+    list.sort((a, b) => b.rank - a.rank);
+  }
   const whisperCli = resolveBinary('whisper-cli', settings.whisperPath) || resolveBinary('whisper-cpp');
   const candidates = { mlxModels, ggmlModels, pythons, whisperCli };
 

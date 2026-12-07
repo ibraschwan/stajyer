@@ -543,6 +543,10 @@ app.whenReady().then(() => {
   });
   transcriber.on('error', (msg) => send('ui:notice', { kind: 'warn', text: msg }));
   transcriber.on('status', () => send('stt:status', transcriber.status()));
+  transcriber.on('found', (found) => {
+    const prev = store.getSettings().sttCache;
+    if (JSON.stringify(prev) !== JSON.stringify(found)) store.setSettings({ sttCache: found });
+  });
   transcriber.refresh(); // scan for a local Whisper setup in the background
 
   if (process.platform === 'darwin' && app.dock && !DEV) app.dock.hide();
