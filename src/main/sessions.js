@@ -1,5 +1,5 @@
 // Lists local Claude Code sessions (~/.claude/projects/<project>/<id>.jsonl) so a
-// Halo chat can continue from one of them (resumed with --fork-session, so the
+// Stajyer chat can continue from one of them (resumed with --fork-session, so the
 // original session is never modified).
 
 const fs = require('node:fs');

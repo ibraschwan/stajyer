@@ -19,6 +19,13 @@ async function captureScreen(overlay) {
   const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
   const thumb = { width: Math.round(width * scale), height: Math.round(height * scale) };
 
+  if (screenPermission() !== 'granted') {
+    // Ask macOS to list the app under Screen Recording (shows the system prompt once).
+    desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } }).catch(() => {});
+    const err = new Error('Ekranı göremiyorum: Stajyer’e ekran kaydı izni verilmemiş. Sistem Ayarları → Gizlilik ve Güvenlik → Ekran ve Sistem Sesi Kaydı → Stajyer’i açın.');
+    err.code = 'SCREEN_PERMISSION';
+    throw err;
+  }
   const wasVisible = overlay && !overlay.isDestroyed() && overlay.isVisible();
   if (wasVisible) {
     overlay.setOpacity(0);
@@ -27,6 +34,10 @@ async function captureScreen(overlay) {
   let sources;
   try {
     sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: thumb });
+  } catch (e) {
+    const err = new Error(`Ekran görüntüsü alınamadı${e && e.message ? `: ${e.message}` : '.'}`);
+    err.code = 'SCREEN_PERMISSION';
+    throw err;
   } finally {
     if (wasVisible) overlay.setOpacity(1);
   }

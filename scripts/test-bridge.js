@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { ClaudeSession } = require('../src/main/claude');
 
-const img = path.join(os.tmpdir(), 'halo-test.png');
+const img = path.join(os.tmpdir(), 'stajyer-test.png');
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=red:s=200x120', '-frames:v', '1', img]);
 const b64 = fs.readFileSync(img).toString('base64');
 

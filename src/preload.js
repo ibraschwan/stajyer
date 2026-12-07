@@ -6,7 +6,7 @@ const on = (channel) => (fn) => {
   return () => ipcRenderer.removeListener(channel, handler);
 };
 
-contextBridge.exposeInMainWorld('halo', {
+contextBridge.exposeInMainWorld('stajyer', {
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),
     set: (patch) => ipcRenderer.invoke('settings:set', patch),

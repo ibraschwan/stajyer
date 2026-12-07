@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const BASE_RULES = `You are Halo, a real-time assistant that lives in a small floating overlay on top of the user's screen.
+const BASE_RULES = `You are Stajyer, a real-time assistant that lives in a small floating overlay on top of the user's screen.
 You may receive a screenshot of the user's screen and a live transcript of the conversation happening around them (lines labelled "Ben" are the user, "Karşı taraf" is everyone else).
 - Lead with the direct answer. No preamble, no restating the question.
 - Keep it short enough to read at a glance: a sentence or two, or a few tight bullets.
@@ -74,7 +74,7 @@ const DEFAULT_SETTINGS = {
   hideKey: 'control', // tap hides/shows the overlay: 'control' | 'control-right' | 'option-right' | … | 'fn' | 'off'
   hideTapMode: 'single', // 'single' | 'double'
   bounds: null,
-  settingsVersion: 6,
+  settingsVersion: 7,
 };
 
 class Store {
@@ -111,6 +111,17 @@ class Store {
       // v6: ⌘\ can't be typed on Turkish layouts, so a hidden overlay couldn't be brought back.
       if (!saved.toggleShortcut || saved.toggleShortcut === 'CommandOrControl+\\') saved.toggleShortcut = 'Alt+Space';
       saved.settingsVersion = 6;
+    }
+    if (saved.settingsVersion < 7) {
+      // v7: renamed Halo -> Stajyer (prompts, Whisper env folder).
+      if (Array.isArray(saved.profiles)) {
+        saved.profiles = saved.profiles.map((p) => ({
+          ...p,
+          prompt: String(p.prompt || '').replace(/Halo(['’])sun/g, 'Stajyer$1sin').replace(/\bHalo\b/g, 'Stajyer'),
+        }));
+      }
+      if (saved.sttCache && saved.sttCache.python) saved.sttCache.python = saved.sttCache.python.replace('/.halo/', '/.stajyer/');
+      saved.settingsVersion = 7;
     }
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
     if (fs.existsSync(this.settingsFile) && savedVersion !== this.settings.settingsVersion) writeJson(this.settingsFile, this.settings);

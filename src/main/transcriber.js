@@ -56,7 +56,7 @@ class Transcriber extends EventEmitter {
     this.getSettings = getSettings;
     this.queue = [];
     this.running = false;
-    this.tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'halo-stt-'));
+    this.tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stajyer-stt-'));
     this.counter = 0;
     this.found = null; // discovery result
     this.discovering = null;

@@ -1,17 +1,17 @@
 // Single-key hide/show: a lone (or double) tap of a modifier key, detected by the native
-// helper in src/native/halo-keys.swift (compiled on first use with swiftc).
+// helper in src/native/stajyer-keys.swift (compiled on first use with swiftc).
 
 const { spawn, execFile } = require('node:child_process');
 const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SOURCE = path.join(__dirname, '..', 'native', 'halo-keys.swift');
+const SOURCE = path.join(__dirname, '..', 'native', 'stajyer-keys.swift');
 
 class TapKey extends EventEmitter {
   constructor(binDir) {
     super();
-    this.bin = path.join(binDir, 'halo-keys');
+    this.bin = path.join(binDir, 'stajyer-keys');
     this.proc = null;
     this.key = 'off'; // 'control' (either side) | 'control-right' | 'option-left' | … | 'fn' | 'off'
     this.mode = 'single'; // 'single' | 'double'
@@ -69,7 +69,7 @@ class TapKey extends EventEmitter {
       return;
     }
     if (this.key === 'off' || this.proc) return;
-    const proc = spawn(this.bin, [], { stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, HALO_KEYS_DEBUG: process.env.HALO_KEYS_DEBUG || '' } });
+    const proc = spawn(this.bin, [], { stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, STAJYER_KEYS_DEBUG: process.env.STAJYER_KEYS_DEBUG || '' } });
     this.proc = proc;
     let buf = '';
     proc.stdout.setEncoding('utf8');
@@ -96,7 +96,7 @@ class TapKey extends EventEmitter {
 
   log(line) {
     try {
-      fs.appendFileSync(path.join(path.dirname(this.bin), '..', 'halo-keys.log'), `${new Date().toISOString()} ${line}\n`);
+      fs.appendFileSync(path.join(path.dirname(this.bin), '..', 'stajyer-keys.log'), `${new Date().toISOString()} ${line}\n`);
     } catch {
       /* ignore */
     }

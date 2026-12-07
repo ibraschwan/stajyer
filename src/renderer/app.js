@@ -1,4 +1,4 @@
-/* global halo, marked, ICONS, hydrateIcons, AudioCapture, SettingsView */
+/* global stajyer, marked, ICONS, hydrateIcons, AudioCapture, SettingsView */
 (function () {
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -83,13 +83,13 @@
 
   // ------------------------------------------------------------------ window sizing + click-through
 
-  new ResizeObserver(() => halo.ui.height(el.root.getBoundingClientRect().height)).observe(el.root);
+  new ResizeObserver(() => stajyer.ui.height(el.root.getBoundingClientRect().height)).observe(el.root);
 
   let interactive = false;
   const setInteractive = (on) => {
     if (on !== interactive) {
       interactive = on;
-      halo.ui.interactive(on);
+      stajyer.ui.interactive(on);
     }
   };
   document.addEventListener('mousemove', (e) => {
@@ -108,13 +108,13 @@
   });
   el.toolbar.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    halo.ui.move(dragging.wx + e.screenX - dragging.sx, dragging.wy + e.screenY - dragging.sy);
+    stajyer.ui.move(dragging.wx + e.screenX - dragging.sx, dragging.wy + e.screenY - dragging.sy);
   });
   const endDrag = () => {
     if (!dragging) return;
     dragging = null;
     el.toolbar.classList.remove('dragging');
-    halo.ui.moveEnd();
+    stajyer.ui.moveEnd();
   };
   el.toolbar.addEventListener('pointerup', endDrag);
   el.toolbar.addEventListener('pointercancel', endDrag);
@@ -278,7 +278,7 @@
     }
   }
 
-  halo.chat.onEvent((ev) => {
+  stajyer.chat.onEvent((ev) => {
     const last = S.messages[S.messages.length - 1];
     if (ev.type === 'status') {
       if (ev.kind === 'starting' && !S.busy) return; // prewarm
@@ -306,7 +306,7 @@
     }
   });
 
-  halo.chat.onReset(() => resetLocal());
+  stajyer.chat.onReset(() => resetLocal());
 
   function resetLocal() {
     S.messages = [];
@@ -322,7 +322,7 @@
 
   async function send({ withScreen } = {}) {
     if (S.busy) {
-      halo.chat.stop();
+      stajyer.chat.stop();
       return;
     }
     const text = el.input.value;
@@ -337,7 +337,7 @@
     if (S.view !== 'chat') setView('chat');
     renderMessages();
 
-    const res = await halo.chat.send({ text, withScreen: useScreen });
+    const res = await stajyer.chat.send({ text, withScreen: useScreen });
     const userMsg = S.messages[S.messages.length - 2];
     if (res && res.ok) {
       userMsg.screen = res.message.screen;
@@ -375,7 +375,7 @@
     } else if (e.key === 'Escape') {
       e.preventDefault();
       if (!el.modes.hidden) closeModes();
-      else if (S.busy) halo.chat.stop();
+      else if (S.busy) stajyer.chat.stop();
       else if (S.view !== 'chat') setView('chat');
       // Esc never hides the overlay: too easy to hit by accident with no obvious way back.
     } else if ((e.metaKey || e.ctrlKey) && e.key === ',') {
@@ -388,12 +388,12 @@
     const a = e.target.closest('a[href]');
     if (a) {
       e.preventDefault();
-      halo.ui.openExternal(a.href);
+      stajyer.ui.openExternal(a.href);
     }
   });
 
   function newChat() {
-    halo.chat.reset();
+    stajyer.chat.reset();
     resetLocal();
     el.input.focus();
   }
@@ -404,14 +404,14 @@
 
   el.btnShot.addEventListener('click', async () => {
     if (S.hasShot) {
-      await halo.screen.clear();
+      await stajyer.screen.clear();
       S.hasShot = false;
       el.shotChip.hidden = true;
       refresh();
       return;
     }
-    const r = await halo.screen.capture();
-    if (!r.ok) return notice(r.error, 'warn', r.code === 'SCREEN_PERMISSION' ? { label: 'İzin ver', run: () => halo.ui.openPrivacy('screen') } : null);
+    const r = await stajyer.screen.capture();
+    if (!r.ok) return notice(r.error, 'warn', r.code === 'SCREEN_PERMISSION' ? { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('screen') } : null);
     S.hasShot = true;
     el.shotImg.src = r.preview;
     el.shotChip.hidden = false;
@@ -494,7 +494,7 @@
   }
 
   async function renderHistory() {
-    const list = await halo.history.list();
+    const list = await stajyer.history.list();
     const box = $('history-list');
     box.replaceChildren();
     if (!list.length) {
@@ -510,7 +510,7 @@
       row.addEventListener('click', () => openChat(item.id));
       row.querySelector('button').addEventListener('click', async (e) => {
         e.stopPropagation();
-        await halo.history.remove(item.id);
+        await stajyer.history.remove(item.id);
         renderHistory();
       });
       box.append(row);
@@ -529,7 +529,7 @@
   let sessionsTimer = null;
   async function renderSessions() {
     const box = $('sessions-list');
-    const list = await halo.sessions.list($('sessions-query').value);
+    const list = await stajyer.sessions.list($('sessions-query').value);
     box.replaceChildren();
     if (!list.length) {
       box.innerHTML = '<div class="empty">Oturum bulunamadı.</div>';
@@ -553,7 +553,7 @@
   $('sessions-close').addEventListener('click', () => setView('chat'));
 
   async function linkSession(s) {
-    const chat = await halo.sessions.link(s);
+    const chat = await stajyer.sessions.link(s);
     if (!chat) return;
     S.messages = [];
     S.busy = false;
@@ -566,7 +566,7 @@
   }
 
   async function openChat(id) {
-    const chat = await halo.chat.open(id);
+    const chat = await stajyer.chat.open(id);
     if (!chat) return;
     S.messages = restoreMessages(chat.messages);
     S.transcript = chat.transcript || [];
@@ -613,7 +613,7 @@
     requestAnimationFrame(() => (b.scrollTop = b.scrollHeight));
   }
 
-  halo.audio.onSegment((seg) => {
+  stajyer.audio.onSegment((seg) => {
     S.transcript.push(seg);
     el.captionWho.textContent = SPEAKER[seg.source] || seg.source;
     el.captionText.textContent = seg.text;
@@ -646,18 +646,18 @@
 
   async function startListening() {
     el.btnListen.classList.add('live');
-    const prep = await halo.audio.prepare();
+    const prep = await stajyer.audio.prepare();
     el.btnListen.classList.remove('live');
     if (!prep.ok) {
-      return notice(prep.error, 'warn', prep.code === 'NO_WHISPER' ? { label: 'Ayarlar', run: () => setView('settings') } : { label: 'İzin ver', run: () => halo.ui.openPrivacy('microphone') });
+      return notice(prep.error, 'warn', prep.code === 'NO_WHISPER' ? { label: 'Ayarlar', run: () => setView('settings') } : { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('microphone') });
     }
     const cap = new AudioCapture({
-      onChunk: (source, pcm, startedAt) => halo.audio.chunk(source, pcm.buffer, startedAt),
+      onChunk: (source, pcm, startedAt) => stajyer.audio.chunk(source, pcm.buffer, startedAt),
     });
     try {
       S.sources = await cap.start({ system: !!S.settings.captureSystemAudio });
     } catch (err) {
-      return notice(`Mikrofon açılamadı: ${err.message}`, 'warn', { label: 'İzin ver', run: () => halo.ui.openPrivacy('microphone') });
+      return notice(`Mikrofon açılamadı: ${err.message}`, 'warn', { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('microphone') });
     }
     if (S.settings.captureSystemAudio && !S.sources.includes('system')) notice('Sistem sesi alınamadı; yalnızca mikrofon dinleniyor.', 'info');
     S.capture = cap;
@@ -699,7 +699,7 @@
   // ------------------------------------------------------------------ settings
 
   async function save(patch, opts = {}) {
-    const r = await halo.settings.set(patch);
+    const r = await stajyer.settings.set(patch);
     S.settings = r.settings;
     S.status = r.status;
     if (S.view === 'settings' && !opts.silent) renderSettings();
@@ -714,22 +714,22 @@
       rescan: async () => {
         S.status = { ...S.status, whisper: { scanning: true } };
         renderSettings();
-        S.status = await halo.audio.rescan();
+        S.status = await stajyer.audio.rescan();
         renderSettings();
       },
       resetProfiles: async () => {
-        const r = await halo.settings.resetProfiles();
+        const r = await stajyer.settings.resetProfiles();
         S.settings = r.settings;
         renderSettings();
         refresh();
       },
-      openPrivacy: (pane) => halo.ui.openPrivacy(pane),
-      pauseShortcuts: (p) => halo.settings.pauseShortcuts(p),
-      quit: () => halo.ui.quit(),
+      openPrivacy: (pane) => stajyer.ui.openPrivacy(pane),
+      pauseShortcuts: (p) => stajyer.settings.pauseShortcuts(p),
+      quit: () => stajyer.ui.quit(),
     });
   }
 
-  halo.audio.onStatus((st) => {
+  stajyer.audio.onStatus((st) => {
     S.status = { ...S.status, whisper: st };
     if (S.view === 'settings') renderSettings();
   });
@@ -741,7 +741,7 @@
     clearTimeout(noticeTimer);
     el.notice.className = `notice ${kind}`;
     el.notice.innerHTML = '<span class="grow"></span>';
-    el.notice.firstChild.textContent = text;
+    el.notice.firstChild.textContent = text || 'Bir şeyler ters gitti.';
     if (action) {
       const b = document.createElement('button');
       b.className = 'pill-btn';
@@ -762,11 +762,11 @@
   }
 
   const NOTICE_ACTIONS = {
-    'screen-permission': { label: 'İzin ver', run: () => halo.ui.openPrivacy('screen') },
-    'input-permission': { label: 'İzin ver', run: () => halo.ui.openPrivacy('input') },
+    'screen-permission': { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('screen') },
+    'input-permission': { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('input') },
   };
-  halo.ui.onNotice((n) => notice(n.text, n.kind, NOTICE_ACTIONS[n.action] || null));
-  halo.ui.onHideKeyState((state) => {
+  stajyer.ui.onNotice((n) => notice(n.text, n.kind, NOTICE_ACTIONS[n.action] || null));
+  stajyer.ui.onHideKeyState((state) => {
     S.status = { ...S.status, hideKey: state };
     if (S.view === 'settings') renderSettings();
   });
@@ -778,18 +778,18 @@
 
   // ------------------------------------------------------------------ main-process triggers
 
-  halo.ui.onAssist(() => send({ withScreen: true }));
-  halo.ui.onShown(({ focus }) => focus && el.input.focus());
-  halo.ui.onOpen((view) => setView(view));
+  stajyer.ui.onAssist(() => send({ withScreen: true }));
+  stajyer.ui.onShown(({ focus }) => focus && el.input.focus());
+  stajyer.ui.onOpen((view) => setView(view));
 
   // ------------------------------------------------------------------ boot
 
   (async function boot() {
     hydrateIcons();
-    const r = await halo.settings.get();
+    const r = await stajyer.settings.get();
     S.settings = r.settings;
     S.status = r.status;
-    const current = await halo.chat.current();
+    const current = await stajyer.chat.current();
     if (current) S.linked = current.linked || null;
     if (current && current.messages.length) {
       S.messages = restoreMessages(current.messages);

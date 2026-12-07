@@ -395,7 +395,7 @@
         { class: 'set-row' },
         h('button', { class: 'ghost-btn', onclick: () => api.resetProfiles() }, 'Talimatları varsayılana döndür'),
         h('div', { class: 'grow' }),
-        h('button', { class: 'ghost-btn danger', onclick: () => api.quit() }, 'Halo’dan çık'),
+        h('button', { class: 'ghost-btn danger', onclick: () => api.quit() }, 'Stajyer’den çık'),
       ),
     );
   }

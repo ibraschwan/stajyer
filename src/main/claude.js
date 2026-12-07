@@ -20,13 +20,13 @@ function loginShellPath() {
   cachedLoginPath = process.env.PATH || '';
   try {
     const shell = process.env.SHELL || '/bin/zsh';
-    const out = execFileSync(shell, ['-ilc', 'printf "__HALO_PATH__%s" "$PATH"'], {
+    const out = execFileSync(shell, ['-ilc', 'printf "__STAJYER_PATH__%s" "$PATH"'], {
       encoding: 'utf8',
       timeout: 5000,
       stdio: ['ignore', 'pipe', 'ignore'],
     });
-    const idx = out.lastIndexOf('__HALO_PATH__');
-    if (idx !== -1) cachedLoginPath = out.slice(idx + '__HALO_PATH__'.length).trim();
+    const idx = out.lastIndexOf('__STAJYER_PATH__');
+    if (idx !== -1) cachedLoginPath = out.slice(idx + '__STAJYER_PATH__'.length).trim();
   } catch {
     /* keep process PATH */
   }

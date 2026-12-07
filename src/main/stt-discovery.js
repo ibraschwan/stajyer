@@ -139,7 +139,7 @@ async function findGgmlModels() {
       for (const f of fs.readdirSync(snap)) if (/\.(bin|gguf)$/i.test(f) && /whisper|ggml/i.test(f + d)) add(path.join(snap, f));
     }
   }
-  for (const dir of [path.join(HOME, '.halo/models'), path.join(HOME, 'Library/Application Support/com.pais.handy/models')]) {
+  for (const dir of [path.join(HOME, '.stajyer/models'), path.join(HOME, 'Library/Application Support/com.pais.handy/models')]) {
     if (exists(dir)) for (const f of fs.readdirSync(dir)) if (/\.(bin|gguf)$/i.test(f)) add(path.join(dir, f));
   }
   for (const f of await spotlight('kMDItemFSName == "ggml-*.bin"c')) add(f);

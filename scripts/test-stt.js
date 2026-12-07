@@ -3,9 +3,9 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const { Transcriber } = require('../src/main/transcriber');
 
-execFileSync('say', ['-v', 'Yelda', '-o', '/tmp/halo-stt.aiff', 'Merhaba, bu Halo için bir ses testidir.']);
-execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', '/tmp/halo-stt.aiff', '-ar', '16000', '-ac', '1', '-f', 'f32le', '/tmp/halo-stt.f32']);
-const raw = fs.readFileSync('/tmp/halo-stt.f32');
+execFileSync('say', ['-v', 'Yelda', '-o', '/tmp/stajyer-stt.aiff', 'Merhaba, bu Stajyer için bir ses testidir.']);
+execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', '/tmp/stajyer-stt.aiff', '-ar', '16000', '-ac', '1', '-f', 'f32le', '/tmp/stajyer-stt.f32']);
+const raw = fs.readFileSync('/tmp/stajyer-stt.f32');
 const samples = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
 
 const t = new Transcriber(() => ({ language: 'tr' }));

@@ -1,4 +1,4 @@
-"""Persistent MLX Whisper worker for Halo.
+"""Persistent MLX Whisper worker for Stajyer.
 
 Loads the model once, then reads JSON requests from stdin, one per line:
   {"id": 1, "path": "/tmp/chunk.f32", "language": "tr" | null}

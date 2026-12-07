@@ -1,4 +1,4 @@
-// halo-keys: listens (read-only) for a lone tap of a modifier key and prints it.
+// stajyer-keys: listens (read-only) for a lone tap of a modifier key and prints it.
 //
 // A "tap" = the modifier goes down and up again within 400 ms with no other key,
 // modifier or mouse button in between, so Ctrl+C, Fn+F5 etc. never count.
@@ -18,7 +18,7 @@ func emit(_ s: String) {
 }
 
 let tapMaxSeconds = 0.4
-let debug = ProcessInfo.processInfo.environment["HALO_KEYS_DEBUG"] == "1"
+let debug = ProcessInfo.processInfo.environment["STAJYER_KEYS_DEBUG"] == "1"
 
 var downKey: String? = nil // "control:left" etc.
 var downAt: TimeInterval = 0

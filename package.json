@@ -1,6 +1,6 @@
 {
-  "name": "halo",
-  "productName": "Halo",
+  "name": "stajyer",
+  "productName": "Stajyer",
   "version": "0.1.0",
   "description": "Floating AI overlay powered by your local Claude Code session",
   "main": "src/main/main.js",

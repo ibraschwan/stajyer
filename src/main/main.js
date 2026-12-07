@@ -49,11 +49,11 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 // ---------------------------------------------------------------- lifecycle log
-// Records why the app went away (signal, quit, crash) in userData/halo-main.log.
+// Records why the app went away (signal, quit, crash) in userData/stajyer-main.log.
 const fsLog = require('node:fs');
 function mainLog(msg) {
   try {
-    fsLog.appendFileSync(path.join(app.getPath('userData'), 'halo-main.log'), `${new Date().toISOString()} [${process.pid}] ${msg}\n`);
+    fsLog.appendFileSync(path.join(app.getPath('userData'), 'stajyer-main.log'), `${new Date().toISOString()} [${process.pid}] ${msg}\n`);
   } catch {
     /* ignore */
   }
@@ -173,7 +173,7 @@ function trayImage() {
 
 function createTray() {
   tray = new Tray(trayImage());
-  tray.setToolTip('Halo');
+  tray.setToolTip('Stajyer');
   const s = store.getSettings();
   tray.setContextMenu(
     Menu.buildFromTemplate([
@@ -182,7 +182,7 @@ function createTray() {
       { label: 'Yeni sohbet', click: () => { newChat(); showOverlay(true); } },
       { label: 'Ayarlar…', click: () => { showOverlay(true); send('ui:open', 'settings'); } },
       { type: 'separator' },
-      { label: "Halo'dan çık", role: 'quit' },
+      { label: "Stajyer'den çık", role: 'quit' },
     ]),
   );
   tray.on('click', toggleOverlay);
@@ -363,7 +363,12 @@ async function handleSend({ text = '', withScreen = false }) {
   if (shot) content.push({ type: 'image', source: { type: 'base64', media_type: shot.mediaType, data: shot.base64 } });
   const typed = text.trim();
   const prompt = typed || DEFAULT_ASSIST_PROMPT;
-  content.push({ type: 'text', text: shot ? `(Ekranımın görüntüsü ekte.)\n\n${prompt}` : prompt });
+  const screenNote = shot
+    ? '(Ekranımın görüntüsü ekte.)\n\n'
+    : withScreen
+      ? '(Ekran görüntüsü alınamadı: uygulamanın ekran kaydı izni yok. Ekranı göremediğini kısaca söyle.)\n\n'
+      : '';
+  content.push({ type: 'text', text: screenNote + prompt });
 
   if (!c.send(content)) return { ok: false, error: 'Claude Code başlatılamadı.' };
 
@@ -532,7 +537,20 @@ function createTrayMenuLater() {
 
 // ---------------------------------------------------------------- lifecycle
 
+// One-time move of settings/history from the app's former name.
+function migrateFromHalo() {
+  const dir = app.getPath('userData');
+  const old = path.join(path.dirname(dir), 'Halo');
+  if (fsLog.existsSync(path.join(dir, 'settings.json')) || !fsLog.existsSync(path.join(old, 'settings.json'))) return;
+  fsLog.mkdirSync(dir, { recursive: true });
+  for (const f of ['settings.json', 'history.json']) {
+    if (fsLog.existsSync(path.join(old, f))) fsLog.copyFileSync(path.join(old, f), path.join(dir, f));
+  }
+  mainLog('migrated settings/history from Halo');
+}
+
 app.whenReady().then(() => {
+  migrateFromHalo();
   store = new Store(app.getPath('userData'));
   transcriber = new Transcriber(() => store.getSettings());
   transcriber.on('segment', (seg) => {
@@ -579,7 +597,7 @@ app.whenReady().then(() => {
     if (state === 'waiting-permission') {
       send('ui:notice', {
         kind: 'warn',
-        text: 'Tek tuşla gizleme için Giriş İzleme izni gerekiyor. Listede Halo/Electron’u açın.',
+        text: 'Tek tuşla gizleme için Giriş İzleme izni gerekiyor. Listede Stajyer/Electron’u açın.',
         action: 'input-permission',
       });
     } else if (state === 'ready') {
