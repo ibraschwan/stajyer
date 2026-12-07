@@ -42,7 +42,7 @@ body {
   font-family: var(--font);
   color: var(--ink);
   background:
-    radial-gradient(1100px 520px at 50% -140px, #dfe6fb 0%, rgba(223, 230, 251, 0) 70%),
+    radial-gradient(120% 620px at 50% -180px, #dde5fb 0%, rgba(221, 229, 251, 0.55) 45%, rgba(221, 229, 251, 0) 100%),
     var(--canvas);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -60,9 +60,15 @@ kbd {
   position: sticky;
   top: 0;
   z-index: 20;
-  backdrop-filter: saturate(160%) blur(14px);
-  background: rgba(242, 243, 247, 0.72);
-  border-bottom: 1px solid rgba(14, 16, 21, 0.05);
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background 260ms ease, border-color 260ms ease, backdrop-filter 260ms ease;
+}
+.nav.scrolled {
+  backdrop-filter: saturate(170%) blur(16px);
+  -webkit-backdrop-filter: saturate(170%) blur(16px);
+  background: rgba(242, 243, 247, 0.7);
+  border-bottom-color: rgba(14, 16, 21, 0.06);
 }
 .nav-inner {
   max-width: 1120px;
@@ -1263,18 +1269,74 @@ kbd.big.wide {
 
 /* final */
 .final {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   margin: 140px auto 0;
   max-width: 1120px;
-  padding: 80px 24px;
+  padding: 96px 24px 92px;
   text-align: center;
+  color: #fff;
   border-radius: var(--r-xl);
   background:
-    radial-gradient(600px 300px at 50% 120%, rgba(91, 142, 251, 0.35), rgba(91, 142, 251, 0) 70%),
-    linear-gradient(180deg, #fff, #f5f7fd);
-  border: 1px solid var(--line);
+    radial-gradient(70% 90% at 50% -10%, rgba(143, 178, 255, 0.85) 0%, rgba(143, 178, 255, 0) 60%),
+    radial-gradient(60% 80% at 100% 100%, rgba(120, 90, 255, 0.35) 0%, rgba(120, 90, 255, 0) 70%),
+    radial-gradient(60% 80% at 0% 100%, rgba(40, 180, 255, 0.25) 0%, rgba(40, 180, 255, 0) 70%),
+    linear-gradient(180deg, #2f6bf5 0%, #1d47c2 55%, #13307f 100%);
+  box-shadow: 0 40px 90px rgba(29, 71, 194, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.final::after {
+  /* fine grain so the gradient doesn't band */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.35;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.final-ring {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 54%;
+  width: 560px;
+  height: 560px;
+  transform: translate(-50%, -50%);
+  color: rgba(255, 255, 255, 0.075);
+}
+.final h2 {
+  color: #fff;
+}
+.final .sub {
+  color: rgba(255, 255, 255, 0.72);
+}
+.btn-light {
+  color: #13307f;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(10, 25, 80, 0.35), inset 0 -1px 0 rgba(19, 48, 127, 0.12);
+}
+.btn-light:hover {
+  background: #f4f7ff;
+}
+.btn-glass {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+}
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 .cta-row.center {
   justify-content: center;
+}
+.gh-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.gh {
+  flex: none;
 }
 
 /* footer */

@@ -186,6 +186,12 @@
   );
   io.observe(D);
 
+  // ---------------------------------------------------------------- nav: blends in at the top, glass once scrolled
+  const nav = document.querySelector('.nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
   // ---------------------------------------------------------------- reveal on scroll
   const items = document.querySelectorAll('.section h2, .section .sub, .grid3 > *, .split > *, .meet > *, .facts, .agents, .grid4 > *, .faq, .final');
   items.forEach((el) => el.classList.add('reveal'));
