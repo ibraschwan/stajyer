@@ -32,6 +32,24 @@ app.whenReady().then(async () => {
       console.log(at, cap);
       await shot(`t${String(at).padStart(2, '0')}`);
     }
+  } else if (mode === 'chips') {
+    // A visitor's own path: each suggestion chip from a clean desktop; does the pointer find its target?
+    for (let i = 0; i < 40 && !(await js(`!!document.querySelector('.tourbar button')`)); i++) await sleep(100);
+    await js(`document.querySelector('.tourbar button')?.click()`);
+    for (let c = 0; c < 4; c++) {
+      await js(`document.querySelector('[data-target="menu-apple"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+      await sleep(150);
+      await js(`[...document.querySelectorAll('.mi')].at(-1).click()`); // reset this demo
+      await sleep(500);
+      await js(`document.querySelector('.island').click()`);
+      await sleep(500);
+      const label = await js(`document.querySelector('[data-target="chip-${c}"]')?.textContent`);
+      await js(`document.querySelector('[data-target="chip-${c}"]').click()`);
+      await sleep(4500);
+      const r = await js(`(() => { const b = document.querySelector('.pl-box'); const r = b?.getBoundingClientRect(); return b ? { label: b.textContent, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), inView: r.x >= 0 && r.y >= 0 && r.right <= innerWidth && r.bottom <= innerHeight } : null })()`);
+      console.log('chip', c, label, '→', JSON.stringify(r));
+      await shot(`chip${c}`);
+    }
   } else if (mode === 'stop') {
     // Stop the tour mid-scene (while listening, then while the island is hidden) and check nothing is left behind.
     const waitFor = async (cond, ms = 90000) => {

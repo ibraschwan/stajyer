@@ -260,12 +260,17 @@ export function Desktop() {
   const previous = guide && guide.idx > 0 ? guide.steps[guide.idx - 1] : null;
 
   // Never point at something hidden behind another window: raise the window that holds the target.
+  // If the open island covers the target, fold it to its pill (it keeps showing "Step 1/2").
   useEffect(() => {
     if (!current) return;
     const id = setTimeout(() => {
-      const win = document.querySelector(`[data-target="${current.target}"]`)?.closest('.win');
+      const el = document.querySelector(`[data-target="${current.target}"]`);
+      const win = el?.closest('.win');
       const a = win && APPS.find((x) => win.classList.contains(`win-${x}`));
       if (a) focus(a);
+      const t = el?.getBoundingClientRect();
+      const isl = document.querySelector('.island.open')?.getBoundingClientRect();
+      if (t && isl && t.top < isl.bottom + 8 && t.bottom > isl.top && t.left < isl.right && t.right > isl.left) setIslandOpen(false);
     }, 60);
     return () => clearTimeout(id);
   }, [current, focus]);

@@ -28,3 +28,9 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Düzeltme:** Karakter yerine çizgi bir aşağı ok simgesi; düğme içeriği ortalı.
 - **Test:** tsc + build temiz; tur baştan sona oynadı, ekran görüntüsünde "Ekle ⌄" net.
 - **Test aracı düzeltmesi:** `shot-tour.js` dili sitenin çalışmadığı aynı kökenli bir sayfada ayarlıyor. Önceki yöntemde ilk sayfa geç açılınca tur bayrağını yeniden yazıyordu; tur başlamıyor ve 3. turdaki "bildirim" notu da buradan geliyordu (gerçek kullanıcı sorunu değil). `ui` modu turun başlamasını bekleyip durduruyor, kalan bildirimi kapatıyor.
+
+### 5. Açık ada, gösterilen hedefin üstünü kapatıyordu
+- **Sorun:** "Hangi ajanlarla çalışırsın?" sorulunca Ayarlar açılıp ajan kartı gösteriliyor, ama açık ada kartın üst kısmını ve vurgu çerçevesini örtüyordu.
+- **Düzeltme:** Bir adım başladığında hedef adanın altında kalıyorsa ada hap haline küçülür (hapta "Adım 1/1" görünmeye devam eder). Hedef açıktaysa ada açık kalır.
+- **Test:** tsc + build temiz. Yeni `shot-tour.js … chips` senaryosu dört öneri düğmesini temiz masaüstünden tek tek tıklıyor: dördü de hedefi buluyor, hepsi ekranın içinde (TR ve EN). Tur baştan sona oynadı.
+- **Not:** "İndir" etiketinin altındaki "Kaynak kod" bağlantısını biraz örtmesi küçük bir görsel kusur, sonraya kaldı.
