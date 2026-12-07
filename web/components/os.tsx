@@ -313,11 +313,10 @@ export function TourBar({ caption, step, total, onStop }: { caption: string | nu
           <span className="tb-live">
             <i /> {t.tour.playing}
           </span>
-          <AnimatePresence mode="wait">
-            <motion.span key={caption} className="tb-cap" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2 }}>
-              {caption}
-            </motion.span>
-          </AnimatePresence>
+          {/* keyed fade-in only: an exit + mode="wait" left the caption invisible when captions changed quickly */}
+          <motion.span key={caption} className="tb-cap" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+            {caption}
+          </motion.span>
           <span className="tb-dots">
             {Array.from({ length: total }, (_, i) => (
               <i key={i} className={i < step ? 'done' : i === step ? 'now' : ''} />

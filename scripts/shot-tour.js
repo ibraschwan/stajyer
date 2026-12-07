@@ -7,14 +7,14 @@ const [url, prefix, mode = 'tour', lang] = process.argv.slice(2).filter((a) => !
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
-  const win = new BrowserWindow({ width: 1440, height: 900, show: false, webPreferences: { offscreen: true } });
+  const win = new BrowserWindow({ width: +(process.env.W || 1440), height: +(process.env.H || 900), show: false, webPreferences: { offscreen: true } });
   win.webContents.on('console-message', (e) => {
     const { level, message } = e;
     console.log('console:', level, String(message).slice(0, 300));
   });
   if (lang) {
     await win.loadURL(url);
-    await win.webContents.executeJavaScript(`localStorage.setItem('stajyer.lang', '${lang}')`);
+    await win.webContents.executeJavaScript(`localStorage.setItem('stajyer.lang', '${lang}'); sessionStorage.clear()`);
   }
   await win.loadURL(url);
   const js = (code) => win.webContents.executeJavaScript(code);

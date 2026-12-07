@@ -2,7 +2,7 @@
 
 // The Stajyer menu bar item's panel: quick controls, like a small Control Center.
 
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import { useLang } from '@/lib/i18n';
 import { AGENTS, agentOf, useDemo } from './ctx';
@@ -59,8 +59,7 @@ export function Panel({ onClose, meetingLive, setMeetingLive }: { onClose: () =>
       </div>
 
       <div className="pn-title">{t.panel.tabs[tab]}</div>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={tab} className="pn-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
+      <motion.div key={tab} className="pn-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.12 }}>
           {tab === 'ask' && (
             <>
               <button className="pn-big" onClick={() => (onClose(), d.ask(''))}>
@@ -161,8 +160,7 @@ export function Panel({ onClose, meetingLive, setMeetingLive }: { onClose: () =>
               </div>
             </div>
           )}
-        </motion.div>
-      </AnimatePresence>
+      </motion.div>
 
       <div className="pn-foot">
         <button onClick={() => (onClose(), d.open('settings'))} data-target="pn-settings">
