@@ -18,6 +18,7 @@ func emit(_ s: String) {
 }
 
 let tapMaxSeconds = 0.4
+let debug = ProcessInfo.processInfo.environment["HALO_KEYS_DEBUG"] == "1"
 
 var downKey: String? = nil // "control:left" etc.
 var downAt: TimeInterval = 0
@@ -41,6 +42,7 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
     case .flagsChanged:
         let flags = event.flags
         let code = event.getIntegerValueField(.keyboardEventKeycode)
+        if debug { emit("debug:flags:\(code):\(flags.rawValue)") }
         let now = Date().timeIntervalSince1970
         if let (key, side, flag) = modifierKeys[code] {
             let name = "\(key):\(side)"

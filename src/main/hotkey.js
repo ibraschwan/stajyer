@@ -69,7 +69,7 @@ class TapKey extends EventEmitter {
       return;
     }
     if (this.key === 'off' || this.proc) return;
-    const proc = spawn(this.bin, [], { stdio: ['pipe', 'pipe', 'ignore'] });
+    const proc = spawn(this.bin, [], { stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, HALO_KEYS_DEBUG: process.env.HALO_KEYS_DEBUG || '' } });
     this.proc = proc;
     let buf = '';
     proc.stdout.setEncoding('utf8');
