@@ -3,7 +3,10 @@
 // A "tap" = the modifier goes down and up again within 400 ms with no other key,
 // modifier or mouse button in between, so Ctrl+C, Fn+F5 etc. never count.
 //
-// Output (one per line): "ready", "permission:missing", "tap:<key>:<side>"
+// Output (one per line): "ready", "permission:missing", and for a modifier pressed on its own:
+//   "down:<key>:<side>"  pressed      "up:<key>:<side>"  released
+//   "dirty:<key>:<side>" another key/modifier/mouse used while held (not a lone press anymore)
+//   "tap:<key>:<side>"   pressed and released quickly with nothing else in between
 // where key = control | option | command | shift | fn and side = left | right.
 // Exits when stdin closes (parent quit). Needs Input Monitoring permission.
 
@@ -35,6 +38,11 @@ let modifierKeys: [Int64: (String, String, CGEventFlags)] = [
 ]
 let allModifiers: CGEventFlags = [.maskControl, .maskAlternate, .maskCommand, .maskShift]
 
+func markDirty() {
+    if let k = downKey, !dirty { emit("dirty:\(k)") }
+    dirty = true
+}
+
 let callback: CGEventTapCallBack = { _, type, event, _ in
     switch type {
     case .tapDisabledByTimeout, .tapDisabledByUserInput:
@@ -52,18 +60,20 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
                     downKey = name
                     downAt = now
                     dirty = false
+                    emit("down:\(name)")
                 } else {
-                    dirty = true
+                    markDirty()
                 }
             } else if downKey == name {
+                emit("up:\(name)")
                 if !dirty && now - downAt <= tapMaxSeconds { emit("tap:\(name)") }
                 downKey = nil
             }
         } else {
-            dirty = true // another modifier changed while ours was held
+            markDirty() // another modifier changed while ours was held
         }
     default:
-        dirty = true // key or mouse while the modifier was held
+        markDirty() // key or mouse while the modifier was held
     }
     return Unmanaged.passUnretained(event)
 }

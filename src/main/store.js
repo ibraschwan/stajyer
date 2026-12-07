@@ -15,6 +15,14 @@ You may receive a screenshot of the user's screen and a live transcript of the c
 
 const MEETING_NOTES = fs.readFileSync(path.join(__dirname, 'prompts', 'meeting-notes.md'), 'utf8').trim();
 
+const TEACH = `${BASE_RULES}
+
+Mode: teacher, like a patient friend sitting next to the user.
+- The user wants to learn how to do something in the app on screen. Teach one step at a time.
+- For each step, say what to do in one short sentence and point at the exact control on the screen with a [POINT:x,y:label] tag.
+- After at most 3 steps, stop and let the user try; they will ask for the next part.
+- Explain why a step matters only when it is not obvious. Encourage, never lecture.`;
+
 const DEFAULT_PROFILES = [
   {
     id: 'general',
@@ -35,6 +43,11 @@ Mode: meeting copilot.
     id: 'meeting-notes',
     name: 'Toplantı notları',
     prompt: MEETING_NOTES,
+  },
+  {
+    id: 'teach',
+    name: 'Öğret',
+    prompt: TEACH,
   },
   {
     id: 'coding',
@@ -77,8 +90,13 @@ const DEFAULT_SETTINGS = {
   toggleShortcut: 'Alt+Space', // ⌥ Space: same key on every keyboard layout (⌘\ needs ⌥ on Turkish Q)
   hideKey: 'control', // tap hides/shows the overlay: 'control' | 'control-right' | 'option-right' | … | 'fn' | 'off'
   hideTapMode: 'single', // 'single' | 'double'
+  pttKey: 'option-right', // hold to talk: same key names as hideKey, or 'off'
+  speakReplies: 'voice', // 'voice' = answer out loud when asked by voice | 'always' | 'off'
+  pointing: true, // let the agent point at things on screen
+  onboarded: false,
+  onboardingStep: 0,
   bounds: null,
-  settingsVersion: 7,
+  settingsVersion: 8,
 };
 
 class Store {
@@ -126,6 +144,13 @@ class Store {
       }
       if (saved.sttCache && saved.sttCache.python) saved.sttCache.python = saved.sttCache.python.replace('/.halo/', '/.stajyer/');
       saved.settingsVersion = 7;
+    }
+    if (saved.settingsVersion < 8) {
+      // v8: "Öğret" (teach) mode next to the others.
+      if (Array.isArray(saved.profiles) && !saved.profiles.some((p) => p.id === 'teach')) {
+        saved.profiles.push({ id: 'teach', name: 'Öğret', prompt: TEACH });
+      }
+      saved.settingsVersion = 8;
     }
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
     if (fs.existsSync(this.settingsFile) && savedVersion !== this.settings.settingsVersion) writeJson(this.settingsFile, this.settings);

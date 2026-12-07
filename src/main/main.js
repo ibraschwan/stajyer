@@ -19,6 +19,8 @@ const agents = require('./agents/registry');
 const { captureScreen, screenPermission } = require('./capture');
 const { Transcriber } = require('./transcriber');
 const { TapKey } = require('./hotkey');
+const { PointerOverlay, parsePoints } = require('./pointer');
+const { Speaker } = require('./voice');
 
 // System-audio loopback for getDisplayMedia on macOS (ScreenCaptureKit).
 app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
@@ -43,6 +45,11 @@ let chat = null;
 let pendingShot = null;
 let needsRestart = false;
 let tapKey = null;
+let pointer = null;
+let speaker = null;
+let onbWin = null;
+let lastTurn = { shot: null, voice: false }; // geometry of the screenshot sent with the last question
+const ptt = { timer: null, active: false };
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -181,6 +188,7 @@ function createTray() {
       { label: 'Ekrana bak ve yardım et', accelerator: s.assistShortcut, click: triggerAssist },
       { label: 'Yeni sohbet', click: () => { newChat(); showOverlay(true); } },
       { label: 'Ayarlar…', click: () => { showOverlay(true); send('ui:open', 'settings'); } },
+      { label: 'Tanıtımı göster', click: () => { store.setSettings({ onboardingStep: 0 }); openOnboarding(); } },
       { type: 'separator' },
       { label: "Stajyer'den çık", role: 'quit' },
     ]),
@@ -224,8 +232,114 @@ function tapToggle() {
   else showOverlay(false);
 }
 
+// Clicky-style follow-through: fly the pointer to what the answer points at, and speak it if asked by voice.
+function afterAnswer(r) {
+  if (!r || r.isError || !r.text) return;
+  const s = store.getSettings();
+  const points = parsePoints(r.text);
+  if (s.pointing && points.length && lastTurn.shot) pointer.show(points, lastTurn.shot);
+  if (s.speakReplies === 'always' || (s.speakReplies === 'voice' && lastTurn.voice)) speaker.speak(r.text, s.language);
+}
+
+// ---------------------------------------------------------------- push-to-talk
+
+function keyMatches(setting, key, side) {
+  if (!setting || setting === 'off' || setting === 'none') return false;
+  const [k, sd] = setting.split('-');
+  return k === key && (!sd || sd === side);
+}
+
+function pttTarget() {
+  return onbWin && !onbWin.isDestroyed() && onbWin.isVisible() ? onbWin.webContents : win && win.webContents;
+}
+
+function onModifierKey({ ev, key, side }) {
+  const s = store.getSettings();
+  if (!keyMatches(s.pttKey, key, side)) return;
+  const target = pttTarget();
+  if (!target) return;
+  if (ev === 'down') {
+    clearTimeout(ptt.timer);
+    // Held, not tapped: start listening after a short beat.
+    ptt.timer = setTimeout(() => {
+      ptt.active = true;
+      if (speaker) speaker.stop();
+      if (target === (win && win.webContents) && !win.isVisible()) showOverlay(false);
+      target.send('ptt', 'start');
+    }, 220);
+  } else if (ev === 'dirty') {
+    clearTimeout(ptt.timer);
+    if (ptt.active) target.send('ptt', 'cancel');
+    ptt.active = false;
+  } else if (ev === 'up') {
+    clearTimeout(ptt.timer);
+    if (ptt.active) target.send('ptt', 'stop');
+    ptt.active = false;
+  }
+}
+
+// The key helper must run if either single-key feature is on.
+function applyKeys() {
+  const s = store.getSettings();
+  const key = s.hideKey !== 'off' ? s.hideKey : s.pttKey !== 'off' ? 'none' : 'off';
+  tapKey.stop();
+  tapKey.setKey(key, s.hideTapMode);
+}
+
+// ---------------------------------------------------------------- onboarding
+
+function openOnboarding() {
+  if (onbWin && !onbWin.isDestroyed()) {
+    onbWin.show();
+    onbWin.focus();
+    return;
+  }
+  const wa = screen.getPrimaryDisplay().workArea;
+  const W = 760;
+  const H = 560;
+  onbWin = new BrowserWindow({
+    x: Math.round(wa.x + (wa.width - W) / 2),
+    y: Math.round(wa.y + (wa.height - H) / 2),
+    width: W,
+    height: H,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    resizable: false,
+    fullscreenable: false,
+    show: false,
+    webPreferences: { preload: path.join(__dirname, '..', 'onboarding-preload.js'), contextIsolation: true, sandbox: true },
+  });
+  onbWin.loadFile(path.join(__dirname, '..', 'renderer', 'onboarding.html'));
+  onbWin.once('ready-to-show', () => {
+    onbWin.show();
+    onbWin.focus();
+  });
+  onbWin.on('closed', () => (onbWin = null));
+}
+
+function onboardingStatus() {
+  const s = store.getSettings();
+  const list = agents.listAgents(s);
+  return {
+    step: s.onboardingStep || 0,
+    agents: list.map((a) => ({ id: a.id, name: a.name, available: a.available, kind: a.kind })),
+    agentId: s.agent,
+    perms: {
+      screen: screenPermission(),
+      mic: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted',
+      input: tapKey ? tapKey.state : 'off',
+    },
+    stt: transcriber.status(),
+    hideKey: hideKeyLabel(s.hideKey),
+    pttKey: hideKeyLabel(s.pttKey),
+  };
+}
+
 function triggerAssist() {
   if (!win) return;
+  if (onbWin && !onbWin.isDestroyed()) onbWin.webContents.send('onb:key', 'assist');
   if (!win.isVisible()) showOverlay(false);
   send('assist:trigger');
 }
@@ -306,6 +420,7 @@ function ensureClaude() {
       store.touch(chat);
     }
     send('chat:event', { type: 'done', ...r });
+    afterAnswer(r);
     // Network drops / expired logins leave the long-lived CLI stuck; start a fresh one (same session) next turn.
     if (r.isError && /authenticat|OAuth|API Error|ENOTFOUND|ECONN|network|reach the API/i.test(String(r.errorText || ''))) needsRestart = true;
     if (needsRestart) resetClaude();
@@ -362,7 +477,8 @@ function formatTranscript(segs) {
   return `<live_transcript note="Son mesajdan bu yana konuşulanlar">\n${lines.join('\n')}\n</live_transcript>`;
 }
 
-async function handleSend({ text = '', withScreen = false }) {
+async function handleSend({ text = '', withScreen = false, voice = false }) {
+  if (speaker) speaker.stop();
   let c;
   try {
     c = ensureClaude();
@@ -392,14 +508,18 @@ async function handleSend({ text = '', withScreen = false }) {
   if (shot) content.push({ type: 'image', source: { type: 'base64', media_type: shot.mediaType, data: shot.base64 } });
   const typed = text.trim();
   const prompt = typed || DEFAULT_ASSIST_PROMPT;
+  const pointNote = s.pointing
+    ? ` Ekranda bir yeri göstermen gerekirse cevabına [POINT:x,y:kısa etiket] ekle; x,y bu görüntüdeki piksel koordinatları (görüntü ${shot ? shot.width : 0}×${shot ? shot.height : 0}). En fazla 3 nokta, yalnızca gerçekten yardımcı olacaksa.`
+    : '';
   const screenNote = shot
-    ? '(Ekranımın görüntüsü ekte.)\n\n'
+    ? `(Ekranımın görüntüsü ekte.${pointNote})\n\n`
     : withScreen
       ? '(Ekran görüntüsü alınamadı: uygulamanın ekran kaydı izni yok. Ekranı göremediğini kısaca söyle.)\n\n'
       : '';
   content.push({ type: 'text', text: screenNote + prompt });
 
   if (!c.send(content)) return { ok: false, error: 'Claude Code başlatılamadı.' };
+  lastTurn = { shot: shot ? { displayId: shot.displayId, width: shot.width, height: shot.height } : null, voice };
 
   const userMsg = { role: 'user', text: typed, auto: !typed, screen: !!shot, at: Date.now() };
   current.messages.push(userMsg, { role: 'assistant', text: '', at: Date.now() });
@@ -432,9 +552,8 @@ function registerIpc() {
     if (['sttBackend', 'sttPython', 'sttModel', 'whisperPath'].some((k) => k in patch && patch[k] !== before[k])) {
       transcriber.refresh();
     }
-    if (('hideKey' in patch && patch.hideKey !== before.hideKey) || ('hideTapMode' in patch && patch.hideTapMode !== before.hideTapMode)) {
-      tapKey.stop();
-      tapKey.setKey(next.hideKey, next.hideTapMode);
+    if (['hideKey', 'hideTapMode', 'pttKey'].some((k) => k in patch && patch[k] !== before[k])) {
+      applyKeys();
     }
     if ('assistShortcut' in patch || 'toggleShortcut' in patch) {
       registerShortcuts();
@@ -531,6 +650,58 @@ function registerIpc() {
       return { ok: false, error: err.message, code: 'NO_WHISPER' };
     }
   });
+  ipcMain.handle('voice:transcribe', async (_e, buffer) => {
+    try {
+      await transcriber.warmup();
+      return { ok: true, text: await transcriber.transcribe(new Float32Array(buffer), 'mic') };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+  ipcMain.handle('voice:speak', (_e, text) => speaker.speak(text, store.getSettings().language));
+  ipcMain.handle('voice:stop', () => speaker.stop());
+
+  // onboarding
+  ipcMain.handle('onb:status', () => onboardingStatus());
+  ipcMain.handle('onb:step', (_e, n) => store.setSettings({ onboardingStep: n }).onboardingStep);
+  ipcMain.handle('onb:agent', (_e, id) => {
+    store.setSettings({ agent: id });
+    needsRestart = true;
+    return onboardingStatus();
+  });
+  ipcMain.handle('onb:request', async (_e, kind) => {
+    if (kind === 'screen') {
+      // Lists Stajyer under Screen Recording (and shows the system prompt the first time).
+      await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } }).catch(() => {});
+      shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture');
+    } else if (kind === 'mic') {
+      const ok = await systemPreferences.askForMediaAccess('microphone');
+      if (!ok) shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone');
+    } else if (kind === 'input') {
+      applyKeys();
+      shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent');
+    }
+    return onboardingStatus();
+  });
+  ipcMain.handle('onb:demo-point', () => {
+    if (!win) return;
+    showOverlay(false);
+    const b = win.getBounds();
+    pointer.demo({ x: b.x + Math.round(b.width / 2), y: b.y + 50 }, 'Ben buradayım: yaz ya da konuş');
+  });
+  ipcMain.handle('onb:speak-test', () => speaker.speak('Merhaba, ben Stajyer. Ekranını görürüm, toplantını dinlerim ve projelerini bilirim.', 'tr'));
+  ipcMain.handle('onb:finish', () => {
+    store.setSettings({ onboarded: true, onboardingStep: 0 });
+    if (onbWin && !onbWin.isDestroyed()) onbWin.close();
+    showOverlay(true);
+    send('ui:notice', { kind: 'info', text: 'Hazırsın. Sağ Option’ı basılı tutup konuş ya da yaz.' });
+  });
+  ipcMain.handle('onb:open', () => {
+    store.setSettings({ onboardingStep: 0 });
+    openOnboarding();
+  });
+  ipcMain.handle('onb:close', () => onbWin && !onbWin.isDestroyed() && onbWin.close());
+
   ipcMain.handle('stt:rescan', async () => {
     await transcriber.refresh();
     return statusInfo();
@@ -640,7 +811,13 @@ app.whenReady().then(() => {
   if (codexAgent && codexAgent.available) agents.listModels(codexAgent, store.getSettings()).catch(() => {});
 
   tapKey = new TapKey(path.join(app.getPath('userData'), 'bin'));
-  tapKey.on('tap', tapToggle);
+  tapKey.on('tap', () => {
+    tapToggle();
+    if (onbWin && !onbWin.isDestroyed()) onbWin.webContents.send('onb:key', 'tap');
+  });
+  tapKey.on('key', onModifierKey);
+  pointer = new PointerOverlay();
+  speaker = new Speaker();
   tapKey.on('state', ({ state, message }) => {
     send('hidekey:state', state);
     if (state === 'waiting-permission') {
@@ -656,7 +833,8 @@ app.whenReady().then(() => {
       send('ui:notice', { kind: 'warn', text: message });
     }
   });
-  tapKey.setKey(store.getSettings().hideKey, store.getSettings().hideTapMode);
+  applyKeys();
+  if (!store.getSettings().onboarded) setTimeout(openOnboarding, 600);
 });
 
 app.on('second-instance', () => showOverlay(true));

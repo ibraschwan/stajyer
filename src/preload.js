@@ -27,6 +27,12 @@ contextBridge.exposeInMainWorld('stajyer', {
     models: (id) => ipcRenderer.invoke('agents:models', id),
     onModels: on('agents:models'),
   },
+  voice: {
+    transcribe: (buffer) => ipcRenderer.invoke('voice:transcribe', buffer),
+    speak: (text) => ipcRenderer.invoke('voice:speak', text),
+    stop: () => ipcRenderer.invoke('voice:stop'),
+    onPtt: on('ptt'),
+  },
   sessions: {
     list: (query, agent) => ipcRenderer.invoke('sessions:list', query, agent),
     link: (info) => ipcRenderer.invoke('chat:link', info),
@@ -56,6 +62,7 @@ contextBridge.exposeInMainWorld('stajyer', {
     quit: () => ipcRenderer.invoke('app:quit'),
     openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
     openPrivacy: (pane) => ipcRenderer.invoke('app:open-privacy', pane),
+    openOnboarding: () => ipcRenderer.invoke('onb:open'),
     onAssist: on('assist:trigger'),
     onShown: on('ui:shown'),
     onOpen: on('ui:open'),

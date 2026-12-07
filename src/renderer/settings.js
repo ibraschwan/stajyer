@@ -271,6 +271,7 @@
         { class: 'set-group' },
         h('span', { class: 'label' }, 'Bağlam'),
         row('Her soruda ekranı gör', 'Soru gönderildiğinde ekranın görüntüsü otomatik eklenir.', toggle(s.autoScreen, (v) => save({ autoScreen: v }))),
+        row('Ekranda göster', 'Ajan bir yeri anlatırken imleç oraya uçar ve işaretler.', toggle(s.pointing !== false, (v) => save({ pointing: v }))),
         row('Canlı transkripti ekle', 'Son mesajdan bu yana konuşulanlar soruya eklenir.', toggle(s.includeTranscript, (v) => save({ includeTranscript: v }))),
         row(
           'Claude Code ayarlarımı yükle',
@@ -410,6 +411,35 @@
         s.hideKey === 'fn'
           ? h('div', { class: 'set-desc' }, 'Fn için: Sistem Ayarları → Klavye → “🌐 tuşuna basınca” = “Hiçbir şey yapma”, yoksa macOS da tepki verir.')
           : null,
+        row(
+          'Bas-konuş tuşu',
+          'Basılı tutup konuş, bırakınca ekranınla birlikte gönderilir.',
+          select(
+            [
+              ['option-right', 'Sağ Option ⌥'],
+              ['command-right', 'Sağ Command ⌘'],
+              ['control-right', 'Sağ Control'],
+              ['shift-right', 'Sağ Shift ⇧'],
+              ['fn', 'Fn / 🌐'],
+              ['off', 'Kapalı'],
+            ],
+            s.pttKey || 'option-right',
+            (v) => save({ pttKey: v }),
+          ),
+        ),
+        row(
+          'Sesli cevap',
+          'macOS sesiyle (Türkçe: Yelda) okunur. Esc susturur.',
+          select(
+            [
+              ['voice', 'Sesli sorunca'],
+              ['always', 'Her zaman'],
+              ['off', 'Kapalı'],
+            ],
+            s.speakReplies || 'voice',
+            (v) => save({ speakReplies: v }),
+          ),
+        ),
         row('Göster / gizle (kombinasyon)', null, recorder(s.toggleShortcut, (v) => save({ toggleShortcut: v }), api)),
         h('div', { class: 'set-desc' }, 'Değiştirmek için düğmeye basıp yeni kombinasyona basın. Pencere odaktayken: Enter gönder, ⌘R yeni sohbet, Esc durdur/geri.'),
       ),
@@ -425,6 +455,7 @@
         'div',
         { class: 'set-row' },
         h('button', { class: 'ghost-btn', onclick: () => api.resetProfiles() }, 'Talimatları varsayılana döndür'),
+        h('button', { class: 'ghost-btn', onclick: () => api.openOnboarding() }, 'Tanıtımı tekrar göster'),
         h('div', { class: 'grow' }),
         h('button', { class: 'ghost-btn danger', onclick: () => api.quit() }, 'Stajyer’den çık'),
       ),

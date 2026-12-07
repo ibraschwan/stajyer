@@ -11,6 +11,14 @@ npm run dev        # DevTools açık
 
 `npm run package` yalnızca kodu `~/Library/Application Support/Stajyer/app` klasörüne senkronlar; uygulama kabuğu değişmediği için macOS izinleri (ekran, mikrofon, giriş izleme) korunur. Kabuğu yeniden kurmak için `npm run package -- --rebuild`.
 
+## Göster, konuş, öğret (Clicky gibi)
+
+- **Ekranda gösterme:** ekran görüntüsüyle giden sorularda ajana `[POINT:x,y:etiket]` yazabileceği söylenir (görüntü boyutuyla). Cevap gelince şeffaf, tıklamayı engellemeyen bir katmanda imleç fareden oraya kavisle uçar, halka atar, etiketi gösterir; birden çok nokta sırayla gösterilir. Metinde etiket "↗ etiket" olarak görünür.
+- **Bas-konuş:** sağ Option (ayarlanabilir) basılı tutulunca mikrofon dinlenir, bırakınca yerel Whisper ile yazıya dökülüp ekranla birlikte gönderilir. Tuşla birlikte başka bir tuşa basılırsa iptal olur.
+- **Sesli cevap:** sesle sorulan soruya macOS sesiyle (Türkçe: Yelda) cevap verilir; Ayarlar'dan "her zaman" ya da "kapalı" yapılabilir. Esc susturur.
+- **Öğret modu:** adım adım, her adımda ilgili kontrolü göstererek öğretir.
+- **Tanıtım:** ilk açılışta karşılama → ajan seçimi → canlı izin durumları → bas-konuş denemesi → kısayol alıştırması → imleç gösterisi. macOS izin sonrası uygulamayı yeniden başlatsa da kalınan adımdan devam eder. Tepsi menüsünden ya da Ayarlar'dan tekrar açılır.
+
 ## Ajanlar
 
 | Ajan | Bağlantı | Önceki oturumlar |

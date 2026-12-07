@@ -975,3 +975,17 @@ svg {
   box-shadow: 0 0 0 3px rgba(61, 123, 247, 0.2);
   color: var(--blue-200);
 }
+
+/* push-to-talk */
+.panel.ptt .input-row {
+  background: linear-gradient(90deg, rgba(61, 123, 247, calc(0.18 + var(--lvl, 0) * 0.35)), rgba(61, 123, 247, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(143, 178, 255, 0.45);
+}
+.panel.ptt .input-row textarea::placeholder,
+.panel.ptt-busy .input-row textarea::placeholder {
+  color: var(--blue-200);
+}
+.panel.ptt .key-btn {
+  background: var(--grad-primary);
+  box-shadow: 0 0 calc(6px + var(--lvl, 0) * 26px) rgba(61, 123, 247, 0.8);
+}

@@ -132,5 +132,61 @@
     }
   }
 
+  // Push-to-talk: record the mic while a key is held, hand back 16 kHz mono PCM.
+  class PushToTalk {
+    async start(onLevel) {
+      this.ctx = new AudioContext();
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 },
+      });
+      const src = this.ctx.createMediaStreamSource(this.stream);
+      this.proc = this.ctx.createScriptProcessor(2048, 1, 1);
+      this.parts = [];
+      this.proc.onaudioprocess = (e) => {
+        const data = new Float32Array(e.inputBuffer.getChannelData(0));
+        this.parts.push(data);
+        if (onLevel) {
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+          onLevel(Math.sqrt(sum / data.length));
+        }
+      };
+      src.connect(this.proc);
+      this.proc.connect(this.ctx.destination);
+      this.src = src;
+    }
+
+    async stop() {
+      if (!this.ctx) return null;
+      const rate = this.ctx.sampleRate;
+      const parts = this.parts || [];
+      await this.cancel();
+      const len = parts.reduce((n, p) => n + p.length, 0);
+      if (len / rate < 0.35) return null; // a slip of the key, not speech
+      const all = new Float32Array(len);
+      let off = 0;
+      for (const p of parts) {
+        all.set(p, off);
+        off += p.length;
+      }
+      return downsample(all, rate);
+    }
+
+    async cancel() {
+      try {
+        if (this.src) this.src.disconnect();
+        if (this.proc) this.proc.disconnect();
+      } catch {
+        /* ignore */
+      }
+      if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+      if (this.ctx) await this.ctx.close().catch(() => {});
+      this.ctx = null;
+      this.stream = null;
+      this.parts = [];
+    }
+  }
+
   window.AudioCapture = AudioCapture;
+  window.PushToTalk = PushToTalk;
 })();

@@ -84,6 +84,10 @@ class TapKey extends EventEmitter {
         else if (line === 'permission:missing') this.setState('waiting-permission');
         else if (line.startsWith('error:')) this.setState('error', 'Klavye dinleyicisi başlatılamadı.');
         else if (line.startsWith('tap:')) this.onTap(line);
+        else if (/^(down|up|dirty):/.test(line)) {
+          const [ev, key, side] = line.split(':');
+          this.emit('key', { ev, key, side });
+        }
       }
     });
     proc.on('exit', () => {

@@ -1,4 +1,4 @@
-/* global stajyer, marked, ICONS, hydrateIcons, AudioCapture, SettingsView */
+/* global stajyer, marked, ICONS, hydrateIcons, AudioCapture, PushToTalk, SettingsView */
 (function () {
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -76,7 +76,9 @@
       },
     },
   });
-  const md = (text) => marked.parse(text || '');
+  // [POINT:x,y:label] tags drive the on-screen pointer; in the text they become a small marker.
+  const POINT_TAG = /\[POINT:\s*[\d.]+\s*,\s*[\d.]+\s*(?::\s*([^\]]*))?\]/g;
+  const md = (text) => marked.parse(String(text || '').replace(POINT_TAG, (_m, label) => (label ? ` **↗ ${label.trim()}**` : '')));
 
   // ------------------------------------------------------------------ window sizing + click-through
 
@@ -317,7 +319,7 @@
     if (S.view !== 'settings') setView('chat');
   }
 
-  async function send({ withScreen } = {}) {
+  async function send({ withScreen, voice } = {}) {
     if (S.busy) {
       stajyer.chat.stop();
       return;
@@ -334,7 +336,7 @@
     if (S.view !== 'chat') setView('chat');
     renderMessages();
 
-    const res = await stajyer.chat.send({ text, withScreen: useScreen });
+    const res = await stajyer.chat.send({ text, withScreen: useScreen, voice: !!voice });
     const userMsg = S.messages[S.messages.length - 2];
     if (res && res.ok) {
       userMsg.screen = res.message.screen;
@@ -373,6 +375,9 @@
       e.preventDefault();
       if (!el.modes.hidden) closeModes();
       else if (S.busy) stajyer.chat.stop();
+      else if (stopSpeaking()) {
+        /* Esc first silences a spoken answer */
+      }
       else if (S.view !== 'chat') setView('chat');
       // Esc never hides the overlay: too easy to hit by accident with no obvious way back.
     } else if ((e.metaKey || e.ctrlKey) && e.key === ',') {
@@ -794,6 +799,7 @@
       },
       openPrivacy: (pane) => stajyer.ui.openPrivacy(pane),
       pauseShortcuts: (p) => stajyer.settings.pauseShortcuts(p),
+      openOnboarding: () => stajyer.ui.openOnboarding(),
       quit: () => stajyer.ui.quit(),
     });
   }
@@ -844,6 +850,59 @@
     node.classList.add('flash');
     setTimeout(() => node.classList.remove('flash'), 350);
   }
+
+  // ------------------------------------------------------------------ push-to-talk
+
+  const ptt = new PushToTalk();
+  let pttOn = false;
+  let speaking = false;
+  const PLACEHOLDER = el.input.placeholder;
+
+  function stopSpeaking() {
+    stajyer.voice.stop();
+    const was = speaking;
+    speaking = false;
+    return was;
+  }
+
+  function pttUi(state) {
+    el.panel.classList.toggle('ptt', state === 'listening');
+    el.panel.classList.toggle('ptt-busy', state === 'transcribing');
+    el.input.placeholder = state === 'listening' ? 'Dinliyorum… bırakınca gönderirim' : state === 'transcribing' ? 'Yazıya döküyorum…' : PLACEHOLDER;
+    if (!state) el.panel.style.removeProperty('--lvl');
+  }
+
+  stajyer.voice.onPtt(async (kind) => {
+    if (kind === 'start') {
+      if (S.busy) stajyer.chat.stop();
+      stopSpeaking();
+      pttOn = true;
+      pttUi('listening');
+      try {
+        await ptt.start((rms) => el.panel.style.setProperty('--lvl', String(Math.min(1, rms * 8))));
+      } catch (err) {
+        pttOn = false;
+        pttUi(null);
+        notice(`Mikrofon açılamadı: ${err.message}`, 'warn', { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('microphone') });
+      }
+    } else if (kind === 'cancel') {
+      pttOn = false;
+      await ptt.cancel();
+      pttUi(null);
+    } else if (kind === 'stop') {
+      if (!pttOn) return;
+      pttOn = false;
+      const pcm = await ptt.stop();
+      if (!pcm) return pttUi(null);
+      pttUi('transcribing');
+      const r = await stajyer.voice.transcribe(pcm.buffer);
+      pttUi(null);
+      if (!r.ok || !r.text) return notice(r.ok ? 'Bir şey duyamadım, tekrar dener misin?' : r.error, 'warn');
+      el.input.value = el.input.value.trim() ? `${el.input.value.trim()} ${r.text}` : r.text;
+      speaking = true;
+      send({ withScreen: true, voice: true });
+    }
+  });
 
   // ------------------------------------------------------------------ main-process triggers
 

@@ -1,0 +1,77 @@
+/* global pointer */
+// Flies an animated cursor from where the mouse is to each point, with a pulsing ring + label.
+(function () {
+  const cursor = document.getElementById('cursor');
+  const marks = document.getElementById('marks');
+  let run = 0;
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function fly(from, to, ms, token) {
+    return new Promise((resolve) => {
+      const t0 = performance.now();
+      // a gentle arc: control point above the straight line
+      const cx = (from.x + to.x) / 2;
+      const cy = Math.min(from.y, to.y) - Math.min(160, Math.hypot(to.x - from.x, to.y - from.y) * 0.25);
+      const step = (now) => {
+        if (token !== run) return resolve();
+        const t = ease(Math.min(1, (now - t0) / ms));
+        const x = (1 - t) * (1 - t) * from.x + 2 * (1 - t) * t * cx + t * t * to.x;
+        const y = (1 - t) * (1 - t) * from.y + 2 * (1 - t) * t * cy + t * t * to.y;
+        cursor.style.transform = `translate(${x - 4}px, ${y - 3}px)`;
+        if (t < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function mark(p, i, total) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = `position:absolute;left:${p.x}px;top:${p.y}px`;
+    wrap.innerHTML = '<div class="ring"></div><div class="ring second"></div>';
+    if (p.label || total > 1) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      if (total > 1) {
+        const n = document.createElement('b');
+        n.textContent = `${i + 1}.`;
+        b.append(n);
+      }
+      b.append(document.createTextNode(p.label || ''));
+      wrap.append(b);
+    }
+    marks.append(wrap);
+    return wrap;
+  }
+
+  pointer.onShow(async ({ from, points }) => {
+    const token = ++run;
+    marks.replaceChildren();
+    cursor.classList.remove('fade');
+    cursor.style.opacity = '1';
+    let at = from;
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      const dist = Math.hypot(p.x - at.x, p.y - at.y);
+      await fly(at, p, Math.min(1100, 380 + dist * 0.45), token);
+      if (token !== run) return;
+      const m = mark(p, i, points.length);
+      at = p;
+      await sleep(2600);
+      if (token !== run) return;
+      if (i < points.length - 1) m.classList.add('fade');
+    }
+    await sleep(1200);
+    if (token !== run) return;
+    cursor.classList.add('fade');
+    marks.classList.add('fade');
+    setTimeout(() => {
+      if (token === run) {
+        marks.replaceChildren();
+        marks.classList.remove('fade');
+      }
+    }, 500);
+  });
+})();

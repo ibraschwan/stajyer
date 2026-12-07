@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: mediastream:"
+    />
+    <title>Stajyer'e hoş geldin</title>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/onboarding.css" />
+  </head>
+  <body>
+    <div class="card">
+      <header class="top">
+        <div class="brand"><span class="mark" data-icon="logo"></span>Stajyer</div>
+        <div class="progress" id="progress"></div>
+        <button class="close" id="close" title="Kapat" data-icon="x"></button>
+      </header>
+
+      <main id="stage">
+        <!-- 0: welcome -->
+        <section class="step" data-step="0">
+          <div class="hero">
+            <div class="orb"><span data-icon="logo"></span></div>
+          </div>
+          <h1>Merhaba, ben Stajyer.</h1>
+          <p class="lead">Ekranını görürüm, toplantını dinlerim, projelerini bilirim. Bir dakikada kendimi tanıtayım.</p>
+          <div class="pills">
+            <span class="pill"><i data-icon="eye"></i>Ekranını görür, gösterir</span>
+            <span class="pill"><i data-icon="wave"></i>Dinler ve konuşur</span>
+            <span class="pill"><i data-icon="doc"></i>Projeni bilir</span>
+          </div>
+        </section>
+
+        <!-- 1: agent -->
+        <section class="step" data-step="1">
+          <h1>Beynimi seç</h1>
+          <p class="lead">Bilgisayarındaki kodlama ajanlarıyla düşünürüm. API anahtarı gerekmez; zaten kullandığın aboneliği kullanırım.</p>
+          <div class="agents" id="agents"></div>
+          <p class="hint">İstediğin zaman alt çubuktaki etiketten değiştirebilirsin.</p>
+        </section>
+
+        <!-- 2: permissions -->
+        <section class="step" data-step="2">
+          <h1>Birkaç izin lazım</h1>
+          <p class="lead">Hepsi bu Mac'te kalır. Ekranına sadece sen sorduğunda bakarım.</p>
+          <div class="perms">
+            <div class="perm" data-perm="screen">
+              <div class="perm-icon" data-icon="screen"></div>
+              <div class="perm-text"><b>Ekran kaydı</b><span>Ekranını görmem ve bir yeri gösterebilmem için. Teams/Zoom sesini de buradan duyarım.</span></div>
+              <span class="status"></span>
+              <button class="btn small" data-req="screen">İzin ver</button>
+            </div>
+            <div class="perm" data-perm="mic">
+              <div class="perm-icon" data-icon="wave"></div>
+              <div class="perm-text"><b>Mikrofon</b><span>Benimle konuşman ve toplantıyı yazıya dökmem için. Ses bu Mac'ten çıkmaz.</span></div>
+              <span class="status"></span>
+              <button class="btn small" data-req="mic">İzin ver</button>
+            </div>
+            <div class="perm" data-perm="input">
+              <div class="perm-icon" data-icon="grid"></div>
+              <div class="perm-text"><b>Giriş izleme</b><span>Tek tuş kısayolları için: Control'e dokun, sağ Option'ı basılı tut. Yazdıklarını okumam.</span></div>
+              <span class="status"></span>
+              <button class="btn small" data-req="input">İzin ver</button>
+            </div>
+          </div>
+          <p class="hint">macOS izinden sonra "Çık ve Yeniden Aç" diyebilir. Sorun değil, kaldığımız yerden devam ederiz.</p>
+        </section>
+
+        <!-- 3: voice -->
+        <section class="step" data-step="3">
+          <h1>Benimle konuş</h1>
+          <p class="lead"><kbd id="ptt-key">Sağ Option</kbd> tuşunu basılı tut, <b>"Merhaba Stajyer"</b> de, sonra bırak.</p>
+          <div class="mic-zone">
+            <button class="mic" id="mic" title="Tuş çalışmıyorsa buraya basılı tut">
+              <span class="mic-level" id="mic-level"></span>
+              <span data-icon="wave"></span>
+            </button>
+            <div class="heard" id="heard">Seni dinlemeye hazırım.</div>
+          </div>
+          <div class="row-center">
+            <button class="btn ghost" id="speak-test"><i data-icon="play"></i>Sesimi dinle</button>
+            <span class="hint inline" id="stt-label"></span>
+          </div>
+        </section>
+
+        <!-- 4: shortcuts -->
+        <section class="step" data-step="4">
+          <h1>Üç kısayol yeter</h1>
+          <p class="lead">Dene: her birini yaptığında yanında tik çıkacak.</p>
+          <div class="keys">
+            <div class="key-card" id="k-tap">
+              <div class="key-big"><kbd id="hide-key">Control</kbd></div>
+              <b>Dokun</b><span>Beni gizler, tekrar dokununca geri getirir.</span><i class="tick" data-icon="check"></i>
+            </div>
+            <div class="key-card" id="k-ptt">
+              <div class="key-big"><kbd id="ptt-key-2">Sağ Option</kbd></div>
+              <b>Basılı tut</b><span>Konuş, bırakınca cevaplarım. Sesli sorana sesli cevap.</span><i class="tick" data-icon="check"></i>
+            </div>
+            <div class="key-card" id="k-assist">
+              <div class="key-big"><kbd>⌘</kbd><kbd>⏎</kbd></div>
+              <b>Ekrana bak</b><span>Ne gördüğüme bakıp en faydalı şeyi söylerim, gerekirse gösteririm.</span><i class="tick" data-icon="check"></i>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5: ready -->
+        <section class="step" data-step="5">
+          <div class="hero small">
+            <div class="orb done"><span data-icon="check"></span></div>
+          </div>
+          <h1>Hazırsın.</h1>
+          <p class="lead">Ekranın üst ortasındayım. Bir şey sor, bir yer göster, ya da toplantıda dalga simgesine bas.</p>
+          <div class="row-center">
+            <button class="btn ghost" id="demo"><i data-icon="sparkle"></i>Nerede olduğumu göster</button>
+          </div>
+          <p class="hint">"Öğret" modunda adım adım gösteririm: ızgara menüsünden seç.</p>
+        </section>
+      </main>
+
+      <footer class="bottom">
+        <button class="btn ghost" id="back">Geri</button>
+        <div class="spacer"></div>
+        <button class="btn primary" id="next">Başlayalım</button>
+      </footer>
+    </div>
+
+    <script src="icons.js"></script>
+    <script src="audio.js"></script>
+    <script src="onboarding.js"></script>
+  </body>
+</html>

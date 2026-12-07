@@ -50,7 +50,7 @@ async function captureScreen(overlay) {
   const jpeg = src.thumbnail.toJPEG(82);
   const size = src.thumbnail.getSize();
   const preview = src.thumbnail.resize({ width: 160 }).toDataURL();
-  return { base64: jpeg.toString('base64'), mediaType: 'image/jpeg', preview, width: size.width, height: size.height };
+  return { base64: jpeg.toString('base64'), mediaType: 'image/jpeg', preview, width: size.width, height: size.height, displayId: display.id };
 }
 
 module.exports = { captureScreen, screenPermission };
