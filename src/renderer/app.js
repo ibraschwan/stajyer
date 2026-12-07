@@ -147,11 +147,6 @@
 
     // toolbar
     if (S.settings) {
-      const speaks = S.settings.speakReplies !== 'off';
-      const btnVoice = $('btn-voice');
-      btnVoice.classList.toggle('on', speaks);
-      btnVoice.innerHTML = speaks ? ICONS.speaker : ICONS.speakerOff;
-      btnVoice.title = speaks ? 'Cevaplar sesli söyleniyor (kapat)' : 'Cevaplar sesli söylenmiyor (aç)';
       el.btnEye.classList.toggle('on', !!S.settings.autoScreen);
       el.btnEye.innerHTML = S.settings.autoScreen ? ICONS.eye : ICONS.eyeOff;
       el.btnEye.title = S.settings.autoScreen ? 'Ekran her soruda ekleniyor (kapat)' : 'Ekran eklenmiyor (aç)';
@@ -380,9 +375,6 @@
       e.preventDefault();
       if (!el.modes.hidden) closeModes();
       else if (S.busy) stajyer.chat.stop();
-      else if (stopSpeaking()) {
-        /* Esc first silences a spoken answer */
-      }
       else if (S.view !== 'chat') setView('chat');
       // Esc never hides the overlay: too easy to hit by accident with no obvious way back.
     } else if ((e.metaKey || e.ctrlKey) && e.key === ',') {
@@ -429,11 +421,6 @@
   $('shot-clear').addEventListener('click', () => el.btnShot.click());
 
   el.btnEye.addEventListener('click', () => save({ autoScreen: !S.settings.autoScreen }));
-  $('btn-voice').addEventListener('click', () => {
-    const off = S.settings.speakReplies !== 'off';
-    if (off) stajyer.voice.stop();
-    save({ speakReplies: off ? 'off' : 'always' });
-  });
 
   el.btnRight.addEventListener('click', () => {
     if (S.messages.length) newChat();
@@ -810,10 +797,6 @@
       openPrivacy: (pane) => stajyer.ui.openPrivacy(pane),
       pauseShortcuts: (p) => stajyer.settings.pauseShortcuts(p),
       openOnboarding: () => stajyer.ui.openOnboarding(),
-      setTtsKey: (p, k) => stajyer.settings.setTtsKey(p, k),
-      ttsOptions: (p) => stajyer.settings.ttsOptions(p),
-      ttsTest: () => stajyer.settings.ttsTest(),
-      installLocalVoice: () => stajyer.settings.installLocalVoice(),
       openExternal: (u) => stajyer.ui.openExternal(u),
       applySettings: (settings, status) => {
         S.settings = settings;
@@ -875,15 +858,7 @@
 
   const ptt = new PushToTalk();
   let pttOn = false;
-  let speaking = false;
   const PLACEHOLDER = el.input.placeholder;
-
-  function stopSpeaking() {
-    stajyer.voice.stop();
-    const was = speaking;
-    speaking = false;
-    return was;
-  }
 
   function pttUi(state) {
     el.panel.classList.toggle('ptt', state === 'listening');
@@ -895,7 +870,6 @@
   stajyer.voice.onPtt(async (kind) => {
     if (kind === 'start') {
       if (S.busy) stajyer.chat.stop();
-      stopSpeaking();
       pttOn = true;
       pttUi('listening');
       try {
@@ -919,7 +893,6 @@
       pttUi(null);
       if (!r.ok || !r.text) return notice(r.ok ? 'Bir şey duyamadım, tekrar dener misin?' : r.error, 'warn');
       el.input.value = el.input.value.trim() ? `${el.input.value.trim()} ${r.text}` : r.text;
-      speaking = true;
       send({ withScreen: true, voice: true });
     }
   });

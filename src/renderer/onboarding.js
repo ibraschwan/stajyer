@@ -183,7 +183,6 @@
     startRec();
   });
   mic.addEventListener('pointerup', () => stopRec(false));
-  $('speak-test').addEventListener('click', () => onb.speakTest());
 
   // ---------------------------------------------------------------- shortcuts
 

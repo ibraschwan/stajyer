@@ -91,20 +91,10 @@ const DEFAULT_SETTINGS = {
   hideKey: 'control', // tap hides/shows the overlay: 'control' | 'control-right' | 'option-right' | … | 'fn' | 'off'
   hideTapMode: 'single', // 'single' | 'double'
   pttKey: 'option-right', // hold to talk: same key names as hideKey, or 'off'
-  speakReplies: 'always', // 'always' | 'voice' (only when asked by voice) | 'off'
-  pointing: true, // let the agent point at things on screen
-  ttsProvider: 'local', // spoken replies: 'local' (Piper, open source) | 'elevenlabs' | 'openai' | 'macos'
-  localVoice: '', // path of a Piper .onnx voice; empty = first installed
-  localRate: 1.05,
-  ttsKeys: {}, // provider -> API key encrypted with the macOS keychain (safeStorage), base64
-  elevenVoice: '',
-  elevenModel: '',
-  openaiVoice: 'coral',
-  openaiTtsModel: 'gpt-4o-mini-tts',
   onboarded: false,
   onboardingStep: 0,
   bounds: null,
-  settingsVersion: 9,
+  settingsVersion: 10,
 };
 
 class Store {
@@ -164,6 +154,11 @@ class Store {
       // v9: answers are spoken by default (like Clicky); the old default only spoke for voice questions.
       if (!saved.speakReplies || saved.speakReplies === 'voice') saved.speakReplies = 'always';
       saved.settingsVersion = 9;
+    }
+    if (saved.settingsVersion < 10) {
+      // v10: spoken replies removed; drop their settings (incl. encrypted API keys).
+      for (const k of ['speakReplies', 'ttsProvider', 'localVoice', 'localRate', 'ttsKeys', 'elevenVoice', 'elevenModel', 'openaiVoice', 'openaiTtsModel']) delete saved[k];
+      saved.settingsVersion = 10;
     }
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
     if (fs.existsSync(this.settingsFile) && savedVersion !== this.settings.settingsVersion) writeJson(this.settingsFile, this.settings);

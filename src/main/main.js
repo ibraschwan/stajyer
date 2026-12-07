@@ -11,7 +11,6 @@ const {
   systemPreferences,
   session,
   desktopCapturer,
-  safeStorage,
 } = require('electron');
 const path = require('node:path');
 const { Store } = require('./store');
@@ -21,7 +20,6 @@ const { captureScreen, screenPermission } = require('./capture');
 const { Transcriber } = require('./transcriber');
 const { TapKey } = require('./hotkey');
 const { PointerOverlay, parsePoints } = require('./pointer');
-const { Speaker, installLocal, localAvailable } = require('./voice');
 
 // System-audio loopback for getDisplayMedia on macOS (ScreenCaptureKit).
 app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
@@ -47,7 +45,6 @@ let pendingShot = null;
 let needsRestart = false;
 let tapKey = null;
 let pointer = null;
-let speaker = null;
 let onbWin = null;
 let lastTurn = { shot: null, voice: false }; // geometry of the screenshot sent with the last question
 const ptt = { timer: null, active: false };
@@ -233,17 +230,12 @@ function tapToggle() {
   else showOverlay(false);
 }
 
-// Clicky-style follow-through: fly the pointer to what the answer points at, and speak it if asked by voice.
+// Clicky-style follow-through: fly the pointer to what the answer points at.
 function afterAnswer(r) {
   if (!r || r.isError || !r.text) return;
   const s = store.getSettings();
   const points = parsePoints(r.text);
   if (s.pointing && points.length && lastTurn.shot) pointer.show(points, lastTurn.shot);
-  if (lastTurn.speak) {
-    // Agents that don't stream (Codex) deliver the whole text at the end.
-    if (!speaker.stream || speaker.stream.first) speaker.pushText(r.text);
-    speaker.endStream();
-  }
 }
 
 // ---------------------------------------------------------------- push-to-talk
@@ -268,7 +260,6 @@ function onModifierKey({ ev, key, side }) {
     // Held, not tapped: start listening after a short beat.
     ptt.timer = setTimeout(() => {
       ptt.active = true;
-      if (speaker) speaker.stop();
       if (target === (win && win.webContents) && !win.isVisible()) showOverlay(false);
       target.send('ptt', 'start');
     }, 220);
@@ -292,30 +283,6 @@ function applyKeys() {
 }
 
 // ---------------------------------------------------------------- onboarding
-
-// ---------------------------------------------------------------- TTS keys (encrypted with the keychain)
-
-function getTtsKey(provider) {
-  const enc = (store.getSettings().ttsKeys || {})[provider];
-  if (!enc) return null;
-  try {
-    return safeStorage.decryptString(Buffer.from(enc, 'base64'));
-  } catch {
-    return null;
-  }
-}
-
-function setTtsKey(provider, key) {
-  const keys = { ...(store.getSettings().ttsKeys || {}) };
-  if (key && key.trim()) keys[provider] = safeStorage.encryptString(key.trim()).toString('base64');
-  else delete keys[provider];
-  store.setSettings({ ttsKeys: keys });
-}
-
-function hasTtsKeys() {
-  const k = store.getSettings().ttsKeys || {};
-  return { elevenlabs: !!k.elevenlabs, openai: !!k.openai };
-}
 
 function openOnboarding() {
   if (onbWin && !onbWin.isDestroyed()) {
@@ -437,10 +404,7 @@ function ensureClaude() {
     }
   });
   c.on('status', (st) => send('chat:event', { type: 'status', ...st }));
-  c.on('delta', (text) => {
-    send('chat:event', { type: 'delta', text });
-    if (lastTurn.speak) speaker.pushText(text);
-  });
+  c.on('delta', (text) => send('chat:event', { type: 'delta', text }));
   c.on('done', (r) => {
     if (chat) {
       const last = chat.messages[chat.messages.length - 1];
@@ -510,7 +474,6 @@ function formatTranscript(segs) {
 }
 
 async function handleSend({ text = '', withScreen = false, voice = false }) {
-  if (speaker) speaker.stop();
   let c;
   try {
     c = ensureClaude();
@@ -552,9 +515,6 @@ async function handleSend({ text = '', withScreen = false, voice = false }) {
 
   if (!c.send(content)) return { ok: false, error: 'Claude Code başlatılamadı.' };
   lastTurn = { shot: shot ? { displayId: shot.displayId, width: shot.width, height: shot.height } : null, voice };
-  // Start speaking with the first finished sentence instead of after the whole answer.
-  lastTurn.speak = s.speakReplies === 'always' || (s.speakReplies === 'voice' && voice);
-  if (lastTurn.speak) speaker.startStream(s.language);
 
   const userMsg = { role: 'user', text: typed, auto: !typed, screen: !!shot, at: Date.now() };
   current.messages.push(userMsg, { role: 'assistant', text: '', at: Date.now() });
@@ -575,8 +535,6 @@ function statusInfo() {
     screen: screenPermission(),
     microphone: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted',
     hideKey: tapKey ? tapKey.state : 'off',
-    ttsKeys: hasTtsKeys(),
-    localVoice: localAvailable(),
   };
 }
 
@@ -695,37 +653,6 @@ function registerIpc() {
       return { ok: false, error: err.message };
     }
   });
-  ipcMain.handle('tts:set-key', (_e, provider, key) => {
-    setTtsKey(provider, key);
-    return { settings: store.getSettings(), status: statusInfo() };
-  });
-  ipcMain.handle('tts:options', async (_e, provider) => {
-    try {
-      const opts = await speaker.options(provider);
-      const s = store.getSettings();
-      // Sensible defaults the first time a provider is used.
-      if (provider === 'elevenlabs' && opts.voices.length && !s.elevenVoice) store.setSettings({ elevenVoice: opts.voices[0].id });
-      if (provider === 'elevenlabs' && opts.models.length && !s.elevenModel) {
-        const pick = opts.models.find((m) => /v3/.test(m.id)) || opts.models.find((m) => /multilingual_v2/.test(m.id)) || opts.models[0];
-        store.setSettings({ elevenModel: pick.id });
-      }
-      return { ok: true, ...opts, settings: store.getSettings() };
-    } catch (err) {
-      return { ok: false, error: err.message, voices: [], models: [] };
-    }
-  });
-  ipcMain.handle('tts:install-local', async () => {
-    const st = transcriber.status();
-    const r = await installLocal((line) => send('ui:notice', { kind: 'info', text: `Yerel ses: ${line}` }), st.runtime);
-    send('ui:notice', r.ok ? { kind: 'info', text: 'Yerel ses kuruldu. “Dinle” ile deneyebilirsin.' } : { kind: 'warn', text: `Yerel ses kurulamadı: ${r.error}` });
-    return { ...r, status: statusInfo() };
-  });
-  ipcMain.handle('tts:test', () =>
-    speaker.speak('Merhaba, ben Stajyer. Ekranını görürüm, toplantını dinlerim ve projelerini bilirim. Nasıl yardımcı olabilirim?', 'tr'),
-  );
-  ipcMain.handle('voice:speak', (_e, text) => speaker.speak(text, store.getSettings().language));
-  ipcMain.handle('voice:stop', () => speaker.stop());
-
   // onboarding
   ipcMain.handle('onb:status', () => onboardingStatus());
   ipcMain.handle('onb:step', (_e, n) => store.setSettings({ onboardingStep: n }).onboardingStep);
@@ -754,7 +681,6 @@ function registerIpc() {
     const b = win.getBounds();
     pointer.demo({ x: b.x + Math.round(b.width / 2), y: b.y + 50 }, 'Ben buradayım: yaz ya da konuş');
   });
-  ipcMain.handle('onb:speak-test', () => speaker.speak('Merhaba, ben Stajyer. Ekranını görürüm, toplantını dinlerim ve projelerini bilirim.', 'tr'));
   ipcMain.handle('onb:finish', () => {
     store.setSettings({ onboarded: true, onboardingStep: 0 });
     if (onbWin && !onbWin.isDestroyed()) onbWin.close();
@@ -882,8 +808,6 @@ app.whenReady().then(() => {
   });
   tapKey.on('key', onModifierKey);
   pointer = new PointerOverlay();
-  speaker = new Speaker(() => store.getSettings(), getTtsKey);
-  speaker.on('error', (msg) => send('ui:notice', { kind: 'warn', text: msg }));
   tapKey.on('state', ({ state, message }) => {
     send('hidekey:state', state);
     if (state === 'waiting-permission') {

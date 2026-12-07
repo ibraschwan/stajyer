@@ -31,7 +31,6 @@
   ];
 
   let selected = null; // profile id being edited
-  const ttsCache = {}; // provider -> { voices, models, error } fetched from the service
 
   // ---- shortcut recorder: press the combination instead of typing accelerator names
   const CODE_KEYS = {
@@ -344,118 +343,6 @@
       ),
     );
 
-    // ---------------- spoken voice
-    const provider = s.ttsProvider || 'macos';
-    const keys = status.ttsKeys || {};
-    const cache = ttsCache[provider];
-    if (!cache && (provider === 'macos' || provider === 'local' || keys[provider])) {
-      ttsCache[provider] = { loading: true, voices: [], models: [] };
-      api.ttsOptions(provider).then((r) => {
-        ttsCache[provider] = r;
-        if (r && r.settings) api.applySettings(r.settings);
-        api.rerender();
-      });
-    }
-    const KEY_URLS = { elevenlabs: 'https://elevenlabs.io/app/settings/api-keys', openai: 'https://platform.openai.com/api-keys' };
-    const voiceGroup = h(
-      'div',
-      { class: 'set-group' },
-      h('div', { class: 'section-head' }, h('span', { class: 'label' }, 'Konuşma sesi'), h('button', { class: 'ghost-btn', onclick: () => api.ttsTest() }, h('span', { html: ICONS.play }), 'Dinle')),
-      h(
-        'div',
-        { class: 'set-row' },
-        select(
-          [
-            ['local', 'Yerel (açık kaynak, Piper): ücretsiz, çevrimdışı'],
-            ['elevenlabs', 'ElevenLabs (bulut): en doğal insan sesi'],
-            ['openai', 'OpenAI (bulut): doğal, ucuz'],
-            ['macos', 'macOS sesi'],
-          ],
-          provider,
-          (v) => save({ ttsProvider: v }),
-        ),
-      ),
-    );
-    if (provider === 'local') {
-      if (!status.localVoice) {
-        voiceGroup.append(
-          h(
-            'div',
-            { class: 'set-row' },
-            h(
-              'button',
-              {
-                class: 'pill-btn primary',
-                onclick: async (e) => {
-                  e.target.disabled = true;
-                  e.target.textContent = 'Kuruluyor…';
-                  const r = await api.installLocalVoice();
-                  delete ttsCache.local;
-                  api.applySettings(api.current(), r.status);
-                  api.rerender();
-                },
-              },
-              'Yerel sesi kur (~70 MB)',
-            ),
-            h('span', { class: 'set-desc' }, 'Piper + Türkçe ses indirilir; sonrası tamamen çevrimdışı.'),
-          ),
-        );
-      } else if (cache && cache.voices && cache.voices.length) {
-        voiceGroup.append(h('div', { class: 'set-row' }, select(cache.voices.map((v) => [v.id, v.name]), s.localVoice || cache.voices[0].id, (v) => save({ localVoice: v })), badge(true, 'Kurulu')));
-      }
-    }
-    if (provider !== 'macos' && provider !== 'local') {
-      const keyInput = h('input', { class: 'field', type: 'password', style: 'width:260px', placeholder: keys[provider] ? '•••••••• (kayıtlı, değiştirmek için yapıştır)' : 'API anahtarını yapıştır' });
-      voiceGroup.append(
-        h(
-          'div',
-          { class: 'set-row' },
-          keyInput,
-          h(
-            'button',
-            {
-              class: 'pill-btn primary',
-              onclick: async () => {
-                const r = await api.setTtsKey(provider, keyInput.value);
-                delete ttsCache[provider];
-                api.applySettings(r.settings, r.status);
-                api.rerender();
-              },
-            },
-            'Kaydet',
-          ),
-          badge(!!keys[provider], keys[provider] ? 'Anahtar kayıtlı' : 'Anahtar yok'),
-          h('button', { class: 'ghost-btn', onclick: () => api.openExternal(KEY_URLS[provider]) }, 'Anahtar al'),
-        ),
-      );
-    }
-    if (cache && cache.error) voiceGroup.append(h('div', { class: 'set-desc', style: 'color:#ffb3b3' }, `Servise bağlanılamadı: ${cache.error}`));
-    if (cache && cache.loading) voiceGroup.append(h('div', { class: 'set-desc' }, 'Sesler yükleniyor…'));
-    if (cache && !cache.loading && !cache.error && provider !== 'macos' && provider !== 'local') {
-      const voiceKey = provider === 'elevenlabs' ? 'elevenVoice' : 'openaiVoice';
-      const modelKey = provider === 'elevenlabs' ? 'elevenModel' : 'openaiTtsModel';
-      voiceGroup.append(
-        h(
-          'div',
-          { class: 'set-row' },
-          cache.voices.length ? select(cache.voices.map((v) => [v.id, v.hint ? `${v.name} (${v.hint})` : v.name]), s[voiceKey], (v) => save({ [voiceKey]: v })) : h('span', { class: 'set-desc' }, 'Hesapta ses yok.'),
-          cache.models.length ? select(cache.models.map((m) => [m.id, m.name]), s[modelKey], (v) => save({ [modelKey]: v })) : null,
-        ),
-      );
-    }
-    voiceGroup.append(
-      h(
-        'div',
-        { class: 'set-desc' },
-        provider === 'local'
-          ? 'Açık kaynak Piper sesi bu Mac’te çalışır; metin hiçbir yere gönderilmez. Daha doğal ses istersen ElevenLabs’i seç.'
-          : provider === 'macos'
-          ? 'Daha iyi bir macOS sesi için: Sistem Ayarları → Erişilebilirlik → Okuma ve Konuşma → Sistem sesi → Sesleri yönet → Türkçe → Yelda (Gelişmiş). Kuruluysa otomatik seçilir.'
-          : 'Sesli cevaplarda cevap metni bu servise gönderilir; ses dosyası yalnızca çalınır, saklanmaz. Anahtar macOS anahtar zinciriyle şifrelenir. Bir sorun olursa macOS sesine geçilir.',
-      ),
-    );
-    container.append(voiceGroup);
-
     // ---------------- claude code
     container.append(
       h(
@@ -538,19 +425,6 @@
             ],
             s.pttKey || 'option-right',
             (v) => save({ pttKey: v }),
-          ),
-        ),
-        row(
-          'Sesli cevap',
-          'macOS sesiyle (Türkçe: Yelda) okunur. Esc susturur.',
-          select(
-            [
-              ['always', 'Her zaman'],
-              ['voice', 'Sesli sorunca'],
-              ['off', 'Kapalı'],
-            ],
-            s.speakReplies || 'always',
-            (v) => save({ speakReplies: v }),
           ),
         ),
         row('Göster / gizle (kombinasyon)', null, recorder(s.toggleShortcut, (v) => save({ toggleShortcut: v }), api)),

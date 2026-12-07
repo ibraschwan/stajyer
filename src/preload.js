@@ -12,10 +12,6 @@ contextBridge.exposeInMainWorld('stajyer', {
     set: (patch) => ipcRenderer.invoke('settings:set', patch),
     resetProfiles: () => ipcRenderer.invoke('settings:reset-profiles'),
     pauseShortcuts: (paused) => ipcRenderer.send('shortcuts:pause', paused),
-    setTtsKey: (provider, key) => ipcRenderer.invoke('tts:set-key', provider, key),
-    ttsOptions: (provider) => ipcRenderer.invoke('tts:options', provider),
-    ttsTest: () => ipcRenderer.invoke('tts:test'),
-    installLocalVoice: () => ipcRenderer.invoke('tts:install-local'),
   },
   chat: {
     send: (args) => ipcRenderer.invoke('chat:send', args),
@@ -33,8 +29,6 @@ contextBridge.exposeInMainWorld('stajyer', {
   },
   voice: {
     transcribe: (buffer) => ipcRenderer.invoke('voice:transcribe', buffer),
-    speak: (text) => ipcRenderer.invoke('voice:speak', text),
-    stop: () => ipcRenderer.invoke('voice:stop'),
     onPtt: on('ptt'),
   },
   sessions: {
