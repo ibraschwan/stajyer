@@ -1,4 +1,4 @@
-// Full-page screenshots of the website for review: electron scripts/shot-site.js <html> <out.png> [width]
+// Full-page screenshots for review: electron scripts/shot-site.js <html file | https url> <out.png> [width] [waitMs]
 // Renders offscreen at the given width, waits for animations to settle, captures the whole page.
 const { app, BrowserWindow } = require('electron');
 const path = require('node:path');
@@ -9,7 +9,8 @@ const width = Number(widthArg) || 1440;
 app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ width, height: 900, show: false, webPreferences: { offscreen: true } });
-  await win.loadFile(path.resolve(file));
+  if (/^https?:/.test(file)) await win.loadURL(file);
+  else await win.loadFile(path.resolve(file));
   await new Promise((r) => setTimeout(r, Number(waitArg) || 2500));
   const h = await win.webContents.executeJavaScript('document.documentElement.scrollHeight');
   win.setContentSize(width, Math.min(h, 16000));

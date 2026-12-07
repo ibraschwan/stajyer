@@ -92,4 +92,11 @@ Token'lar `src/renderer/styles/tokens.css` içinde: koyu cam panel, açık giri�
 
 ## Web sitesi (stajyer.app)
 
-`site/` bağımlılıksız statik bir sitedir (HTML/CSS/JS). Yerelde: `npm run site` → http://localhost:4173. Tam sayfa ekran görüntüsü: `npm run site:shot`. Açılıştaki demo (soru → cevap → adım adım gösterme) gerçek uygulamanın davranışını HTML/CSS ile canlandırır; dar ekranlarda bütün olarak küçülür. GitHub ve indirme bağlantıları şimdilik yer tutucudur.
+`web/` bir Next.js (React, TypeScript, `motion`) uygulamasıdır ve statik olarak dışa aktarılır (`web/out`, her yerde barındırılabilir). Sayfa bir tanıtım sayfası değil, tarayıcıda çalışan bir Mac masaüstüdür: menü çubuğu, çentikteki Stajyer adası, masaüstü simgeleri, Dock ve sürüklenebilir pencereler (Tablolar, Toplantı, Ayarlar, Nasıl çalışır, İndir). Adaya yazılan soru kurallı bir demo "beyni" (`web/lib/brain.ts`) ile cevaplanır; gösterilen adımlar gerçekten tıklanınca deterministik olarak işaretlenir (uygulamadaki adım takibiyle aynı). Telefonlarda sade bir sayfa gösterilir.
+
+```bash
+npm run web:dev     # http://localhost:4174
+npm run web:build   # web/out
+```
+
+GitHub ve indirme bağlantıları `web/components/os.tsx` içindeki `GITHUB_URL` / `RELEASES_URL`'dedir (şimdilik yer tutucu).
