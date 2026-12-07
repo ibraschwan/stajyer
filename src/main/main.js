@@ -306,6 +306,8 @@ function ensureClaude() {
       store.touch(chat);
     }
     send('chat:event', { type: 'done', ...r });
+    // Network drops / expired logins leave the long-lived CLI stuck; start a fresh one (same session) next turn.
+    if (r.isError && /authenticat|OAuth|API Error|ENOTFOUND|ECONN|network|reach the API/i.test(String(r.errorText || ''))) needsRestart = true;
     if (needsRestart) resetClaude();
   });
   c.on('error', (message) => {
