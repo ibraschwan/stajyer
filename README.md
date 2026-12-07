@@ -1,0 +1,59 @@
+# Halo
+
+Ekranın üstünde duran, yerel **Claude Code** oturumunla çalışan AI overlay'i. Ekranını görür, konuşmayı yazıya döker, soruna anında cevap verir. API anahtarı gerekmez: bilgisayardaki `claude` CLI'si ve onun girişi kullanılır.
+
+```bash
+npm install
+npm start          # menü çubuğunda halka simgesi çıkar
+npm run dev        # DevTools açık, dock simgesi görünür
+```
+
+## Kısayollar
+
+| Kısayol | İş |
+| --- | --- |
+| `⌘ Enter` (her yerde) | Ekrana + konuşmaya bak, yardım et (kutuda yazı varsa onu sorar) |
+| `⌘ \` (her yerde) | Göster / gizle |
+| `Enter` | Gönder (`Shift+Enter` yeni satır) |
+| `⌘ R` | Yeni sohbet |
+| `⌘ ,` | Ayarlar / sistem talimatları |
+| `Esc` | Durdur → geri → gizle |
+
+Global kısayollar Ayarlar'dan değiştirilebilir. Paneli alt çubuğun boş yerinden sürükleyerek taşıyabilirsin.
+
+## Araç çubuğu
+
+- **Halka** – ayarlar · **Haiku · Mod** – model ve mod seçici
+- **Görsel** – bir sonraki soruya ekran görüntüsü iliştir · **Göz** – her soruda ekranı otomatik ekle
+- **Izgara** – model / mod menüsü · **Dalga** – dinlemeyi başlat (duraklat, bitir, süre → transkript)
+
+## Sistem talimatları (modlar)
+
+Ayarlar → *Sistem talimatları*. İstediğin kadar mod ekle; her biri ayrı bir sistem prompt'u. Hazır gelenler: Genel asistan, Toplantı, Toplantı notları (konuları gruplar, verileri/kararları/aksiyonları toplar; "özet" yazınca tam kaydı verir), Kod.
+
+- **Sadece bu talimat**: Claude Code'un kendi sistem prompt'u yerine bu kullanılır (`--system-prompt`).
+- **Claude Code prompt'una ekle**: varsayılanın sonuna eklenir (`--append-system-prompt`).
+
+Talimat ya da model değişince açık sohbet aynı Claude Code oturumundan (`--resume`) yeni ayarlarla devam eder.
+
+## Nasıl çalışır
+
+- **Claude Code köprüsü** (`src/main/claude.js`): sohbet başına tek, uzun ömürlü `claude -p --input-format stream-json --output-format stream-json` süreci. Mesajlar (metin + ekran görüntüsü) stdin'e yazılır, yanıt token token akar, Durdur `interrupt` kontrol isteği gönderir. Varsayılan olarak araçlar kapalı ve kullanıcı ayarları/MCP yüklenmez (hızlı başlangıç); ikisi de Ayarlar'dan açılabilir (araçlar yalnızca salt okunur).
+- **Ses → yazı** (`src/main/transcriber.js`, `stt-discovery.js`): makinede zaten kurulu Whisper'ı bulur, hiçbir şey indirmez. Öncelik MLX Whisper (Apple Silicon, model bellekte kalan Python worker'ı), sonra `whisper-cli` + ggml/gguf model. Ses cümle aralarından bölünüp yerelde yazıya dökülür; her soruda son mesajdan bu yana konuşulanlar Claude'a eklenir. Mikrofon "Ben", sistem sesi (deneysel) "Karşı taraf" olarak etiketlenir.
+- **Ekran**: imlecin olduğu ekranın görüntüsü alınır (overlay o an gizlenir), en uzun kenar 1568 px JPEG.
+- **Geçmiş**: `~/Library/Application Support/Halo/history.json`; geçmişten açılan sohbet aynı Claude Code oturumunda sürer.
+
+## İzinler (macOS)
+
+İlk kullanımda **Ekran Kaydı** ve **Mikrofon** izni istenir (geliştirme modunda izin "Electron" adına görünür). Ayarlar → İzinler'den sistem ayarlarına gidilebilir.
+
+## Testler
+
+```bash
+npm run test:bridge   # gerçek Claude Code ile metin, görsel, takip sorusu
+npm run test:stt      # yerel Whisper bulma + Türkçe TTS örneğini yazıya dökme
+```
+
+## Tasarım
+
+Token'lar `src/renderer/styles/tokens.css` içinde: koyu cam panel, açık giriş satırı, koyu araç çubuğu, mavi gradyan CTA + glow, dinlerken lacivert ton, transkript görünümünde etiket aralıklı büyük harf başlıklar.

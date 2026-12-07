@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: mediastream:"
+    />
+    <title>Halo</title>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div id="panel" class="panel">
+        <!-- Ask bar -->
+        <div class="input-row">
+          <div id="shot-chip" class="shot-chip" hidden>
+            <img id="shot-img" alt="" />
+            <button id="shot-clear" class="shot-x" title="Görüntüyü kaldır" data-icon="x"></button>
+          </div>
+          <textarea id="input" rows="1" placeholder="Bir şey sor veya ara" spellcheck="false"></textarea>
+          <button id="send" class="key-btn" title="Gönder (Enter) · Ekranla yardım (⌘ Enter)" data-icon="enter"></button>
+        </div>
+
+        <!-- Expanding body -->
+        <div id="body" class="body" hidden>
+          <section id="view-chat" class="view">
+            <div id="messages" class="messages"></div>
+          </section>
+
+          <section id="view-transcript" class="view session" hidden>
+            <h1 id="session-title" class="session-title">Canlı oturum</h1>
+            <div class="chips">
+              <span class="chip"><i data-icon="calendar"></i><span id="session-date"></span></span>
+              <span class="chip"><i data-icon="users"></i><span id="session-sources">Mikrofon</span></span>
+            </div>
+            <div class="section-head">
+              <span class="label">Transkript</span>
+              <button id="copy-transcript" class="ghost-btn"><i data-icon="copy"></i>Transkripti kopyala</button>
+            </div>
+            <div id="transcript" class="transcript"></div>
+            <div class="session-foot">
+              <button id="session-back" class="ghost-btn"><i data-icon="back"></i>Geri</button>
+              <div class="spacer"></div>
+              <button id="session-summary" class="pill-btn"><i data-icon="doc"></i>Özet çıkar</button>
+              <button id="session-resume" class="pill-btn"><i data-icon="play"></i>Sohbete dön</button>
+            </div>
+          </section>
+
+          <section id="view-history" class="view" hidden>
+            <div class="section-head">
+              <span class="label">Geçmiş</span>
+              <button id="history-close" class="ghost-btn"><i data-icon="back"></i>Geri</button>
+            </div>
+            <div id="history-list" class="history-list"></div>
+          </section>
+
+          <section id="view-settings" class="view settings" hidden></section>
+        </div>
+
+        <!-- Live caption strip while listening -->
+        <div id="caption" class="caption" hidden>
+          <span class="caption-who" id="caption-who"></span><span id="caption-text"></span>
+        </div>
+
+        <!-- Toolbar -->
+        <div id="toolbar" class="toolbar">
+          <div class="tb-left">
+            <button id="btn-logo" class="icon-btn logo" title="Ayarlar" data-icon="logo"></button>
+            <button id="mode-name" class="mode-chip" title="Model ve mod seç"></button>
+          </div>
+          <div class="tb-center">
+            <button id="btn-shot" class="icon-btn" title="Ekran görüntüsü ekle" data-icon="image"></button>
+            <button id="btn-eye" class="icon-btn" title="Her soruda ekranı gör" data-icon="eye"></button>
+            <button id="btn-modes" class="icon-btn" title="Mod / talimat seti" data-icon="grid"></button>
+            <span class="tb-divider"></span>
+            <button id="btn-listen" class="icon-btn" title="Dinlemeye başla" data-icon="wave"></button>
+            <div id="rec" class="rec" hidden>
+              <button id="rec-pause" class="icon-btn" title="Duraklat" data-icon="pause"></button>
+              <button id="rec-stop" class="rec-stop" title="Dinlemeyi bitir"><span></span></button>
+              <button id="rec-time" class="rec-time" title="Transkripti aç">00:00</button>
+            </div>
+          </div>
+          <div class="tb-right">
+            <button id="btn-right" class="text-btn"><span id="btn-right-label">Geçmiş</span><span id="btn-right-keys" class="keys"></span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating pieces below the panel -->
+      <div id="modes-menu" class="popover" hidden></div>
+      <div id="notice" class="notice" hidden></div>
+    </div>
+
+    <script src="../../node_modules/marked/lib/marked.umd.js"></script>
+    <script src="icons.js"></script>
+    <script src="audio.js"></script>
+    <script src="settings.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

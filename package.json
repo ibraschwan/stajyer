@@ -1,0 +1,20 @@
+{
+  "name": "halo",
+  "productName": "Halo",
+  "version": "0.1.0",
+  "description": "Floating AI overlay powered by your local Claude Code session",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test:bridge": "node scripts/test-bridge.js",
+    "test:stt": "node scripts/test-stt.js"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  },
+  "dependencies": {
+    "marked": "^18.4.0"
+  }
+}

@@ -1,0 +1,505 @@
+const {
+  app,
+  BrowserWindow,
+  globalShortcut,
+  ipcMain,
+  screen,
+  Tray,
+  Menu,
+  nativeImage,
+  shell,
+  systemPreferences,
+  session,
+  desktopCapturer,
+} = require('electron');
+const path = require('node:path');
+const { Store } = require('./store');
+const { ClaudeSession, resolveBinary } = require('./claude');
+const { captureScreen, screenPermission } = require('./capture');
+const { Transcriber } = require('./transcriber');
+
+// System-audio loopback for getDisplayMedia on macOS (ScreenCaptureKit).
+app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
+
+const PANEL_WIDTH = 640;
+const SHADOW_PAD = 24; // transparent margin so the panel's CSS shadow isn't clipped
+const WIN_WIDTH = PANEL_WIDTH + SHADOW_PAD * 2;
+const DEV = process.argv.includes('--dev');
+
+// Sent when the user triggers help without typing. The active mode's instructions take precedence.
+const DEFAULT_ASSIST_PROMPT =
+  '[Otomatik yardım isteği: metin yazmadan yardım istedim.] Etkin modun talimatlarında bu durum için ' +
+  'bir kural varsa ona uy. Yoksa: ekrana ve konuşmaya bak; bana bir soru sorulduysa ne diyeceğimi söyle ' +
+  '(cümleleri konuşmanın dilinde yaz), sorulmadıysa şu an en faydalı olacak şeyi söyle.';
+
+let win = null;
+let tray = null;
+let store = null;
+let transcriber = null;
+let claude = null;
+let chat = null;
+let pendingShot = null;
+let needsRestart = false;
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+}
+
+function send(channel, payload) {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+}
+
+// ---------------------------------------------------------------- window
+
+function defaultBounds() {
+  const wa = screen.getPrimaryDisplay().workArea;
+  return { x: Math.round(wa.x + (wa.width - WIN_WIDTH) / 2), y: wa.y + 4, width: WIN_WIDTH, height: 140 };
+}
+
+function createWindow() {
+  const saved = store.getSettings().bounds;
+  const onScreen =
+    saved && screen.getAllDisplays().some((d) => {
+      const a = d.workArea;
+      return saved.x >= a.x - 50 && saved.x < a.x + a.width && saved.y >= a.y - 50 && saved.y < a.y + a.height;
+    });
+  const b = onScreen ? { ...saved, width: WIN_WIDTH, height: 140 } : defaultBounds();
+
+  win = new BrowserWindow({
+    ...b,
+    type: process.platform === 'darwin' ? 'panel' : undefined,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, '..', 'preload.js'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      spellcheck: false,
+    },
+  });
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  win.setIgnoreMouseEvents(true, { forward: true });
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
+  win.once('ready-to-show', () => {
+    win.showInactive();
+    if (DEV) win.webContents.openDevTools({ mode: 'detach' });
+  });
+  win.on('moved', () => {
+    const { x, y } = win.getBounds();
+    store.setSettings({ bounds: { x, y } });
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+}
+
+function showOverlay(focus = true) {
+  if (!win) return;
+  if (focus) {
+    win.show();
+    win.focus();
+  } else {
+    win.showInactive();
+  }
+  send('ui:shown', { focus });
+}
+
+function toggleOverlay() {
+  if (!win) return;
+  if (win.isVisible()) win.hide();
+  else showOverlay(true);
+}
+
+// ---------------------------------------------------------------- tray
+
+function trayImage() {
+  // 18pt ring + dot, drawn as a @2x template bitmap (BGRA).
+  const size = 36;
+  const buf = Buffer.alloc(size * size * 4);
+  const c = (size - 1) / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x - c, y - c);
+      const ring = 1 - Math.min(1, Math.abs(d - 12) / 1.9);
+      const dot = 1 - Math.min(1, Math.max(0, Math.hypot(x - (c + 8.5), y - (c - 8.5)) - 3));
+      const a = Math.max(0, Math.min(1, Math.max(ring, dot)));
+      buf.writeUInt32LE((Math.round(a * 255) << 24) >>> 0, (y * size + x) * 4);
+    }
+  }
+  const img = nativeImage.createFromBitmap(buf, { width: size, height: size, scaleFactor: 2 });
+  img.setTemplateImage(true);
+  return img;
+}
+
+function createTray() {
+  tray = new Tray(trayImage());
+  tray.setToolTip('Halo');
+  const s = store.getSettings();
+  tray.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: 'Göster / Gizle', accelerator: s.toggleShortcut, click: toggleOverlay },
+      { label: 'Ekrana bak ve yardım et', accelerator: s.assistShortcut, click: triggerAssist },
+      { label: 'Yeni sohbet', click: () => { newChat(); showOverlay(true); } },
+      { label: 'Ayarlar…', click: () => { showOverlay(true); send('ui:open', 'settings'); } },
+      { type: 'separator' },
+      { label: "Halo'dan çık", role: 'quit' },
+    ]),
+  );
+  tray.on('click', toggleOverlay);
+}
+
+// ---------------------------------------------------------------- shortcuts
+
+function registerShortcuts() {
+  globalShortcut.unregisterAll();
+  const s = store.getSettings();
+  const failed = [];
+  for (const [accel, fn] of [
+    [s.assistShortcut, triggerAssist],
+    [s.toggleShortcut, toggleOverlay],
+  ]) {
+    if (!accel) continue;
+    try {
+      if (!globalShortcut.register(accel, fn)) failed.push(accel);
+    } catch {
+      failed.push(accel);
+    }
+  }
+  if (failed.length) send('ui:notice', { kind: 'warn', text: `Kısayol kaydedilemedi: ${failed.join(', ')}` });
+}
+
+function triggerAssist() {
+  if (!win) return;
+  if (!win.isVisible()) showOverlay(false);
+  send('assist:trigger');
+}
+
+// ---------------------------------------------------------------- claude
+
+function sessionOptions() {
+  const s = store.getSettings();
+  const profile = store.activeProfile();
+  return {
+    claudePath: s.claudePath,
+    cwd: s.cwd,
+    model: s.model,
+    effort: s.effort,
+    systemPrompt: profile.prompt,
+    promptMode: s.promptMode,
+    loadUserSettings: s.loadUserSettings,
+    allowTools: s.allowTools,
+    resumeId: chat ? chat.sessionId : null,
+  };
+}
+
+function resetClaude() {
+  needsRestart = false;
+  if (!claude) return;
+  claude.removeAllListeners();
+  claude.kill();
+  claude = null;
+}
+
+function ensureClaude() {
+  if (claude && needsRestart && !claude.busy) resetClaude();
+  if (claude) return claude;
+  const c = new ClaudeSession(sessionOptions());
+  claude = c;
+  c.on('session', (id) => {
+    if (chat) {
+      chat.sessionId = id;
+      store.touch(chat);
+    }
+  });
+  c.on('status', (st) => send('chat:event', { type: 'status', ...st }));
+  c.on('delta', (text) => send('chat:event', { type: 'delta', text }));
+  c.on('done', (r) => {
+    if (chat) {
+      const last = chat.messages[chat.messages.length - 1];
+      if (last && last.role === 'assistant') {
+        last.text = r.text;
+        last.interrupted = !!r.interrupted;
+        if (r.isError) last.error = r.errorText;
+      }
+      store.touch(chat);
+    }
+    send('chat:event', { type: 'done', ...r });
+    if (needsRestart) resetClaude();
+  });
+  c.on('error', (message) => {
+    if (chat) {
+      const last = chat.messages[chat.messages.length - 1];
+      if (last && last.role === 'assistant' && !last.text) last.error = message;
+      store.touch(chat);
+    }
+    send('chat:event', { type: 'error', message });
+  });
+  c.on('exit', () => {
+    if (claude === c) claude = null;
+  });
+  return c;
+}
+
+function prewarm() {
+  // Start the CLI ahead of the first question so the answer starts sooner.
+  setTimeout(() => {
+    try {
+      ensureClaude().ensureProcess();
+    } catch {
+      /* surfaced on send */
+    }
+  }, 50);
+}
+
+function newChat() {
+  resetClaude();
+  if (chat) store.touch(chat);
+  chat = null;
+  pendingShot = null;
+  send('chat:reset');
+  prewarm();
+}
+
+function ensureChat() {
+  if (!chat) chat = store.createChat(store.activeProfile().id);
+  return chat;
+}
+
+const SPEAKER = { mic: 'Ben', system: 'Karşı taraf' };
+
+function formatTranscript(segs) {
+  const lines = segs.map((s) => `[${new Date(s.at).toLocaleTimeString('tr-TR', { hour12: false })}] ${SPEAKER[s.source] || s.source}: ${s.text}`);
+  return `<live_transcript note="Son mesajdan bu yana konuşulanlar">\n${lines.join('\n')}\n</live_transcript>`;
+}
+
+async function handleSend({ text = '', withScreen = false }) {
+  const c = ensureClaude();
+  if (c.busy) return { ok: false, error: 'Önceki yanıt hâlâ sürüyor.' };
+  const current = ensureChat();
+  const s = store.getSettings();
+
+  let shot = pendingShot;
+  pendingShot = null;
+  if (!shot && withScreen) {
+    try {
+      shot = await captureScreen(win);
+    } catch (err) {
+      send('ui:notice', { kind: 'warn', text: err.message, action: err.code === 'SCREEN_PERMISSION' ? 'screen-permission' : null });
+    }
+  }
+
+  const content = [];
+  const fresh = current.transcript.slice(current.transcriptSent || 0);
+  if (s.includeTranscript && fresh.length) {
+    content.push({ type: 'text', text: formatTranscript(fresh) });
+    current.transcriptSent = current.transcript.length;
+  }
+  if (shot) content.push({ type: 'image', source: { type: 'base64', media_type: shot.mediaType, data: shot.base64 } });
+  const typed = text.trim();
+  const prompt = typed || DEFAULT_ASSIST_PROMPT;
+  content.push({ type: 'text', text: shot ? `(Ekranımın görüntüsü ekte.)\n\n${prompt}` : prompt });
+
+  if (!c.send(content)) return { ok: false, error: 'Claude Code başlatılamadı.' };
+
+  const userMsg = { role: 'user', text: typed, auto: !typed, screen: !!shot, at: Date.now() };
+  current.messages.push(userMsg, { role: 'assistant', text: '', at: Date.now() });
+  if (current.title === 'Yeni sohbet') current.title = (typed || 'Ekran yardımı').replace(/\s+/g, ' ').slice(0, 70);
+  store.touch(current);
+  return { ok: true, message: userMsg };
+}
+
+// ---------------------------------------------------------------- IPC
+
+const CLAUDE_KEYS = ['activeProfileId', 'profiles', 'promptMode', 'model', 'effort', 'cwd', 'claudePath', 'loadUserSettings', 'allowTools'];
+
+function statusInfo() {
+  const s = store.getSettings();
+  return {
+    claudeBinary: resolveBinary('claude', s.claudePath),
+    whisper: transcriber.status(),
+    screen: screenPermission(),
+    microphone: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted',
+  };
+}
+
+function registerIpc() {
+  ipcMain.handle('settings:get', () => ({ settings: store.getSettings(), status: statusInfo() }));
+  ipcMain.handle('settings:set', (_e, patch) => {
+    const before = store.getSettings();
+    const claudeChanged = CLAUDE_KEYS.some((k) => k in patch && JSON.stringify(patch[k]) !== JSON.stringify(before[k]));
+    const next = store.setSettings(patch);
+    if (['sttBackend', 'sttPython', 'sttModel', 'whisperPath'].some((k) => k in patch && patch[k] !== before[k])) {
+      transcriber.refresh();
+    }
+    if ('assistShortcut' in patch || 'toggleShortcut' in patch) {
+      registerShortcuts();
+      createTrayMenuLater();
+    }
+    if (claudeChanged) {
+      needsRestart = true;
+      if (claude && !claude.busy) {
+        resetClaude();
+        prewarm();
+      }
+    }
+    return { settings: next, status: statusInfo() };
+  });
+  ipcMain.handle('settings:reset-profiles', () => {
+    const next = store.setSettings({ profiles: store.defaults().profiles, activeProfileId: store.defaults().activeProfileId });
+    needsRestart = true;
+    return { settings: next, status: statusInfo() };
+  });
+
+  ipcMain.handle('chat:send', (_e, args) => handleSend(args || {}));
+  ipcMain.handle('chat:stop', () => claude && claude.interrupt());
+  ipcMain.handle('chat:new', () => newChat());
+  ipcMain.handle('chat:current', () => chat);
+  ipcMain.handle('chat:open', (_e, id) => {
+    const c = store.getChat(id);
+    if (!c) return null;
+    resetClaude();
+    chat = c;
+    pendingShot = null;
+    prewarm();
+    return c;
+  });
+
+  ipcMain.handle('history:list', () => store.listHistory());
+  ipcMain.handle('history:delete', (_e, id) => {
+    if (chat && chat.id === id) newChat();
+    store.deleteChat(id);
+    return store.listHistory();
+  });
+
+  ipcMain.handle('screen:capture', async () => {
+    try {
+      pendingShot = await captureScreen(win);
+      return { ok: true, preview: pendingShot.preview };
+    } catch (err) {
+      return { ok: false, error: err.message, code: err.code };
+    }
+  });
+  ipcMain.handle('screen:clear', () => {
+    pendingShot = null;
+  });
+
+  ipcMain.handle('audio:prepare', async () => {
+    if (process.platform === 'darwin') {
+      const ok = await systemPreferences.askForMediaAccess('microphone');
+      if (!ok) return { ok: false, error: 'Mikrofon izni verilmedi.' };
+    }
+    try {
+      const st = await transcriber.warmup();
+      ensureChat();
+      return { ok: true, stt: st };
+    } catch (err) {
+      return { ok: false, error: err.message, code: 'NO_WHISPER' };
+    }
+  });
+  ipcMain.handle('stt:rescan', async () => {
+    await transcriber.refresh();
+    return statusInfo();
+  });
+  ipcMain.on('audio:chunk', (_e, { source, buffer, startedAt }) => {
+    transcriber.push({ source, samples: new Float32Array(buffer), startedAt });
+  });
+
+  ipcMain.on('ui:height', (_e, h) => {
+    if (!win) return;
+    const b = win.getBounds();
+    const wa = screen.getDisplayMatching(b).workArea;
+    const height = Math.max(60, Math.min(Math.ceil(h), wa.y + wa.height - b.y));
+    if (height !== b.height) win.setBounds({ x: b.x, y: b.y, width: WIN_WIDTH, height });
+  });
+  ipcMain.on('ui:interactive', (_e, on) => {
+    if (win) win.setIgnoreMouseEvents(!on, { forward: true });
+  });
+  // Manual drag (CSS app-region would swallow the mouse events we need for click-through).
+  ipcMain.on('ui:move', (_e, { x, y }) => {
+    if (win) win.setPosition(Math.round(x), Math.round(y));
+  });
+  ipcMain.on('ui:move-end', () => {
+    if (!win) return;
+    const { x, y } = win.getBounds();
+    store.setSettings({ bounds: { x, y } });
+  });
+  ipcMain.on('ui:focus', () => win && (win.show(), win.focus()));
+  ipcMain.handle('window:hide', () => win && win.hide());
+  ipcMain.handle('app:quit', () => app.quit());
+  ipcMain.handle('app:open-external', (_e, url) => {
+    if (/^https?:\/\//.test(url)) shell.openExternal(url);
+  });
+  ipcMain.handle('app:open-privacy', (_e, pane) => {
+    const anchors = { screen: 'Privacy_ScreenCapture', microphone: 'Privacy_Microphone' };
+    shell.openExternal(`x-apple.systempreferences:com.apple.preference.security?${anchors[pane] || ''}`);
+  });
+}
+
+function createTrayMenuLater() {
+  if (tray) {
+    tray.destroy();
+    tray = null;
+  }
+  createTray();
+}
+
+// ---------------------------------------------------------------- lifecycle
+
+app.whenReady().then(() => {
+  store = new Store(app.getPath('userData'));
+  transcriber = new Transcriber(() => store.getSettings());
+  transcriber.on('segment', (seg) => {
+    const c = ensureChat();
+    c.transcript.push(seg);
+    store.touch(c);
+    send('transcript:segment', seg);
+  });
+  transcriber.on('error', (msg) => send('ui:notice', { kind: 'warn', text: msg }));
+  transcriber.on('status', () => send('stt:status', transcriber.status()));
+  transcriber.refresh(); // scan for a local Whisper setup in the background
+
+  if (process.platform === 'darwin' && app.dock && !DEV) app.dock.hide();
+
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(['media', 'display-capture'].includes(permission)));
+  session.defaultSession.setPermissionCheckHandler((_wc, permission) => ['media', 'display-capture'].includes(permission));
+  // System audio: getDisplayMedia() resolves with the primary screen + loopback audio.
+  session.defaultSession.setDisplayMediaRequestHandler(async (_req, cb) => {
+    try {
+      const [src] = await desktopCapturer.getSources({ types: ['screen'] });
+      cb({ video: src, audio: 'loopback' });
+    } catch {
+      cb({});
+    }
+  });
+
+  // Edit menu keeps ⌘C/⌘V/⌘A working in the input; no View menu so ⌘R doesn't reload.
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]));
+
+  registerIpc();
+  createWindow();
+  createTray();
+  registerShortcuts();
+  prewarm();
+});
+
+app.on('second-instance', () => showOverlay(true));
+app.on('window-all-closed', (e) => e.preventDefault());
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll();
+  resetClaude();
+  if (store) store.flush();
+  if (transcriber) transcriber.dispose();
+});

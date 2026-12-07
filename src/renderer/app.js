@@ -1,0 +1,709 @@
+/* global halo, marked, ICONS, hydrateIcons, AudioCapture, SettingsView */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    root: $('root'),
+    panel: $('panel'),
+    input: $('input'),
+    send: $('send'),
+    shotChip: $('shot-chip'),
+    shotImg: $('shot-img'),
+    body: $('body'),
+    views: {
+      chat: $('view-chat'),
+      transcript: $('view-transcript'),
+      history: $('view-history'),
+      settings: $('view-settings'),
+    },
+    messages: $('messages'),
+    transcript: $('transcript'),
+    caption: $('caption'),
+    captionWho: $('caption-who'),
+    captionText: $('caption-text'),
+    toolbar: $('toolbar'),
+    btnShot: $('btn-shot'),
+    btnEye: $('btn-eye'),
+    btnModes: $('btn-modes'),
+    btnListen: $('btn-listen'),
+    rec: $('rec'),
+    recTime: $('rec-time'),
+    recPause: $('rec-pause'),
+    btnRight: $('btn-right'),
+    btnRightLabel: $('btn-right-label'),
+    btnRightKeys: $('btn-right-keys'),
+    modeName: $('mode-name'),
+    modes: $('modes-menu'),
+    notice: $('notice'),
+  };
+
+  const S = {
+    settings: null,
+    status: {},
+    view: 'chat',
+    messages: [], // { role, text, auto?, screen?, streaming?, error?, interrupted? }
+    busy: false,
+    statusKind: null,
+    statusLabel: null,
+    hasShot: false,
+    chatTitle: null,
+    transcript: [],
+    listening: false,
+    paused: false,
+    recElapsed: 0,
+    recTick: null,
+    capture: null,
+    sources: [],
+  };
+
+  const SPEAKER = { mic: 'Ben', system: 'Karşı taraf' };
+  const MODELS = [
+    ['haiku', 'Haiku', 'En hızlı'],
+    ['sonnet', 'Sonnet', 'Dengeli'],
+    ['opus', 'Opus', 'En güçlü'],
+    ['fable', 'Fable', ''],
+    ['default', 'Varsayılan', 'Claude Code ayarı'],
+  ];
+
+  // ------------------------------------------------------------------ markdown
+
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  marked.use({
+    gfm: true,
+    breaks: true,
+    renderer: {
+      html(token) {
+        return escapeHtml(token.text || token.raw || '');
+      },
+    },
+  });
+  const md = (text) => marked.parse(text || '');
+
+  // ------------------------------------------------------------------ window sizing + click-through
+
+  new ResizeObserver(() => halo.ui.height(el.root.getBoundingClientRect().height)).observe(el.root);
+
+  let interactive = false;
+  const setInteractive = (on) => {
+    if (on !== interactive) {
+      interactive = on;
+      halo.ui.interactive(on);
+    }
+  };
+  document.addEventListener('mousemove', (e) => {
+    if (dragging) return;
+    setInteractive(!!(e.target.closest && e.target.closest('.panel, .popover, .notice')));
+  });
+  document.addEventListener('mouseleave', () => !dragging && setInteractive(false));
+
+  // Drag the overlay by the toolbar background.
+  let dragging = null;
+  el.toolbar.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    dragging = { sx: e.screenX, sy: e.screenY, wx: window.screenX, wy: window.screenY };
+    el.toolbar.setPointerCapture(e.pointerId);
+    el.toolbar.classList.add('dragging');
+  });
+  el.toolbar.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    halo.ui.move(dragging.wx + e.screenX - dragging.sx, dragging.wy + e.screenY - dragging.sy);
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = null;
+    el.toolbar.classList.remove('dragging');
+    halo.ui.moveEnd();
+  };
+  el.toolbar.addEventListener('pointerup', endDrag);
+  el.toolbar.addEventListener('pointercancel', endDrag);
+
+  // ------------------------------------------------------------------ views
+
+  function setView(view) {
+    S.view = view;
+    for (const [name, node] of Object.entries(el.views)) node.hidden = name !== view;
+    if (view === 'history') renderHistory();
+    if (view === 'settings') renderSettings();
+    if (view === 'transcript') renderTranscript();
+    if (view === 'chat') scrollToEnd();
+    refresh();
+  }
+
+  function refresh() {
+    const chatHasContent = S.messages.length > 0 || S.busy;
+    el.body.hidden = S.view === 'chat' && !chatHasContent;
+
+    // send key
+    const ready = el.input.value.trim().length > 0 || S.hasShot;
+    el.send.classList.toggle('ready', ready && !S.busy);
+    el.send.classList.toggle('busy', S.busy);
+    el.send.innerHTML = S.busy ? ICONS.stop : ICONS.enter;
+    el.send.title = S.busy ? 'Durdur (Esc)' : 'Gönder (Enter) · Ekranla yardım (⌘ Enter)';
+
+    // toolbar
+    if (S.settings) {
+      el.btnEye.classList.toggle('on', !!S.settings.autoScreen);
+      el.btnEye.innerHTML = S.settings.autoScreen ? ICONS.eye : ICONS.eyeOff;
+      el.btnEye.title = S.settings.autoScreen ? 'Ekran her soruda ekleniyor (kapat)' : 'Ekran eklenmiyor (aç)';
+      const prof = S.settings.profiles.find((p) => p.id === S.settings.activeProfileId);
+      const model = MODELS.find((m) => m[0] === S.settings.model);
+      el.modeName.innerHTML = `<span class="m-model"></span><span class="m-sep">·</span><span class="m-mode"></span>`;
+      el.modeName.firstChild.textContent = model ? model[1] : S.settings.model;
+      el.modeName.lastChild.textContent = prof ? prof.name : '';
+    }
+    el.btnModes.classList.toggle('on', !el.modes.hidden);
+    el.btnLogoActive = S.view === 'settings';
+    $('btn-logo').classList.toggle('on', S.view === 'settings');
+    el.btnShot.classList.toggle('on', S.hasShot);
+
+    el.btnListen.hidden = S.listening;
+    el.rec.hidden = !S.listening;
+    el.rec.classList.toggle('paused', S.paused);
+    el.recPause.innerHTML = S.paused ? ICONS.play : ICONS.pause;
+    el.recPause.title = S.paused ? 'Devam et' : 'Duraklat';
+    el.panel.classList.toggle('listening', S.listening && !S.paused);
+    el.caption.hidden = !(S.listening && S.view === 'chat' && S.transcript.length);
+
+    if (S.messages.length) {
+      el.btnRightLabel.textContent = 'Yeni sohbet';
+      el.btnRightKeys.innerHTML = '<span class="kbd">⌘</span><span class="kbd">R</span>';
+    } else {
+      el.btnRightLabel.textContent = S.view === 'history' ? 'Kapat' : 'Geçmiş';
+      el.btnRightKeys.innerHTML = `<span class="kbd">${ICONS.down}</span>`;
+    }
+  }
+
+  // ------------------------------------------------------------------ chat rendering
+
+  let streamNode = null;
+  let renderQueued = false;
+
+  function messageNode(m) {
+    if (m.role === 'user') {
+      const n = document.createElement('div');
+      n.className = 'msg-user';
+      if (m.auto) {
+        n.innerHTML = `<span class="tag">${ICONS.sparkle}</span>Ekrana bak ve yardım et`;
+      } else {
+        n.textContent = m.text;
+        if (m.text.includes('\n') || m.text.length > 70) n.classList.add('multiline');
+      }
+      if (m.screen) n.insertAdjacentHTML('beforeend', `<span class="tag" title="Ekran görüntüsü eklendi">${ICONS.screen}</span>`);
+      return n;
+    }
+    const n = document.createElement('div');
+    n.className = 'msg-ai';
+    paintAssistant(n, m);
+    return n;
+  }
+
+  function paintAssistant(n, m) {
+    n.classList.toggle('streaming', !!m.streaming && !!m.text);
+    n.classList.toggle('error', !!m.error && !m.text);
+    n.classList.toggle('interrupted', !!m.interrupted);
+    if (!m.text && m.error) {
+      n.textContent = m.error;
+      return;
+    }
+    if (!m.text && m.streaming) {
+      n.innerHTML = `<div class="status"><span class="dot"></span><span class="shimmer">${escapeHtml(S.statusLabel || 'Düşünüyor…')}</span></div>`;
+      return;
+    }
+    n.innerHTML = md(m.text);
+    if (!m.streaming && m.text) {
+      const actions = document.createElement('div');
+      actions.className = 'msg-actions';
+      actions.innerHTML = `<button class="icon-btn" title="Kopyala">${ICONS.copy}</button>`;
+      actions.firstChild.addEventListener('click', () => {
+        navigator.clipboard.writeText(m.text);
+        flash(actions.firstChild);
+      });
+      n.append(actions);
+    }
+  }
+
+  function renderMessages() {
+    el.messages.replaceChildren(...S.messages.map(messageNode));
+    const last = S.messages[S.messages.length - 1];
+    streamNode = last && last.role === 'assistant' && last.streaming ? el.messages.lastChild : null;
+    scrollToEnd();
+    refresh();
+  }
+
+  function queueStreamPaint() {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => {
+      renderQueued = false;
+      const last = S.messages[S.messages.length - 1];
+      if (streamNode && last) paintAssistant(streamNode, last);
+      scrollToEnd();
+    });
+  }
+
+  function scrollToEnd() {
+    if (S.view !== 'chat') return;
+    const b = el.body;
+    requestAnimationFrame(() => (b.scrollTop = b.scrollHeight));
+  }
+
+  function statusText(st) {
+    switch (st.kind) {
+      case 'starting':
+        return 'Claude Code başlatılıyor…';
+      case 'tool':
+        return `${st.label || 'Araç'} kullanılıyor…`;
+      case 'thinking':
+        return 'Düşünüyor…';
+      default:
+        return 'Düşünüyor…';
+    }
+  }
+
+  halo.chat.onEvent((ev) => {
+    const last = S.messages[S.messages.length - 1];
+    if (ev.type === 'status') {
+      if (ev.kind === 'starting' && !S.busy) return; // prewarm
+      if (ev.kind !== 'writing') S.statusLabel = statusText(ev);
+      if (last && last.streaming) queueStreamPaint();
+      return;
+    }
+    if (!last || last.role !== 'assistant') return;
+    if (ev.type === 'delta') {
+      last.text += ev.text;
+      queueStreamPaint();
+    } else if (ev.type === 'done') {
+      last.streaming = false;
+      if (ev.text && ev.text.length >= last.text.length) last.text = ev.text;
+      if (ev.isError) last.error = ev.errorText || 'Bir hata oluştu.';
+      last.interrupted = !!ev.interrupted;
+      S.busy = false;
+      S.statusLabel = null;
+      renderMessages();
+    } else if (ev.type === 'error') {
+      last.streaming = false;
+      last.error = ev.message;
+      S.busy = false;
+      renderMessages();
+    }
+  });
+
+  halo.chat.onReset(() => resetLocal());
+
+  function resetLocal() {
+    S.messages = [];
+    S.busy = false;
+    S.hasShot = false;
+    S.chatTitle = null;
+    if (!S.listening) S.transcript = [];
+    el.shotChip.hidden = true;
+    renderMessages();
+    if (S.view !== 'settings') setView('chat');
+  }
+
+  async function send({ withScreen } = {}) {
+    if (S.busy) {
+      halo.chat.stop();
+      return;
+    }
+    const text = el.input.value;
+    const useScreen = withScreen ?? !!(S.settings && S.settings.autoScreen);
+    S.busy = true;
+    S.statusLabel = useScreen || S.hasShot ? 'Ekrana bakıyor…' : 'Düşünüyor…';
+    S.messages.push({ role: 'user', text: text.trim(), auto: !text.trim(), screen: useScreen || S.hasShot }, { role: 'assistant', text: '', streaming: true });
+    el.input.value = '';
+    autosize();
+    S.hasShot = false;
+    el.shotChip.hidden = true;
+    if (S.view !== 'chat') setView('chat');
+    renderMessages();
+
+    const res = await halo.chat.send({ text, withScreen: useScreen });
+    const userMsg = S.messages[S.messages.length - 2];
+    if (res && res.ok) {
+      userMsg.screen = res.message.screen;
+      if (!S.chatTitle) S.chatTitle = (text.trim() || 'Ekran yardımı').slice(0, 70);
+      renderMessages();
+    } else {
+      const last = S.messages[S.messages.length - 1];
+      last.streaming = false;
+      last.error = (res && res.error) || 'Gönderilemedi.';
+      S.busy = false;
+      renderMessages();
+    }
+  }
+
+  // ------------------------------------------------------------------ input
+
+  function autosize() {
+    el.input.style.height = 'auto';
+    el.input.style.height = `${Math.min(120, el.input.scrollHeight)}px`;
+    refresh();
+  }
+  el.input.addEventListener('input', autosize);
+  el.input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      send({ withScreen: e.metaKey || e.ctrlKey ? true : undefined });
+    }
+  });
+  el.send.addEventListener('click', () => send());
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'r') {
+      e.preventDefault();
+      newChat();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      if (!el.modes.hidden) closeModes();
+      else if (S.busy) halo.chat.stop();
+      else if (S.view !== 'chat') setView('chat');
+      else halo.ui.hide();
+    } else if ((e.metaKey || e.ctrlKey) && e.key === ',') {
+      e.preventDefault();
+      setView(S.view === 'settings' ? 'chat' : 'settings');
+    }
+  });
+
+  el.messages.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (a) {
+      e.preventDefault();
+      halo.ui.openExternal(a.href);
+    }
+  });
+
+  function newChat() {
+    halo.chat.reset();
+    resetLocal();
+    el.input.focus();
+  }
+
+  // ------------------------------------------------------------------ toolbar actions
+
+  $('btn-logo').addEventListener('click', () => setView(S.view === 'settings' ? 'chat' : 'settings'));
+
+  el.btnShot.addEventListener('click', async () => {
+    if (S.hasShot) {
+      await halo.screen.clear();
+      S.hasShot = false;
+      el.shotChip.hidden = true;
+      refresh();
+      return;
+    }
+    const r = await halo.screen.capture();
+    if (!r.ok) return notice(r.error, 'warn', r.code === 'SCREEN_PERMISSION' ? { label: 'İzin ver', run: () => halo.ui.openPrivacy('screen') } : null);
+    S.hasShot = true;
+    el.shotImg.src = r.preview;
+    el.shotChip.hidden = false;
+    flash(el.btnShot);
+    el.input.focus();
+    refresh();
+  });
+  $('shot-clear').addEventListener('click', () => el.btnShot.click());
+
+  el.btnEye.addEventListener('click', () => save({ autoScreen: !S.settings.autoScreen }));
+
+  el.btnRight.addEventListener('click', () => {
+    if (S.messages.length) newChat();
+    else setView(S.view === 'history' ? 'chat' : 'history');
+  });
+  $('history-close').addEventListener('click', () => setView('chat'));
+
+  // modes popover
+  el.btnModes.addEventListener('click', () => (el.modes.hidden ? openModes() : closeModes()));
+  el.modeName.addEventListener('click', () => (el.modes.hidden ? openModes() : closeModes()));
+  function openModes() {
+    const s = S.settings;
+    el.modes.innerHTML = '';
+    const head = (t) => el.modes.insertAdjacentHTML('beforeend', `<div class="menu-head">${t}</div>`);
+    const item = (checked, label, hint, onClick) => {
+      const b = document.createElement('button');
+      b.className = 'menu-item';
+      b.innerHTML = `<span class="check">${checked ? ICONS.check : ''}</span><span></span><span class="hint"></span>`;
+      b.children[1].textContent = label;
+      b.children[2].textContent = hint || '';
+      b.addEventListener('click', onClick);
+      el.modes.append(b);
+    };
+    head('Model');
+    for (const [id, label, hint] of MODELS) {
+      item(s.model === id, label, hint, async () => {
+        await save({ model: id });
+        closeModes();
+      });
+    }
+    el.modes.insertAdjacentHTML('beforeend', '<div class="menu-sep"></div>');
+    head('Mod');
+    for (const p of s.profiles) {
+      item(p.id === s.activeProfileId, p.name, '', async () => {
+        await save({ activeProfileId: p.id });
+        closeModes();
+      });
+    }
+    el.modes.insertAdjacentHTML('beforeend', '<div class="menu-sep"></div>');
+    item(false, 'Talimatları düzenle…', '⌘ ,', () => {
+      closeModes();
+      setView('settings');
+    });
+    el.modes.hidden = false;
+    refresh();
+  }
+  function closeModes() {
+    el.modes.hidden = true;
+    refresh();
+  }
+
+  // ------------------------------------------------------------------ history
+
+  function timeAgo(t) {
+    const d = (Date.now() - t) / 1000;
+    if (d < 60) return 'şimdi';
+    if (d < 3600) return `${Math.floor(d / 60)} dk önce`;
+    if (d < 86400) return `${Math.floor(d / 3600)} sa önce`;
+    return new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  }
+
+  async function renderHistory() {
+    const list = await halo.history.list();
+    const box = $('history-list');
+    box.replaceChildren();
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">Henüz sohbet yok.</div>';
+      return;
+    }
+    for (const item of list) {
+      const row = document.createElement('div');
+      row.className = 'h-item';
+      row.innerHTML = `<div class="h-title"></div><div class="h-meta"></div><button class="icon-btn" title="Sil">${ICONS.trash}</button>`;
+      row.querySelector('.h-title').textContent = item.title;
+      row.querySelector('.h-meta').textContent = `${timeAgo(item.updatedAt)} · ${Math.ceil(item.count / 2)} soru`;
+      row.addEventListener('click', () => openChat(item.id));
+      row.querySelector('button').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await halo.history.remove(item.id);
+        renderHistory();
+      });
+      box.append(row);
+    }
+  }
+
+  async function openChat(id) {
+    const chat = await halo.chat.open(id);
+    if (!chat) return;
+    S.messages = chat.messages.filter((m) => m.role === 'user' || m.text || m.error).map((m) => ({ ...m, streaming: false }));
+    S.transcript = chat.transcript || [];
+    S.chatTitle = chat.title;
+    S.busy = false;
+    setView(S.messages.length ? 'chat' : 'transcript');
+    renderMessages();
+  }
+
+  // ------------------------------------------------------------------ transcript / listening
+
+  function fmtClock(t) {
+    return new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderTranscript() {
+    $('session-title').textContent = S.chatTitle || (S.listening ? 'Canlı oturum' : 'Oturum');
+    $('session-date').textContent = new Date(S.transcript[0] ? S.transcript[0].at : Date.now()).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+    $('session-sources').textContent = S.sources.includes('system') ? 'Ben + karşı taraf' : 'Mikrofon';
+    const box = el.transcript;
+    box.replaceChildren();
+    for (const seg of S.transcript) {
+      const row = document.createElement('div');
+      row.className = 't-row';
+      row.innerHTML = `<div class="t-time"></div><div><div class="t-who"></div><div class="t-text"></div></div>`;
+      row.querySelector('.t-time').textContent = fmtClock(seg.at);
+      const who = row.querySelector('.t-who');
+      who.textContent = SPEAKER[seg.source] || seg.source;
+      who.classList.toggle('me', seg.source === 'mic');
+      row.querySelector('.t-text').textContent = seg.text;
+      box.append(row);
+    }
+    if (S.listening) {
+      const row = document.createElement('div');
+      row.className = 't-row';
+      row.innerHTML = `<div class="t-time">Şimdi</div><div><div class="t-who">${S.paused ? 'Duraklatıldı' : 'Dinleniyor'}</div><div class="t-live">${S.paused ? 'Kayıt duraklatıldı' : 'Konuşma bekleniyor…'}</div></div>`;
+      box.append(row);
+    } else if (!S.transcript.length) {
+      box.innerHTML = '<div class="empty">Bu oturumda transkript yok. Dinlemeyi başlatmak için dalga simgesine basın.</div>';
+    }
+    const b = el.body;
+    requestAnimationFrame(() => (b.scrollTop = b.scrollHeight));
+  }
+
+  halo.audio.onSegment((seg) => {
+    S.transcript.push(seg);
+    el.captionWho.textContent = SPEAKER[seg.source] || seg.source;
+    el.captionText.textContent = seg.text;
+    if (S.view === 'transcript') renderTranscript();
+    refresh();
+  });
+
+  $('copy-transcript').addEventListener('click', (e) => {
+    const text = S.transcript.map((s) => `[${fmtClock(s.at)}] ${SPEAKER[s.source] || s.source}: ${s.text}`).join('\n');
+    navigator.clipboard.writeText(text);
+    flash(e.currentTarget);
+  });
+  $('session-back').addEventListener('click', () => setView('chat'));
+  $('session-resume').addEventListener('click', () => {
+    setView('chat');
+    el.input.focus();
+  });
+  $('session-summary').addEventListener('click', () => {
+    el.input.value = 'Bu konuşmanın kısa bir özetini çıkar: konuşulanlar, kararlar, açık sorular ve aksiyon maddeleri.';
+    send({ withScreen: false });
+  });
+  el.recTime.addEventListener('click', () => setView(S.view === 'transcript' ? 'chat' : 'transcript'));
+  el.caption.addEventListener('click', () => setView('transcript'));
+
+  async function startListening() {
+    el.btnListen.classList.add('live');
+    const prep = await halo.audio.prepare();
+    el.btnListen.classList.remove('live');
+    if (!prep.ok) {
+      return notice(prep.error, 'warn', prep.code === 'NO_WHISPER' ? { label: 'Ayarlar', run: () => setView('settings') } : { label: 'İzin ver', run: () => halo.ui.openPrivacy('microphone') });
+    }
+    const cap = new AudioCapture({
+      onChunk: (source, pcm, startedAt) => halo.audio.chunk(source, pcm.buffer, startedAt),
+    });
+    try {
+      S.sources = await cap.start({ system: !!S.settings.captureSystemAudio });
+    } catch (err) {
+      return notice(`Mikrofon açılamadı: ${err.message}`, 'warn', { label: 'İzin ver', run: () => halo.ui.openPrivacy('microphone') });
+    }
+    if (S.settings.captureSystemAudio && !S.sources.includes('system')) notice('Sistem sesi alınamadı; yalnızca mikrofon dinleniyor.', 'info');
+    S.capture = cap;
+    S.listening = true;
+    S.paused = false;
+    S.recElapsed = 0;
+    let lastTick = Date.now();
+    S.recTick = setInterval(() => {
+      const now = Date.now();
+      if (!S.paused) S.recElapsed += now - lastTick;
+      lastTick = now;
+      const sec = Math.floor(S.recElapsed / 1000);
+      el.recTime.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }, 250);
+    el.recTime.textContent = '00:00';
+    if (prep.stt && prep.stt.label) notice(`Dinleniyor · ${prep.stt.label}`, 'info');
+    setView('transcript');
+  }
+
+  async function stopListening() {
+    clearInterval(S.recTick);
+    if (S.capture) await S.capture.stop();
+    S.capture = null;
+    S.listening = false;
+    S.paused = false;
+    if (S.view === 'transcript') renderTranscript();
+    refresh();
+  }
+
+  el.btnListen.addEventListener('click', startListening);
+  $('rec-stop').addEventListener('click', stopListening);
+  el.recPause.addEventListener('click', () => {
+    S.paused = !S.paused;
+    if (S.capture) S.capture.setPaused(S.paused);
+    if (S.view === 'transcript') renderTranscript();
+    refresh();
+  });
+
+  // ------------------------------------------------------------------ settings
+
+  async function save(patch, opts = {}) {
+    const r = await halo.settings.set(patch);
+    S.settings = r.settings;
+    S.status = r.status;
+    if (S.view === 'settings' && !opts.silent) renderSettings();
+    refresh();
+  }
+
+  function renderSettings() {
+    SettingsView.render(el.views.settings, { settings: S.settings, status: S.status }, {
+      save,
+      current: () => S.settings,
+      close: () => setView('chat'),
+      rescan: async () => {
+        S.status = { ...S.status, whisper: { scanning: true } };
+        renderSettings();
+        S.status = await halo.audio.rescan();
+        renderSettings();
+      },
+      resetProfiles: async () => {
+        const r = await halo.settings.resetProfiles();
+        S.settings = r.settings;
+        renderSettings();
+        refresh();
+      },
+      openPrivacy: (pane) => halo.ui.openPrivacy(pane),
+      quit: () => halo.ui.quit(),
+    });
+  }
+
+  halo.audio.onStatus((st) => {
+    S.status = { ...S.status, whisper: st };
+    if (S.view === 'settings') renderSettings();
+  });
+
+  // ------------------------------------------------------------------ notices
+
+  let noticeTimer = null;
+  function notice(text, kind = 'warn', action = null) {
+    clearTimeout(noticeTimer);
+    el.notice.className = `notice ${kind}`;
+    el.notice.innerHTML = '<span class="grow"></span>';
+    el.notice.firstChild.textContent = text;
+    if (action) {
+      const b = document.createElement('button');
+      b.className = 'pill-btn';
+      b.textContent = action.label;
+      b.addEventListener('click', () => {
+        action.run();
+        el.notice.hidden = true;
+      });
+      el.notice.append(b);
+    }
+    const x = document.createElement('button');
+    x.className = 'icon-btn';
+    x.innerHTML = ICONS.x;
+    x.addEventListener('click', () => (el.notice.hidden = true));
+    el.notice.append(x);
+    el.notice.hidden = false;
+    noticeTimer = setTimeout(() => (el.notice.hidden = true), kind === 'info' ? 3500 : 9000);
+  }
+
+  halo.ui.onNotice((n) =>
+    notice(n.text, n.kind, n.action === 'screen-permission' ? { label: 'İzin ver', run: () => halo.ui.openPrivacy('screen') } : null),
+  );
+
+  function flash(node) {
+    node.classList.add('flash');
+    setTimeout(() => node.classList.remove('flash'), 350);
+  }
+
+  // ------------------------------------------------------------------ main-process triggers
+
+  halo.ui.onAssist(() => send({ withScreen: true }));
+  halo.ui.onShown(({ focus }) => focus && el.input.focus());
+  halo.ui.onOpen((view) => setView(view));
+
+  // ------------------------------------------------------------------ boot
+
+  (async function boot() {
+    hydrateIcons();
+    const r = await halo.settings.get();
+    S.settings = r.settings;
+    S.status = r.status;
+    const current = await halo.chat.current();
+    if (current && current.messages.length) {
+      S.messages = current.messages.map((m) => ({ ...m, streaming: false }));
+      S.transcript = current.transcript || [];
+      S.chatTitle = current.title;
+    }
+    setView('chat');
+    renderMessages();
+    el.input.focus();
+  })();
+})();

@@ -1,0 +1,45 @@
+// Screenshot of the display the cursor is on, downscaled for the model.
+
+const { desktopCapturer, screen, systemPreferences } = require('electron');
+
+const MAX_EDGE = 1568; // Claude's recommended max image edge; larger gets downscaled server-side anyway.
+
+function screenPermission() {
+  if (process.platform !== 'darwin') return 'granted';
+  return systemPreferences.getMediaAccessStatus('screen');
+}
+
+/**
+ * @param {Electron.BrowserWindow} overlay  hidden (opacity 0) during capture so it isn't in the shot
+ * @returns {Promise<{ base64: string, mediaType: string, preview: string, width: number, height: number }>}
+ */
+async function captureScreen(overlay) {
+  const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+  const { width, height } = display.size;
+  const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
+  const thumb = { width: Math.round(width * scale), height: Math.round(height * scale) };
+
+  const wasVisible = overlay && !overlay.isDestroyed() && overlay.isVisible();
+  if (wasVisible) {
+    overlay.setOpacity(0);
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  let sources;
+  try {
+    sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: thumb });
+  } finally {
+    if (wasVisible) overlay.setOpacity(1);
+  }
+  const src = sources.find((s) => String(s.display_id) === String(display.id)) || sources[0];
+  if (!src || src.thumbnail.isEmpty()) {
+    const err = new Error('Ekran görüntüsü alınamadı. Sistem Ayarları → Gizlilik ve Güvenlik → Ekran Kaydı iznini verin.');
+    err.code = 'SCREEN_PERMISSION';
+    throw err;
+  }
+  const jpeg = src.thumbnail.toJPEG(82);
+  const size = src.thumbnail.getSize();
+  const preview = src.thumbnail.resize({ width: 160 }).toDataURL();
+  return { base64: jpeg.toString('base64'), mediaType: 'image/jpeg', preview, width: size.width, height: size.height };
+}
+
+module.exports = { captureScreen, screenPermission };

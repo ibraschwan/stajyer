@@ -1,0 +1,190 @@
+// Settings + chat history persisted as JSON under the app's userData dir.
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const BASE_RULES = `You are Halo, a real-time assistant that lives in a small floating overlay on top of the user's screen.
+You may receive a screenshot of the user's screen and a live transcript of the conversation happening around them (lines labelled "Ben" are the user, "Karşı taraf" is everyone else).
+- Lead with the direct answer. No preamble, no restating the question.
+- Keep it short enough to read at a glance: a sentence or two, or a few tight bullets.
+- When the user is in a live conversation and asks what to say, give them words they can say out loud.
+- Use markdown sparingly (bold for key terms, fenced code for code).
+- Reply in the language the user writes in; if they send no text, use the language of the transcript or screen.`;
+
+const MEETING_NOTES = fs.readFileSync(path.join(__dirname, 'prompts', 'meeting-notes.md'), 'utf8').trim();
+
+const DEFAULT_PROFILES = [
+  {
+    id: 'general',
+    name: 'Genel asistan',
+    prompt: BASE_RULES,
+  },
+  {
+    id: 'meeting',
+    name: 'Toplantı',
+    prompt: `${BASE_RULES}
+
+Mode: meeting copilot.
+- If someone just asked the user a question, answer it first, phrased the way the user could say it.
+- Otherwise point out the one thing worth saying or asking next.
+- When asked for a recap, give decisions, open questions and action items (with owners if known).`,
+  },
+  {
+    id: 'meeting-notes',
+    name: 'Toplantı notları',
+    prompt: MEETING_NOTES,
+  },
+  {
+    id: 'coding',
+    name: 'Kod',
+    prompt: `${BASE_RULES}
+
+Mode: coding help.
+- Read code, errors and terminals on the screen carefully before answering.
+- Give the fix first as a minimal code block, then one line on why.
+- Prefer the language, framework and style already visible on screen.`,
+  },
+];
+
+const DEFAULT_SETTINGS = {
+  activeProfileId: 'general',
+  profiles: DEFAULT_PROFILES,
+  promptMode: 'replace', // 'replace' = only these instructions; 'append' = Claude Code's default prompt + these
+  model: 'haiku', // fastest; switchable from the toolbar
+  effort: 'default',
+  cwd: os.homedir(),
+  claudePath: '',
+  loadUserSettings: false,
+  allowTools: false,
+  autoScreen: true,
+  includeTranscript: true,
+  // Speech-to-text: auto-detected from what's already installed (MLX Whisper / whisper.cpp).
+  sttBackend: 'auto', // 'auto' | 'mlx' | 'whispercpp'
+  sttPython: '', // override: python with mlx_whisper
+  sttModel: '', // override: model dir (mlx) or .bin/.gguf (whisper.cpp)
+  whisperPath: '', // override: whisper-cli binary
+  language: 'auto',
+  captureSystemAudio: false,
+  assistShortcut: 'CommandOrControl+Enter',
+  toggleShortcut: 'CommandOrControl+\\',
+  bounds: null,
+  settingsVersion: 3,
+};
+
+class Store {
+  constructor(dir) {
+    this.dir = dir;
+    fs.mkdirSync(dir, { recursive: true });
+    this.settingsFile = path.join(dir, 'settings.json');
+    this.historyFile = path.join(dir, 'history.json');
+    const saved = readJson(this.settingsFile, {});
+    if ((saved.settingsVersion || 1) < 2) {
+      // v2: Haiku became the default model.
+      if (!saved.model || saved.model === 'default') saved.model = 'haiku';
+      saved.settingsVersion = 2;
+    }
+    if (saved.settingsVersion < 3) {
+      // v3: added the "Toplantı notları" profile.
+      if (Array.isArray(saved.profiles) && !saved.profiles.some((p) => p.id === 'meeting-notes')) {
+        saved.profiles.splice(2, 0, { id: 'meeting-notes', name: 'Toplantı notları', prompt: MEETING_NOTES });
+      }
+      saved.settingsVersion = 3;
+    }
+    this.settings = { ...DEFAULT_SETTINGS, ...saved };
+    if (!Array.isArray(this.settings.profiles) || this.settings.profiles.length === 0) {
+      this.settings.profiles = DEFAULT_PROFILES;
+    }
+    if (!this.settings.profiles.some((p) => p.id === this.settings.activeProfileId)) {
+      this.settings.activeProfileId = this.settings.profiles[0].id;
+    }
+    this.history = readJson(this.historyFile, []);
+    this.saveTimer = null;
+  }
+
+  getSettings() {
+    return this.settings;
+  }
+
+  setSettings(patch) {
+    this.settings = { ...this.settings, ...patch };
+    writeJson(this.settingsFile, this.settings);
+    return this.settings;
+  }
+
+  activeProfile() {
+    const s = this.settings;
+    return s.profiles.find((p) => p.id === s.activeProfileId) || s.profiles[0];
+  }
+
+  defaults() {
+    return DEFAULT_SETTINGS;
+  }
+
+  listHistory() {
+    return this.history
+      .map(({ id, title, updatedAt, profileId, messages }) => ({
+        id,
+        title,
+        updatedAt,
+        profileId,
+        count: messages.length,
+      }))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  getChat(id) {
+    return this.history.find((c) => c.id === id) || null;
+  }
+
+  createChat(profileId) {
+    const chat = {
+      id: crypto.randomUUID(),
+      sessionId: null,
+      title: 'Yeni sohbet',
+      profileId,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      messages: [],
+      transcript: [],
+    };
+    this.history.push(chat);
+    return chat;
+  }
+
+  touch(chat) {
+    chat.updatedAt = Date.now();
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.flush(), 400);
+  }
+
+  deleteChat(id) {
+    this.history = this.history.filter((c) => c.id !== id);
+    this.flush();
+  }
+
+  flush() {
+    clearTimeout(this.saveTimer);
+    // Drop empty chats and cap history size.
+    const kept = this.history.filter((c) => c.messages.length > 0 || c.transcript.length > 0);
+    kept.sort((a, b) => b.updatedAt - a.updatedAt);
+    writeJson(this.historyFile, kept.slice(0, 200));
+  }
+}
+
+function readJson(file, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(file, data) {
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+  fs.renameSync(tmp, file);
+}
+
+module.exports = { Store, DEFAULT_PROFILES, BASE_RULES };

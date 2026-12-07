@@ -1,0 +1,295 @@
+// Settings view: instruction profiles (system prompts), model, context, speech, shortcuts.
+(function () {
+  function h(tag, props = {}, ...children) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'html') el.innerHTML = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of children.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return el;
+  }
+
+  const MODELS = [
+    ['haiku', 'Haiku (en hızlı)'],
+    ['sonnet', 'Sonnet'],
+    ['opus', 'Opus'],
+    ['fable', 'Fable'],
+    ['default', 'Claude Code varsayılanı'],
+  ];
+  const EFFORTS = [
+    ['default', 'Varsayılan efor'],
+    ['low', 'Düşük'],
+    ['medium', 'Orta'],
+    ['high', 'Yüksek'],
+    ['xhigh', 'Çok yüksek'],
+    ['max', 'Maksimum'],
+  ];
+  const LANGS = [
+    ['auto', 'Otomatik algıla'],
+    ['tr', 'Türkçe'],
+    ['en', 'English'],
+    ['de', 'Deutsch'],
+    ['fr', 'Français'],
+    ['es', 'Español'],
+  ];
+
+  let selected = null; // profile id being edited
+  let promptTimer = null;
+
+  function select(options, value, onchange) {
+    return h(
+      'select',
+      { class: 'select', onchange: (e) => onchange(e.target.value) },
+      options.map(([v, label]) => h('option', { value: v, selected: v === value }, label)),
+    );
+  }
+
+  function toggle(on, onchange) {
+    return h('button', { class: `toggle${on ? ' on' : ''}`, onclick: () => onchange(!on) });
+  }
+
+  function row(title, desc, control) {
+    return h('div', { class: 'set-row' }, h('div', { class: 'grow' }, h('div', { class: 'set-title' }, title), desc ? h('div', { class: 'set-desc' }, desc) : null), control);
+  }
+
+  function badge(ok, text) {
+    return h('span', { class: `badge ${ok ? 'ok' : 'bad'}` }, text);
+  }
+
+  function render(container, state, api) {
+    const { settings: s, status } = state;
+    const save = (patch, opts) => api.save(patch, opts);
+    if (!selected || !s.profiles.some((p) => p.id === selected)) selected = s.activeProfileId;
+    const prof = s.profiles.find((p) => p.id === selected);
+
+    // Read the latest settings at call time: the prompt is saved silently (no re-render) while typing.
+    const updateProfile = (patch, opts) => {
+      const cur = api.current();
+      const profiles = cur.profiles.map((p) => (p.id === selected ? { ...p, ...patch } : p));
+      return save({ profiles }, opts);
+    };
+
+    container.replaceChildren();
+
+    // ---------------- instructions
+    const tabs = h(
+      'div',
+      { class: 'profile-tabs' },
+      s.profiles.map((p) =>
+        h(
+          'button',
+          {
+            class: `profile-tab${p.id === selected ? ' sel' : ''}${p.id === s.activeProfileId ? ' active-mark' : ''}`,
+            title: p.id === s.activeProfileId ? 'Aktif mod' : '',
+            onclick: () => {
+              selected = p.id;
+              render(container, state, api);
+            },
+          },
+          p.name || 'Adsız',
+        ),
+      ),
+      h(
+        'button',
+        {
+          class: 'profile-tab',
+          title: 'Yeni talimat seti',
+          onclick: async () => {
+            const id = `p-${Date.now().toString(36)}`;
+            selected = id;
+            await save({ profiles: [...api.current().profiles, { id, name: 'Yeni mod', prompt: '' }] });
+          },
+        },
+        '+ Yeni',
+      ),
+    );
+
+    const prompt = h('textarea', {
+      class: 'prompt',
+      spellcheck: 'false',
+      placeholder: 'Sistem talimatı… (ör. "Sen bir satış koçusun. Müşterinin itirazlarına kısa, ikna edici cevaplar öner.")',
+      oninput: (e) => {
+        clearTimeout(promptTimer);
+        const v = e.target.value;
+        promptTimer = setTimeout(() => updateProfile({ prompt: v }, { silent: true }), 400);
+      },
+    });
+    prompt.value = prof.prompt || '';
+
+    const name = h('input', {
+      class: 'field',
+      value: prof.name,
+      placeholder: 'Mod adı',
+      onchange: (e) => updateProfile({ name: e.target.value.trim() || 'Adsız' }),
+    });
+
+    container.append(
+      h(
+        'div',
+        { class: 'set-group' },
+        h('div', { class: 'section-head' }, h('span', { class: 'label' }, 'Sistem talimatları'), h('button', { class: 'ghost-btn', onclick: () => api.close() }, h('span', { html: ICONS.back }), 'Kapat')),
+        tabs,
+        h('div', { class: 'set-row' }, name),
+        prompt,
+        h(
+          'div',
+          { class: 'set-row' },
+          h(
+            'div',
+            { class: 'segmented', title: 'Talimatlar Claude Code’un kendi sistem prompt’unun yerine mi geçsin, ona mı eklensin?' },
+            h('button', { class: s.promptMode === 'replace' ? 'sel' : '', onclick: () => save({ promptMode: 'replace' }) }, 'Sadece bu talimat'),
+            h('button', { class: s.promptMode === 'append' ? 'sel' : '', onclick: () => save({ promptMode: 'append' }) }, 'Claude Code prompt’una ekle'),
+          ),
+          h('div', { class: 'grow' }),
+          selected !== s.activeProfileId ? h('button', { class: 'pill-btn primary', onclick: () => save({ activeProfileId: selected }) }, 'Aktif yap') : h('span', { class: 'badge ok' }, 'Aktif'),
+          s.profiles.length > 1
+            ? h(
+                'button',
+                {
+                  class: 'ghost-btn danger',
+                  title: 'Bu modu sil',
+                  onclick: () => {
+                    const profiles = api.current().profiles.filter((p) => p.id !== selected);
+                    const patch = { profiles };
+                    if (s.activeProfileId === selected) patch.activeProfileId = profiles[0].id;
+                    selected = null;
+                    save(patch);
+                  },
+                },
+                h('span', { html: ICONS.trash }),
+              )
+            : null,
+        ),
+        h('div', { class: 'set-desc' }, 'Değişiklikler sonraki mesajdan itibaren geçerli olur; açık sohbet aynı Claude Code oturumunda devam eder.'),
+      ),
+    );
+
+    // ---------------- model
+    container.append(
+      h(
+        'div',
+        { class: 'set-group' },
+        h('span', { class: 'label' }, 'Model'),
+        h('div', { class: 'set-row' }, select(MODELS, s.model, (v) => save({ model: v })), select(EFFORTS, s.effort, (v) => save({ effort: v }))),
+      ),
+    );
+
+    // ---------------- context
+    container.append(
+      h(
+        'div',
+        { class: 'set-group' },
+        h('span', { class: 'label' }, 'Bağlam'),
+        row('Her soruda ekranı gör', 'Soru gönderildiğinde ekranın görüntüsü otomatik eklenir.', toggle(s.autoScreen, (v) => save({ autoScreen: v }))),
+        row('Canlı transkripti ekle', 'Son mesajdan bu yana konuşulanlar soruya eklenir.', toggle(s.includeTranscript, (v) => save({ includeTranscript: v }))),
+        row(
+          'Claude Code ayarlarımı yükle',
+          'CLAUDE.md, MCP sunucuları, eklentiler ve hook’lar. Kapalıyken çok daha hızlı başlar.',
+          toggle(s.loadUserSettings, (v) => save({ loadUserSettings: v })),
+        ),
+        row('Salt okunur araçlar', 'Read, Grep, Glob, WebSearch, WebFetch. Dosya yazma ve komut çalıştırma her zaman kapalı.', toggle(s.allowTools, (v) => save({ allowTools: v }))),
+      ),
+    );
+
+    // ---------------- speech
+    const stt = status.whisper || {};
+    const c = stt.candidates || {};
+    const modelList = stt.backend === 'whispercpp' ? c.ggmlModels || [] : c.mlxModels || [];
+    container.append(
+      h(
+        'div',
+        { class: 'set-group' },
+        h(
+          'div',
+          { class: 'section-head' },
+          h('span', { class: 'label' }, 'Ses → yazı (yerel Whisper)'),
+          h('button', { class: 'ghost-btn', onclick: () => api.rescan() }, 'Yeniden tara'),
+        ),
+        h(
+          'div',
+          { class: 'set-row' },
+          stt.scanning ? h('span', { class: 'badge' }, 'Taranıyor…') : badge(stt.available, stt.available ? stt.label : 'Yerel Whisper bulunamadı'),
+        ),
+        stt.runtime ? h('div', { class: 'mono' }, stt.runtime) : null,
+        h(
+          'div',
+          { class: 'set-row' },
+          select(
+            [
+              ['auto', 'Otomatik'],
+              ['mlx', 'MLX Whisper'],
+              ['whispercpp', 'whisper.cpp'],
+            ],
+            s.sttBackend,
+            (v) => save({ sttBackend: v, sttModel: '' }),
+          ),
+          modelList.length > 1 || s.sttModel
+            ? select(
+                modelList.map((m) => [m.path, m.label]),
+                s.sttModel || stt.model,
+                (v) => save({ sttModel: v, sttBackend: stt.backend || s.sttBackend }),
+              )
+            : null,
+          select(LANGS, s.language, (v) => save({ language: v })),
+        ),
+        row('Sistem sesini de dinle (deneysel)', 'Karşı tarafın sesini doğrudan bilgisayardan alır; kapalıyken yalnızca mikrofon.', toggle(s.captureSystemAudio, (v) => save({ captureSystemAudio: v }))),
+        !stt.available && !stt.scanning
+          ? h('div', { class: 'set-desc' }, 'MLX Whisper (pip install mlx-whisper) ya da whisper.cpp (brew install whisper-cpp) ve bir Whisper modeli kuruluysa otomatik bulunur.')
+          : null,
+      ),
+    );
+
+    // ---------------- claude code
+    container.append(
+      h(
+        'div',
+        { class: 'set-group' },
+        h('span', { class: 'label' }, 'Claude Code'),
+        h('div', { class: 'set-row' }, badge(!!status.claudeBinary, status.claudeBinary ? 'Yerel oturum hazır' : 'claude bulunamadı')),
+        status.claudeBinary ? h('div', { class: 'mono' }, status.claudeBinary) : null,
+        row(
+          'Çalışma klasörü',
+          null,
+          h('input', { class: 'field', style: 'width:300px', value: s.cwd, onchange: (e) => save({ cwd: e.target.value.trim() }) }),
+        ),
+        row(
+          'claude yolu',
+          'Boş bırakın: otomatik bulunur.',
+          h('input', { class: 'field', style: 'width:300px', value: s.claudePath, placeholder: status.claudeBinary || '', onchange: (e) => save({ claudePath: e.target.value.trim() }) }),
+        ),
+      ),
+    );
+
+    // ---------------- shortcuts + permissions
+    container.append(
+      h(
+        'div',
+        { class: 'set-group' },
+        h('span', { class: 'label' }, 'Kısayollar'),
+        row('Ekrana bak ve yardım et', null, h('input', { class: 'field', style: 'width:200px', value: s.assistShortcut, onchange: (e) => save({ assistShortcut: e.target.value.trim() }) })),
+        row('Göster / gizle', null, h('input', { class: 'field', style: 'width:200px', value: s.toggleShortcut, onchange: (e) => save({ toggleShortcut: e.target.value.trim() }) })),
+        h('div', { class: 'set-desc' }, 'Electron biçimi: CommandOrControl+Enter, CommandOrControl+\\, Alt+Space … Pencere odaktayken: Enter gönder, ⌘R yeni sohbet, Esc gizle.'),
+      ),
+      h(
+        'div',
+        { class: 'set-group' },
+        h('span', { class: 'label' }, 'İzinler'),
+        row('Ekran kaydı', null, h('div', { class: 'set-row' }, badge(status.screen === 'granted', status.screen), h('button', { class: 'ghost-btn', onclick: () => api.openPrivacy('screen') }, 'Aç'))),
+        row('Mikrofon', null, h('div', { class: 'set-row' }, badge(status.microphone === 'granted', status.microphone), h('button', { class: 'ghost-btn', onclick: () => api.openPrivacy('microphone') }, 'Aç'))),
+      ),
+      h(
+        'div',
+        { class: 'set-row' },
+        h('button', { class: 'ghost-btn', onclick: () => api.resetProfiles() }, 'Talimatları varsayılana döndür'),
+        h('div', { class: 'grow' }),
+        h('button', { class: 'ghost-btn danger', onclick: () => api.quit() }, 'Halo’dan çık'),
+      ),
+    );
+  }
+
+  window.SettingsView = { render, h };
+})();
