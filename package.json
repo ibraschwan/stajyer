@@ -2,7 +2,7 @@
   "name": "stajyer",
   "productName": "Stajyer",
   "version": "0.1.0",
-  "description": "Floating AI overlay powered by your local Claude Code session",
+  "description": "stajyer.app: floating AI assistant that works with your local coding agents (Claude Code, Codex, Antigravity, OpenCode, ACP)",
   "main": "src/main/main.js",
   "private": true,
   "scripts": {
@@ -10,7 +10,8 @@
     "dev": "electron . --dev",
     "test:bridge": "node scripts/test-bridge.js",
     "test:stt": "node scripts/test-stt.js",
-    "package": "bash scripts/package-mac.sh"
+    "package": "bash scripts/package-mac.sh",
+    "test:agents": "node scripts/test-agents.js"
   },
   "devDependencies": {
     "electron": "^45.6.1"

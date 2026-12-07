@@ -1,12 +1,27 @@
 # Stajyer
 
-Ekranın üstünde duran, yerel **Claude Code** oturumunla çalışan AI overlay'i. Ekranını görür, konuşmayı yazıya döker, soruna anında cevap verir. API anahtarı gerekmez: bilgisayardaki `claude` CLI'si ve onun girişi kullanılır.
+**stajyer.app** — ekranın üstünde duran, bilgisayarındaki kodlama ajanlarıyla çalışan AI asistanı. Ekranını görür, toplantıyı yerelde yazıya döker, soruna anında cevap verir. API anahtarı gerekmez: kurulu ajanların kendi girişleri kullanılır.
 
 ```bash
 npm install
-npm start          # menü çubuğunda halka simgesi çıkar
-npm run dev        # DevTools açık, dock simgesi görünür
+npm run package    # ~/Applications/Stajyer.app (Spotlight'tan açılır, dock'ta görünmez)
+npm start          # geliştirme: Electron ile doğrudan
+npm run dev        # DevTools açık
 ```
+
+`npm run package` yalnızca kodu `~/Library/Application Support/Stajyer/app` klasörüne senkronlar; uygulama kabuğu değişmediği için macOS izinleri (ekran, mikrofon, giriş izleme) korunur. Kabuğu yeniden kurmak için `npm run package -- --rebuild`.
+
+## Ajanlar
+
+| Ajan | Bağlantı | Önceki oturumlar |
+| --- | --- | --- |
+| Claude Code | `claude -p` stream-json, uzun ömürlü süreç | `~/.claude/projects`, `--fork-session` ile kopyalanır |
+| Codex | tur başına `codex exec --json`, `resume`/`fork` | `~/.codex/sessions`, `fork` ile kopyalanır |
+| Antigravity | ACP (`antigravity acp`) | ACP `session/list` + `session/load` (aynı oturuma eklenir) |
+| OpenCode | ACP (`opencode acp`) | ACP |
+| Gemini CLI ve diğerleri | ACP; Ayarlar → *Ajan ve model* → `Ad = komut` | ACP |
+
+Ajanlar PATH'te ya da Conductor'ın paketlediği konumlarda otomatik bulunur. Ajan ve model alt çubuktaki etiketten (ya da ızgara menüsünden) seçilir; her sohbet kendi ajanını hatırlar. Ajanlar salt okunur çalışır: dosya yazma ve komut çalıştırma izinleri reddedilir.
 
 ## Kısayollar
 
@@ -30,9 +45,9 @@ Global kısayollar Ayarlar'dan değiştirilebilir. Paneli alt çubuğun boş yer
 - **Görsel** – bir sonraki soruya ekran görüntüsü iliştir · **Göz** – her soruda ekranı otomatik ekle
 - **Izgara** – model / mod menüsü · **Dalga** – dinlemeyi başlat (duraklat, bitir, süre → transkript)
 
-## Önceki bir Claude Code oturumundan devam
+## Önceki bir oturumdan devam
 
-Model/mod menüsü → *Claude Code oturumuna bağlan…* yerel oturumları (`~/.claude/projects`) listeler. Seçilen oturum `--resume <id> --fork-session` ile kopyalanır: Stajyer o oturumda konuşulan her şeyi bilir, projenin klasöründe salt okunur araçlarla (Read/Grep/Glob) koda bakarak cevap verir; orijinal oturum değişmez. Büyük oturumlarda ilk cevap 20–30 sn sürebilir, sonrakiler önbellekten hızlı gelir.
+Menü → *Önceki oturuma bağlan…* her ajanın oturumlarını sekmelerle listeler. Claude Code ve Codex oturumları kopyalanır (orijinal değişmez), ACP ajanlarında aynı oturuma eklenir. Stajyer o oturumda konuşulan her şeyi bilir ve projenin klasöründe salt okunur araçlarla koda bakarak cevap verir. Büyük oturumlarda ilk cevap 20–30 sn sürebilir, sonrakiler önbellekten hızlı gelir.
 
 ## Sistem talimatları (modlar)
 
