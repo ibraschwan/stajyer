@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('stajyer', {
     set: (patch) => ipcRenderer.invoke('settings:set', patch),
     resetProfiles: () => ipcRenderer.invoke('settings:reset-profiles'),
     pauseShortcuts: (paused) => ipcRenderer.send('shortcuts:pause', paused),
+    onChanged: on('settings:changed'),
   },
   chat: {
     send: (args) => ipcRenderer.invoke('chat:send', args),
@@ -58,6 +59,9 @@ contextBridge.exposeInMainWorld('stajyer', {
     openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
     openPrivacy: (pane) => ipcRenderer.invoke('app:open-privacy', pane),
     openOnboarding: () => ipcRenderer.invoke('onb:open'),
+    openSettings: (page) => ipcRenderer.invoke('prefs:open', page),
+    reportListening: (on) => ipcRenderer.send('ui:listening', on),
+    onCommand: on('ui:command'),
     onAssist: on('assist:trigger'),
     onShown: on('ui:shown'),
     onLeave: on('ui:leave'),

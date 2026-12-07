@@ -19,7 +19,7 @@ npm run dev        # DevTools açık
 - **Etkinlik takibi (deterministik):** `src/native/stajyer-watch.swift` ekranda yapılanları yapay zekâ olmadan macOS'tan okur: uygulama geçişleri, pencere başlıkları, tarayıcı adresi, tıklanan kontrol ve durumunun değişimi (ör. "Beğen: kapalı → açık"). Yazılan metin, şifre alanları ve Stajyer'in kendi pencereleri kaydedilmez; yalnızca bellekte, son 15 dakika. Menü → *Etkinlik akışı*'ndan canlı izlenir. Her soruya saatli bir `<ekran_bilgisi>` bloğu (şu an öndeki uygulama/pencere/adres + son etkinlikler) eklenir; durum soruları tahminle değil bu kesin bilgiyle cevaplanır.
 - **Adım adım takip:** ajan birden çok yer gösterirse adımlar sırayla gösterilir; kullanıcı gösterilen kontrole tıkladığında bu deterministik olarak algılanır, ✓ gösterilir ve sonraki adıma geçilir.
 - **Öğret modu:** adım adım, her adımda ilgili kontrolü göstererek öğretir.
-- **Tanıtım:** ilk açılışta karşılama → ajan seçimi → canlı izin durumları → bas-konuş denemesi → kısayol alıştırması → imleç gösterisi. macOS izin sonrası uygulamayı yeniden başlatsa da kalınan adımdan devam eder. Tepsi menüsünden ya da Ayarlar'dan tekrar açılır.
+- **Tanıtım:** ilk açılışta karşılama → ajan seçimi → canlı izin durumları → bas-konuş denemesi → kısayol alıştırması → imleç gösterisi. macOS izin sonrası uygulamayı yeniden başlatsa da kalınan adımdan devam eder. Menü çubuğundaki sağ tık menüsünden ya da Ayarlar → Genel / Hakkında'dan tekrar açılır.
 
 ## Ajanlar
 
@@ -29,7 +29,7 @@ npm run dev        # DevTools açık
 | Codex | tur başına `codex exec --json`, `resume`/`fork` | `~/.codex/sessions`, `fork` ile kopyalanır |
 | Antigravity | ACP (`antigravity acp`) | ACP `session/list` + `session/load` (aynı oturuma eklenir) |
 | OpenCode | ACP (`opencode acp`) | ACP |
-| Gemini CLI ve diğerleri | ACP; Ayarlar → *Ajan ve model* → `Ad = komut` | ACP |
+| Gemini CLI ve diğerleri | ACP; Ayarlar → *Ajanlar & modeller* → `Ad = komut` | ACP |
 
 Ajanlar PATH'te ya da Conductor'ın paketlediği konumlarda otomatik bulunur. Ajan ve model alt çubuktaki etiketten (ya da ızgara menüsünden) seçilir; her sohbet kendi ajanını hatırlar. Ajanlar salt okunur çalışır: dosya yazma ve komut çalıştırma izinleri reddedilir.
 
@@ -55,13 +55,32 @@ Global kısayollar Ayarlar'dan değiştirilebilir. Panel, imlecin olduğu ekran�
 - **Görsel** – bir sonraki soruya ekran görüntüsü iliştir · **Göz** – her soruda ekranı otomatik ekle
 - **Izgara** – model / mod menüsü · **Dalga** – dinlemeyi başlat (duraklat, bitir, süre → transkript)
 
+## Ayarlar ve menü çubuğu
+
+Ayarlar adanın içinde değil, macOS Sistem Ayarları gibi ayrı bir pencerededir (**Stajyer Ayarları**; `⌘ ,`, adadaki halka ya da menü çubuğu panelindeki *Ayarlar…*). Açıkken Dock'ta görünür, ada etkilenmez. Solda aranabilir kenar çubuğu, sağda gruplanmış kartlar; her değişiklik anında kaydedilir (Kaydet düğmesi yok).
+
+| Grup | Sayfa | İçerik |
+| --- | --- | --- |
+| Temel | Genel | Hazırlık özeti (izinler + ajan + Whisper), etkin mod, tanıtım |
+| | Kısayollar | Global kısayollar (bas ve kaydet), gizleme tuşu + tek/çift dokunuş, bas-konuş tuşu |
+| | Görünüm | Adanın konumu, göster/gizle, menü çubuğu simgesi |
+| Yapay zekâ | Ajanlar & modeller | Ajan, model, efor, bulunan ajanlar, özel ACP ajanları, Claude Code seçenekleri |
+| | Talimatlar | Modlar (sistem talimatları) düzenleyicisi, talimat biçimi, varsayılana döndür |
+| | Ekran bağlamı | Her soruda ekran görüntüsü, canlı transkript |
+| Yardım | Gösterme | İmleçle gösterme, Erişilebilirlik ile tam isabet |
+| | Adım takibi | Etkinlik akışı + adım adım takip (aç/kapat; kapatınca bellekteki akış silinir) |
+| | Toplantı & transkript | Yerel Whisper, motor/model, konuşma dili, bilgisayar sesi, sözlük |
+| Sistem | İzinler · Gizlilik · Hakkında | İzin durumları ve *Aç* düğmeleri, neyin yerelde kaldığı, sürüm ve sıfırlama |
+
+Menü çubuğundaki Stajyer simgesine **sol tık** bir kontrol paneli açar: etkin ajan ve model, *Sor*, *Ekrana bak*, *Toplantı* (dinlemeyi başlat/durdur), *Gösterme* ve *Adım takibi* anahtarları, adayı gizle/göster, mod / ajan / model seçicileri, son üç sohbet (tıklayınca kaldığı yerden açılır) ve kısayol ipuçları. **Sağ tık** (ya da Control-tık) eski menüyü açar.
+
 ## Önceki bir oturumdan devam
 
 Menü → *Önceki oturuma bağlan…* her ajanın oturumlarını sekmelerle listeler. Claude Code ve Codex oturumları kopyalanır (orijinal değişmez), ACP ajanlarında aynı oturuma eklenir. Stajyer o oturumda konuşulan her şeyi bilir ve projenin klasöründe salt okunur araçlarla koda bakarak cevap verir. Büyük oturumlarda ilk cevap 20–30 sn sürebilir, sonrakiler önbellekten hızlı gelir.
 
 ## Sistem talimatları (modlar)
 
-Ayarlar → *Sistem talimatları*. İstediğin kadar mod ekle; her biri ayrı bir sistem prompt'u. Hazır gelenler: Genel asistan, Toplantı, Toplantı notları (konuları gruplar, verileri/kararları/aksiyonları toplar; "özet" yazınca tam kaydı verir), Kod.
+Ayarlar → *Talimatlar*. İstediğin kadar mod ekle; her biri ayrı bir sistem prompt'u. Hazır gelenler: Genel asistan, Toplantı, Toplantı notları (konuları gruplar, verileri/kararları/aksiyonları toplar; "özet" yazınca tam kaydı verir), Kod.
 
 - **Sadece bu talimat**: Claude Code'un kendi sistem prompt'u yerine bu kullanılır (`--system-prompt`).
 - **Claude Code prompt'una ekle**: varsayılanın sonuna eklenir (`--append-system-prompt`).

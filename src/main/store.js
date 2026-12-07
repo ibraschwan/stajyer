@@ -77,6 +77,8 @@ const DEFAULT_SETTINGS = {
   allowTools: false,
   autoScreen: true,
   includeTranscript: true,
+  pointing: true, // fly the pointer to what the answer points at ([POINT:x,y:label])
+  activityWatch: true, // "Adım takibi": deterministic activity timeline + step-by-step follow-through (needs Accessibility)
   // Speech-to-text: auto-detected from what's already installed (MLX Whisper / whisper.cpp).
   sttBackend: 'auto', // 'auto' | 'mlx' | 'whispercpp'
   sttPython: '', // override: python with mlx_whisper

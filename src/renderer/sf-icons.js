@@ -1,0 +1,56 @@
+// SF Symbols-like glyphs for the settings window and the menu bar panel (24px grid, stroke = currentColor).
+(function () {
+  const s = (body) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+
+  const SF = {
+    gear: s('<path d="M12.2 2.5h-.4a1.9 1.9 0 0 0-1.9 1.9v.2a1.9 1.9 0 0 1-1 1.6l-.4.2a1.9 1.9 0 0 1-1.9 0l-.1-.1a1.9 1.9 0 0 0-2.6.7l-.2.4a1.9 1.9 0 0 0 .7 2.6l.1.1a1.9 1.9 0 0 1 1 1.6v.5a1.9 1.9 0 0 1-1 1.6l-.1.1a1.9 1.9 0 0 0-.7 2.6l.2.4a1.9 1.9 0 0 0 2.6.7l.1-.1a1.9 1.9 0 0 1 1.9 0l.4.2a1.9 1.9 0 0 1 1 1.6v.2a1.9 1.9 0 0 0 1.9 1.9h.4a1.9 1.9 0 0 0 1.9-1.9v-.2a1.9 1.9 0 0 1 1-1.6l.4-.2a1.9 1.9 0 0 1 1.9 0l.1.1a1.9 1.9 0 0 0 2.6-.7l.2-.4a1.9 1.9 0 0 0-.7-2.6l-.1-.1a1.9 1.9 0 0 1-1-1.6v-.5a1.9 1.9 0 0 1 1-1.6l.1-.1a1.9 1.9 0 0 0 .7-2.6l-.2-.4a1.9 1.9 0 0 0-2.6-.7l-.1.1a1.9 1.9 0 0 1-1.9 0l-.4-.2a1.9 1.9 0 0 1-1-1.6v-.2a1.9 1.9 0 0 0-1.9-1.9Z"/><circle cx="12" cy="12" r="3"/>'),
+    keyboard: s('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/>'),
+    island: s('<rect x="3" y="4" width="18" height="16" rx="3.5"/><rect x="8" y="4" width="8" height="3.6" rx="1.8" fill="currentColor"/>'),
+    bot: s('<rect x="4" y="8" width="16" height="12" rx="3.5"/><path d="M12 8V4.5M9.5 4.5h5M9 13.5v1.5M15 13.5v1.5"/>'),
+    doc: s('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+    display: s('<rect x="2.5" y="4" width="19" height="12.5" rx="2.2"/><path d="M8 20.5h8M12 16.5v4"/>'),
+    pointer: s('<path d="M5.5 3.8 18.8 10l-5.9 1.7-2.6 5.8z" fill="currentColor"/>'),
+    steps: s('<path d="m4 6.5 1.6 1.6L8.8 5M4 13.5l1.6 1.6 3.2-3.1M11.5 7h8.5M11.5 14h8.5M11.5 20h8.5M4.5 20h3"/>'),
+    wave: s('<path d="M4 10v4M8 6.5v11M12 3.5v17M16 7v10M20 10v4"/>'),
+    shield: s('<path d="M12 3 19 6v5.2c0 4.4-3 8.2-7 9.8-4-1.6-7-5.4-7-9.8V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>'),
+    hand: s('<path d="M18 11V6.5a1.8 1.8 0 0 0-3.6 0V11"/><path d="M14.4 10V4.5a1.8 1.8 0 0 0-3.6 0V10"/><path d="M10.8 10.5V6a1.8 1.8 0 0 0-3.6 0v8.5"/><path d="M18 8.6a1.8 1.8 0 1 1 3.6 0V14a8 8 0 0 1-8 8h-1.8c-2.7 0-4.3-.8-5.8-2.3L2.6 16.3a1.9 1.9 0 0 1 2.7-2.6L7.2 15.6"/>'),
+    info: s('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/>'),
+    mic: s('<rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
+    eye: s('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>'),
+    eyeOff: s('<path d="M2.5 12S6 5.5 12 5.5c1.6 0 3 .4 4.2 1M21.5 12s-1.2 2.3-3.5 4.1M12 18.5c-6 0-9.5-6.5-9.5-6.5"/><path d="m4 4 16 16"/>'),
+    folder: s('<path d="M3 7.5a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    terminal: s('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5M13 15h4"/>'),
+    globe: s('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+    bolt: s('<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z" fill="currentColor"/>'),
+    speaker: s('<path d="M4 9.5h3.5L12.5 5.5v13l-5-4H4z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.5a8 8 0 0 1 0 11"/>'),
+    book: s('<path d="M4.5 5A2 2 0 0 1 6.5 3H19.5v15H6.5a2 2 0 0 0-2 2z"/><path d="M4.5 20a2 2 0 0 0 2 2h13"/>'),
+    search: s('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>'),
+    plug: s('<path d="M9 2.5v5M15 2.5v5M6 7.5h12v3.5a6 6 0 0 1-12 0zM12 17v4.5"/>'),
+    clock: s('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>'),
+    trash: s('<path d="M4.5 7h15M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l.9 12a1.8 1.8 0 0 0 1.8 1.5h5.6a1.8 1.8 0 0 0 1.8-1.5l.9-12"/>'),
+    reset: s('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>'),
+    power: s('<path d="M12 3v8.5"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/>'),
+    person: s('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+    plus: s('<path d="M12 5v14M5 12h14"/>'),
+    chat: s('<path d="M4.5 5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 3.8V17h-.5A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5z"/>'),
+    moon: s('<path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/>'),
+    pin: s('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+    target: s('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>'),
+    command: s('<path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/>'),
+    link: s('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+    question: s('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.7v.4M12 17h.01"/>'),
+    sparkle: s('<path d="M12 3c.4 4 1.9 6.4 4.6 7.7 1.2.6 2.6.9 4.4 1.1-3.9.4-6.3 1.9-7.6 4.6-.6 1.2-.9 2.6-1.1 4.4-.4-3.9-1.9-6.3-4.6-7.6-1.2-.6-2.6-.9-4.4-1.1 3.9-.4 6.3-1.9 7.6-4.6.6-1.2.9-2.6 1.1-4.4z" fill="currentColor"/>'),
+    camera: s('<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'),
+    hide: s('<path d="M4 8.5 12 16l8-7.5"/>'),
+    chevL: s('<path d="m15 5-7 7 7 7"/>'),
+    chevR: s('<path d="m9 5 7 7-7 7"/>'),
+    check: s('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+    x: s('<path d="M6 6l12 12M18 6 6 18"/>'),
+    ring: s('<circle cx="11" cy="13" r="7.6"/><circle cx="18.3" cy="5.7" r="2.4" fill="currentColor" stroke="none"/>'),
+    record: s('<circle cx="12" cy="12" r="6.5" fill="currentColor" stroke="none"/>'),
+    stop: s('<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" stroke="none"/>'),
+  };
+
+  window.SF = SF;
+})();

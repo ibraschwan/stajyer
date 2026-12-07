@@ -11,6 +11,7 @@ const {
   systemPreferences,
   session,
   desktopCapturer,
+  nativeTheme,
 } = require('electron');
 const path = require('node:path');
 const { Store } = require('./store');
@@ -52,6 +53,10 @@ let watcher = null;
 let guide = null; // guided steps being followed: { steps, idx, timer }
 let axNoticeShown = false;
 let onbWin = null;
+let prefsWin = null; // "Stajyer Ayarları" window
+let trayWin = null; // menu bar panel under the tray icon
+let trayHiddenAt = 0;
+const overlayState = { listening: false };
 let lastTurn = { shot: null, voice: false }; // geometry of the screenshot sent with the last question
 const ptt = { timer: null, active: false };
 
@@ -85,6 +90,13 @@ app.on('child-process-gone', (_e, d) => mainLog(`child-process-gone ${JSON.strin
 
 function send(channel, payload) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+}
+
+// To every Stajyer window that shows settings (overlay, settings window, menu bar panel), except `skip`.
+function broadcast(channel, payload, skip = null) {
+  for (const w of [win, prefsWin, trayWin]) {
+    if (w && !w.isDestroyed() && w.webContents !== skip) w.webContents.send(channel, payload);
+  }
 }
 
 // ---------------------------------------------------------------- window
@@ -212,22 +224,214 @@ function trayImage() {
   return img;
 }
 
+const PRETTY_KEYS = { CommandOrControl: '⌘', Command: '⌘', Control: '⌃', Ctrl: '⌃', Alt: '⌥', Option: '⌥', Shift: '⇧', Enter: '↩', Space: 'Space' };
+const prettyAccel = (a) => (a ? a.split('+').map((p) => PRETTY_KEYS[p] || p).join(' ') : '');
+
+// Fallback native menu (right-click / ctrl-click on the tray icon).
+function trayMenu() {
+  const s = store.getSettings();
+  return Menu.buildFromTemplate([
+    { label: 'Göster / Gizle', accelerator: s.toggleShortcut, registerAccelerator: false, click: toggleOverlay },
+    { label: 'Ekrana bak ve yardım et', accelerator: s.assistShortcut, registerAccelerator: false, click: triggerAssist },
+    { label: 'Yeni sohbet', click: () => { newChat(); showOverlay(true); } },
+    { label: 'Ayarlar…', accelerator: 'CommandOrControl+,', registerAccelerator: false, click: () => openSettings() },
+    { label: 'Tanıtımı göster', click: () => { store.setSettings({ onboardingStep: 0 }); openOnboarding(); } },
+    { type: 'separator' },
+    { label: "Stajyer'den çık", role: 'quit' },
+  ]);
+}
+
 function createTray() {
   tray = new Tray(trayImage());
   tray.setToolTip('Stajyer');
+  // No setContextMenu: on macOS that would swallow the left click. Left click opens the panel.
+  tray.on('click', (e) => (e && e.ctrlKey ? tray.popUpContextMenu(trayMenu()) : toggleTrayPanel()));
+  tray.on('right-click', () => {
+    hideTrayPanel();
+    tray.popUpContextMenu(trayMenu());
+  });
+}
+
+// ---------------------------------------------------------------- menu bar panel
+
+const TRAY_W = 340;
+
+function trayPanelPosition(height) {
+  const tb = tray.getBounds();
+  const d = screen.getDisplayMatching(tb);
+  const wa = d.workArea;
+  const x = Math.round(Math.min(Math.max(tb.x + tb.width / 2 - TRAY_W / 2, wa.x + 8), wa.x + wa.width - TRAY_W - 8));
+  const y = Math.round(Math.max(wa.y, tb.y + tb.height) + 6);
+  return { x, y, width: TRAY_W, height: Math.min(height, wa.height - 12) };
+}
+
+function ensureTrayWin() {
+  if (trayWin && !trayWin.isDestroyed()) return trayWin;
+  trayWin = new BrowserWindow({
+    ...trayPanelPosition(520),
+    frame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    show: false,
+    hasShadow: true,
+    roundedCorners: true,
+    vibrancy: 'popover',
+    visualEffectState: 'active',
+    backgroundColor: '#00000000',
+    webPreferences: { preload: path.join(__dirname, '..', 'tray-preload.js'), contextIsolation: true, sandbox: true, spellcheck: false },
+  });
+  trayWin.setAlwaysOnTop(true, 'pop-up-menu');
+  trayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  trayWin.loadFile(path.join(__dirname, '..', 'renderer', 'tray.html'));
+  trayWin.on('blur', () => hideTrayPanel());
+  trayWin.on('closed', () => (trayWin = null));
+  trayWin.webContents.on('will-navigate', (e) => e.preventDefault());
+  return trayWin;
+}
+
+function hideTrayPanel() {
+  if (trayWin && !trayWin.isDestroyed() && trayWin.isVisible()) {
+    trayWin.hide();
+    trayHiddenAt = Date.now();
+  }
+}
+
+async function toggleTrayPanel() {
+  if (trayWin && !trayWin.isDestroyed() && trayWin.isVisible()) return hideTrayPanel();
+  if (Date.now() - trayHiddenAt < 250) return; // this click is what blurred (and hid) it
+  const w = ensureTrayWin();
+  w.setBounds(trayPanelPosition(w.getBounds().height));
+  pushTrayState();
+  w.show();
+  w.focus();
+}
+
+async function trayState() {
   const s = store.getSettings();
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
-      { label: 'Göster / Gizle', accelerator: s.toggleShortcut, click: toggleOverlay },
-      { label: 'Ekrana bak ve yardım et', accelerator: s.assistShortcut, click: triggerAssist },
-      { label: 'Yeni sohbet', click: () => { newChat(); showOverlay(true); } },
-      { label: 'Ayarlar…', click: () => { showOverlay(true); send('ui:open', 'settings'); } },
-      { label: 'Tanıtımı göster', click: () => { store.setSettings({ onboardingStep: 0 }); openOnboarding(); } },
-      { type: 'separator' },
-      { label: "Stajyer'den çık", role: 'quit' },
-    ]),
-  );
-  tray.on('click', toggleOverlay);
+  const list = agents.listAgents(s);
+  const current = agents.getAgent(s, s.agent) || list[0];
+  let models = [];
+  try {
+    models = await agents.listModels(current, s);
+  } catch {
+    /* listed after the first message */
+  }
+  const modelId = current.kind === 'claude' ? s.model : (s.agentModels || {})[current.id] || '';
+  const m = models.find((x) => x.id === modelId);
+  return {
+    settings: s,
+    agents: list.map((a) => ({ id: a.id, name: a.name, available: a.available, kind: a.kind })),
+    current: current.id,
+    models,
+    modelName: m ? m.name : modelId || 'varsayılan model',
+    overlayVisible: !!(win && win.isVisible()),
+    listening: overlayState.listening,
+    watcher: watcherStatus(),
+    recent: store.listHistory().slice(0, 3),
+    keys: {
+      toggle: prettyAccel(s.toggleShortcut),
+      assist: prettyAccel(s.assistShortcut),
+      ptt: s.pttKey && s.pttKey !== 'off' ? hideKeyLabel(s.pttKey) : '',
+      hide: s.hideKey && s.hideKey !== 'off' ? hideKeyLabel(s.hideKey) : '',
+    },
+  };
+}
+
+async function pushTrayState() {
+  if (!trayWin || trayWin.isDestroyed()) return;
+  const st = await trayState();
+  if (trayWin && !trayWin.isDestroyed()) trayWin.webContents.send('tray:state', st);
+}
+
+function trayAction(name, arg) {
+  const later = (fn) => setTimeout(fn, 160); // let the panel go away first (screenshots, focus)
+  if (name !== 'overlay') hideTrayPanel();
+  switch (name) {
+    case 'ask':
+      return later(() => showOverlay(true));
+    case 'look':
+      return later(triggerAssist);
+    case 'meeting':
+      return later(() => {
+        showOverlay(false);
+        send('ui:command', { cmd: 'listen-toggle' });
+      });
+    case 'overlay':
+      if (win && win.isVisible()) hideOverlay();
+      else showOverlay(false);
+      return setTimeout(pushTrayState, 250);
+    case 'new-chat':
+      newChat();
+      return later(() => showOverlay(true));
+    case 'resume':
+      return later(() => {
+        showOverlay(true);
+        send('ui:command', { cmd: 'open-chat', id: arg });
+      });
+    case 'settings':
+      return openSettings(arg);
+    case 'quit':
+      return app.quit();
+    case 'close':
+      return null; // the panel is already hidden
+    default:
+      return null;
+  }
+}
+
+// ---------------------------------------------------------------- settings window
+
+function openSettings(page) {
+  hideTrayPanel();
+  if (prefsWin && !prefsWin.isDestroyed()) {
+    if (page) prefsWin.webContents.send('prefs:navigate', page);
+    if (prefsWin.isMinimized()) prefsWin.restore();
+    prefsWin.show();
+    prefsWin.focus();
+    return;
+  }
+  // A regular window: shown in the Dock while open (the app is otherwise a menu bar app).
+  if (process.platform === 'darwin' && app.dock && !DEV) app.dock.show().catch(() => {});
+  const wa = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  const W = 900;
+  const H = 640;
+  prefsWin = new BrowserWindow({
+    x: Math.round(wa.x + (wa.width - W) / 2),
+    y: Math.round(wa.y + Math.max(0, (wa.height - H) / 2.4)),
+    width: W,
+    height: H,
+    minWidth: 760,
+    minHeight: 520,
+    title: 'Stajyer Ayarları',
+    titleBarStyle: 'hiddenInset',
+    trafficLightPosition: { x: 20, y: 20 },
+    vibrancy: 'sidebar',
+    visualEffectState: 'followWindow',
+    backgroundColor: '#00000000',
+    fullscreenable: false,
+    show: false,
+    webPreferences: { preload: path.join(__dirname, '..', 'settings-preload.js'), contextIsolation: true, sandbox: true, spellcheck: false },
+  });
+  prefsWin.loadFile(path.join(__dirname, '..', 'renderer', 'prefs.html'), page ? { query: { page } } : undefined);
+  prefsWin.once('ready-to-show', () => {
+    prefsWin.show();
+    prefsWin.focus();
+  });
+  prefsWin.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  prefsWin.webContents.on('will-navigate', (e) => e.preventDefault());
+  prefsWin.on('closed', () => {
+    prefsWin = null;
+    registerShortcuts(); // in case it closed while recording a shortcut
+    if (process.platform === 'darwin' && app.dock && !DEV) app.dock.hide();
+  });
 }
 
 // ---------------------------------------------------------------- shortcuts
@@ -375,6 +579,19 @@ function applyKeys() {
   tapKey.setKey(key, s.hideTapMode);
 }
 
+// ---------------------------------------------------------------- activity watcher ("Adım takibi")
+
+function watcherStatus() {
+  if (store.getSettings().activityWatch === false) return 'off';
+  if (watcher && watcher.running()) return 'running';
+  return axSnapper && axSnapper.trusted(false) ? 'starting' : 'needs-permission';
+}
+
+function startWatcher() {
+  if (!watcher || store.getSettings().activityWatch === false) return;
+  if (!watcher.running() && axSnapper.trusted(false)) watcher.start();
+}
+
 // ---------------------------------------------------------------- onboarding
 
 function openOnboarding() {
@@ -489,7 +706,7 @@ function ensureClaude() {
     const list = agents.rememberModels(agent.id, models);
     const cur = store.getSettings();
     store.setSettings({ agentModelLists: { ...(cur.agentModelLists || {}), [agent.id]: list } });
-    send('agents:models', { agent: agent.id, models: list, current: models.current });
+    broadcast('agents:models', { agent: agent.id, models: list, current: models.current });
   });
   c.on('session', (id) => {
     if (chat) {
@@ -644,38 +861,90 @@ function statusInfo() {
     microphone: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted',
     hideKey: tapKey ? tapKey.state : 'off',
     accessibility: axSnapper && axSnapper.trusted(false) ? 'granted' : 'denied',
+    watcher: watcherStatus(),
   };
+}
+
+// Applies a settings change from any window and tells the other windows.
+function applySettings(patch, sender = null) {
+  const before = store.getSettings();
+  const changed = (k) => k in patch && JSON.stringify(patch[k]) !== JSON.stringify(before[k]);
+  const claudeChanged = CLAUDE_KEYS.some(changed);
+  const next = store.setSettings(patch);
+  if (['sttBackend', 'sttPython', 'sttModel', 'whisperPath'].some(changed)) transcriber.refresh();
+  if (['hideKey', 'hideTapMode', 'pttKey'].some(changed)) applyKeys();
+  if (changed('assistShortcut') || changed('toggleShortcut')) registerShortcuts();
+  if (changed('activityWatch')) {
+    if (patch.activityWatch === false) {
+      endGuide();
+      if (watcher) {
+        watcher.stop();
+        watcher.events = [];
+      }
+    } else startWatcher();
+  }
+  if (claudeChanged) {
+    needsRestart = true;
+    if (claude && !claude.busy) {
+      resetClaude();
+      prewarm();
+    }
+  }
+  const res = { settings: next, status: statusInfo() };
+  broadcast('settings:changed', res, sender);
+  pushTrayState();
+  return res;
+}
+
+function switchAgent(id) {
+  if (id && id !== store.getSettings().agent) {
+    applySettings({ agent: id });
+    newChat();
+  }
 }
 
 function registerIpc() {
   ipcMain.handle('settings:get', () => ({ settings: store.getSettings(), status: statusInfo() }));
-  ipcMain.handle('settings:set', (_e, patch) => {
-    const before = store.getSettings();
-    const claudeChanged = CLAUDE_KEYS.some((k) => k in patch && JSON.stringify(patch[k]) !== JSON.stringify(before[k]));
-    const next = store.setSettings(patch);
-    if (['sttBackend', 'sttPython', 'sttModel', 'whisperPath'].some((k) => k in patch && patch[k] !== before[k])) {
-      transcriber.refresh();
-    }
-    if (['hideKey', 'hideTapMode', 'pttKey'].some((k) => k in patch && patch[k] !== before[k])) {
-      applyKeys();
-    }
-    if ('assistShortcut' in patch || 'toggleShortcut' in patch) {
-      registerShortcuts();
-      createTrayMenuLater();
-    }
-    if (claudeChanged) {
-      needsRestart = true;
-      if (claude && !claude.busy) {
-        resetClaude();
-        prewarm();
-      }
-    }
-    return { settings: next, status: statusInfo() };
-  });
+  ipcMain.handle('settings:set', (e, patch) => applySettings(patch || {}, e.sender));
   ipcMain.handle('settings:reset-profiles', () => {
-    const next = store.setSettings({ profiles: store.defaults().profiles, activeProfileId: store.defaults().activeProfileId });
-    needsRestart = true;
-    return { settings: next, status: statusInfo() };
+    const d = store.defaults();
+    return applySettings({ profiles: d.profiles, activeProfileId: d.activeProfileId });
+  });
+  ipcMain.handle('agents:switch', async (_e, id) => {
+    switchAgent(id);
+    const s = store.getSettings();
+    const list = agents.listAgents(s);
+    const current = agents.getAgent(s, s.agent) || list[0];
+    return { agents: list, current: current.id, models: await agents.listModels(current, s) };
+  });
+
+  // settings window
+  ipcMain.handle('prefs:open', (_e, page) => openSettings(page));
+  ipcMain.handle('prefs:close', () => prefsWin && !prefsWin.isDestroyed() && prefsWin.close());
+  ipcMain.handle('app:info', () => ({
+    version: app.getVersion(),
+    electron: process.versions.electron,
+    chrome: process.versions.chrome,
+    macos: process.getSystemVersion ? process.getSystemVersion() : '',
+    arch: process.arch,
+    dataDir: app.getPath('userData'),
+    chats: store.listHistory().length,
+  }));
+  ipcMain.handle('app:reveal-data', () => shell.openPath(app.getPath('userData')));
+  ipcMain.handle('overlay:show', () => showOverlay(true));
+  ipcMain.handle('overlay:hide', () => hideOverlay());
+
+  // menu bar panel
+  ipcMain.handle('tray:state', () => trayState());
+  ipcMain.handle('tray:action', (_e, name, arg) => trayAction(name, arg));
+  ipcMain.on('tray:size', (_e, height) => {
+    if (!trayWin || trayWin.isDestroyed() || !tray) return;
+    const h = Math.max(120, Math.min(720, Math.round(Number(height) || 0)));
+    if (h !== trayWin.getBounds().height) trayWin.setBounds(trayPanelPosition(h));
+  });
+  ipcMain.on('ui:listening', (_e, on) => {
+    overlayState.listening = !!on;
+    pushTrayState();
   });
 
   ipcMain.handle('chat:send', (_e, args) => handleSend(args || {}));
@@ -838,14 +1107,6 @@ function registerIpc() {
   });
 }
 
-function createTrayMenuLater() {
-  if (tray) {
-    tray.destroy();
-    tray = null;
-  }
-  createTray();
-}
-
 // ---------------------------------------------------------------- lifecycle
 
 // One-time move of settings/history from the app's former name.
@@ -871,7 +1132,7 @@ app.whenReady().then(() => {
     send('transcript:segment', seg);
   });
   transcriber.on('error', (msg) => send('ui:notice', { kind: 'warn', text: msg }));
-  transcriber.on('status', () => send('stt:status', transcriber.status()));
+  transcriber.on('status', () => broadcast('stt:status', transcriber.status()));
   transcriber.on('found', (found) => {
     const prev = store.getSettings().sttCache;
     if (JSON.stringify(prev) !== JSON.stringify(found)) store.setSettings({ sttCache: found });
@@ -892,8 +1153,37 @@ app.whenReady().then(() => {
     }
   });
 
+  // Every Stajyer surface is dark; this also makes the vibrancy of the settings window and the panel dark.
+  nativeTheme.themeSource = 'dark';
+
   // Edit menu keeps ⌘C/⌘V/⌘A working in the input; no View menu so ⌘R doesn't reload.
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]));
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([
+      {
+        label: 'Stajyer',
+        submenu: [
+          { role: 'about', label: 'Stajyer hakkında' },
+          { type: 'separator' },
+          { label: 'Ayarlar…', accelerator: 'CommandOrControl+,', click: () => openSettings() },
+          { type: 'separator' },
+          { role: 'hide', label: 'Stajyer’i gizle' },
+          { role: 'hideOthers', label: 'Diğerlerini gizle' },
+          { role: 'unhide', label: 'Tümünü göster' },
+          { type: 'separator' },
+          { role: 'quit', label: 'Stajyer’den çık' },
+        ],
+      },
+      { role: 'editMenu' },
+      {
+        label: 'Pencere',
+        submenu: [
+          // Only the settings window closes; the overlay and the panel are not closable windows.
+          { label: 'Kapat', accelerator: 'CommandOrControl+W', click: (_m, w) => w && w === prefsWin && w.close() },
+          { label: 'Küçült', accelerator: 'CommandOrControl+M', click: (_m, w) => w && w === prefsWin && w.minimize() },
+        ],
+      },
+    ]),
+  );
 
   registerIpc();
   createWindow();
@@ -916,13 +1206,10 @@ app.whenReady().then(() => {
   if (axSnapper.trusted(false)) axSnapper.ensureBuilt().catch(() => {});
   watcher = new ActivityWatcher(path.join(app.getPath('userData'), 'bin'));
   watcher.on('event', onActivity);
-  const startWatcher = () => {
-    if (!watcher.running() && axSnapper.trusted(false)) watcher.start();
-  };
   startWatcher();
   setInterval(startWatcher, 5000); // picks up the Accessibility permission when it is granted
   tapKey.on('state', ({ state, message }) => {
-    send('hidekey:state', state);
+    broadcast('hidekey:state', state);
     if (state === 'waiting-permission') {
       send('ui:notice', {
         kind: 'warn',

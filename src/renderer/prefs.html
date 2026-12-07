@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    />
+    <title>Stajyer Ayarları</title>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/prefs.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="side-drag"></div>
+        <label class="search">
+          <span class="search-ico" id="search-ico"></span>
+          <input id="search" type="search" placeholder="Ayarlarda ara" spellcheck="false" autocomplete="off" />
+          <button id="search-clear" class="search-clear" title="Temizle" hidden></button>
+        </label>
+        <nav id="nav" class="nav"></nav>
+      </aside>
+      <main class="pane">
+        <header class="pane-head">
+          <div class="nav-btns">
+            <button id="back" class="chev" title="Geri"></button>
+            <button id="fwd" class="chev" title="İleri"></button>
+          </div>
+          <div id="pane-title" class="pane-title"></div>
+        </header>
+        <div id="scroll" class="pane-scroll">
+          <div id="content" class="content"></div>
+        </div>
+      </main>
+    </div>
+    <script src="sf-icons.js"></script>
+    <script src="prefs.js"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-/* global stajyer, marked, ICONS, hydrateIcons, AudioCapture, PushToTalk, SettingsView */
+/* global stajyer, marked, ICONS, hydrateIcons, AudioCapture, PushToTalk */
 (function () {
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -15,7 +15,6 @@
       history: $('view-history'),
       sessions: $('view-sessions'),
       activity: $('view-activity'),
-      settings: $('view-settings'),
     },
     messages: $('messages'),
     transcript: $('transcript'),
@@ -178,7 +177,6 @@
       renderSessions();
       setTimeout(() => $('sessions-query').focus(), 0);
     }
-    if (view === 'settings') renderSettings();
     if (view === 'transcript') renderTranscript();
     if (view === 'activity') renderActivity();
     if (view === 'chat') scrollToEnd();
@@ -213,8 +211,6 @@
       } else el.modeName.title = 'Model ve mod seç';
     }
     el.btnModes.classList.toggle('on', !el.modes.hidden);
-    el.btnLogoActive = S.view === 'settings';
-    $('btn-logo').classList.toggle('on', S.view === 'settings');
     el.btnShot.classList.toggle('on', S.hasShot);
 
     el.btnListen.hidden = S.listening;
@@ -369,7 +365,7 @@
     if (!S.listening) S.transcript = [];
     el.shotChip.hidden = true;
     renderMessages();
-    if (S.view !== 'settings') setView('chat');
+    setView('chat');
   }
 
   async function send({ withScreen, voice } = {}) {
@@ -438,7 +434,7 @@
       // Esc never hides the overlay: too easy to hit by accident with no obvious way back.
     } else if ((e.metaKey || e.ctrlKey) && e.key === ',') {
       e.preventDefault();
-      setView(S.view === 'settings' ? 'chat' : 'settings');
+      openSettings();
     }
   });
 
@@ -458,7 +454,11 @@
 
   // ------------------------------------------------------------------ toolbar actions
 
-  $('btn-logo').addEventListener('click', () => setView(S.view === 'settings' ? 'chat' : 'settings'));
+  // Settings live in their own window ("Stajyer Ayarları").
+  function openSettings(page) {
+    stajyer.ui.openSettings(page);
+  }
+  $('btn-logo').addEventListener('click', () => openSettings());
 
   el.btnShot.addEventListener('click', async () => {
     if (S.hasShot) {
@@ -549,7 +549,7 @@
     el.modes.insertAdjacentHTML('beforeend', '<div class="menu-sep"></div>');
     item(false, 'Talimatları düzenle…', '⌘ ,', () => {
       closeModes();
-      setView('settings');
+      openSettings('instructions');
     });
     el.modes.hidden = false;
     refresh();
@@ -748,7 +748,7 @@
     const prep = await stajyer.audio.prepare();
     el.btnListen.classList.remove('live');
     if (!prep.ok) {
-      return notice(prep.error, 'warn', prep.code === 'NO_WHISPER' ? { label: 'Ayarlar', run: () => setView('settings') } : { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('microphone') });
+      return notice(prep.error, 'warn', prep.code === 'NO_WHISPER' ? { label: 'Ayarlar', run: () => openSettings('meeting') } : { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('microphone') });
     }
     const cap = new AudioCapture({
       onChunk: (source, pcm, startedAt) => stajyer.audio.chunk(source, pcm.buffer, startedAt),
@@ -761,6 +761,7 @@
     if (S.settings.captureSystemAudio && !S.sources.includes('system')) notice('Sistem sesi alınamadı; yalnızca mikrofon dinleniyor.', 'info');
     S.capture = cap;
     S.listening = true;
+    stajyer.ui.reportListening(true);
     S.paused = false;
     S.recElapsed = 0;
     let lastTick = Date.now();
@@ -781,6 +782,7 @@
     if (S.capture) await S.capture.stop();
     S.capture = null;
     S.listening = false;
+    stajyer.ui.reportListening(false);
     S.paused = false;
     if (S.view === 'transcript') renderTranscript();
     refresh();
@@ -861,53 +863,26 @@
 
   // ------------------------------------------------------------------ settings
 
-  async function save(patch, opts = {}) {
+  async function save(patch) {
     const r = await stajyer.settings.set(patch);
     S.settings = r.settings;
     S.status = r.status;
-    if (S.view === 'settings' && !opts.silent) renderSettings();
     refresh();
   }
 
-  function renderSettings() {
-    SettingsView.render(el.views.settings, { settings: S.settings, status: S.status, agents: S.agents, agentId: S.agentId, models: S.models }, {
-      switchAgent: async (id) => {
-        await save({ agent: id });
-        await loadAgents();
-        newChat();
-        renderSettings();
-      },
-      save,
-      current: () => S.settings,
-      close: () => setView('chat'),
-      rescan: async () => {
-        S.status = { ...S.status, whisper: { scanning: true } };
-        renderSettings();
-        S.status = await stajyer.audio.rescan();
-        renderSettings();
-      },
-      resetProfiles: async () => {
-        const r = await stajyer.settings.resetProfiles();
-        S.settings = r.settings;
-        renderSettings();
-        refresh();
-      },
-      openPrivacy: (pane) => stajyer.ui.openPrivacy(pane),
-      pauseShortcuts: (p) => stajyer.settings.pauseShortcuts(p),
-      openOnboarding: () => stajyer.ui.openOnboarding(),
-      openExternal: (u) => stajyer.ui.openExternal(u),
-      applySettings: (settings, status) => {
-        S.settings = settings;
-        if (status) S.status = status;
-      },
-      rerender: () => S.view === 'settings' && renderSettings(),
-      quit: () => stajyer.ui.quit(),
-    });
-  }
+  // Changed from the settings window or the menu bar panel.
+  stajyer.settings.onChanged(({ settings, status }) => {
+    const prev = S.settings || {};
+    S.settings = settings;
+    if (status) S.status = status;
+    const agentKeys = ['agent', 'model', 'agentModels', 'customAgents'];
+    if (agentKeys.some((k) => JSON.stringify(prev[k]) !== JSON.stringify(settings[k]))) loadAgents();
+    if (S.view === 'transcript') renderTranscript();
+    refresh();
+  });
 
   stajyer.audio.onStatus((st) => {
     S.status = { ...S.status, whisper: st };
-    if (S.view === 'settings') renderSettings();
   });
 
   // ------------------------------------------------------------------ notices
@@ -945,7 +920,6 @@
   stajyer.ui.onNotice((n) => notice(n.text, n.kind, NOTICE_ACTIONS[n.action] || null));
   stajyer.ui.onHideKeyState((state) => {
     S.status = { ...S.status, hideKey: state };
-    if (S.view === 'settings') renderSettings();
   });
 
   function flash(node) {
@@ -1004,7 +978,13 @@
     if (focus) el.input.focus();
     refresh();
   });
-  stajyer.ui.onOpen((view) => setView(view));
+  stajyer.ui.onOpen((view) => (view === 'settings' ? openSettings() : setView(view)));
+  // From the menu bar panel.
+  stajyer.ui.onCommand((c) => {
+    if (!c) return;
+    if (c.cmd === 'listen-toggle') S.listening ? stopListening() : startListening();
+    else if (c.cmd === 'open-chat' && c.id) openChat(c.id);
+  });
 
   // ------------------------------------------------------------------ boot
 
