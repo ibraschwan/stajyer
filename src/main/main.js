@@ -48,6 +48,30 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
+// ---------------------------------------------------------------- lifecycle log
+// Records why the app went away (signal, quit, crash) in userData/halo-main.log.
+const fsLog = require('node:fs');
+function mainLog(msg) {
+  try {
+    fsLog.appendFileSync(path.join(app.getPath('userData'), 'halo-main.log'), `${new Date().toISOString()} [${process.pid}] ${msg}\n`);
+  } catch {
+    /* ignore */
+  }
+}
+mainLog(`start ppid=${process.ppid} argv=${process.argv.slice(1).join(' ')}`);
+for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP', 'SIGQUIT', 'SIGUSR1', 'SIGUSR2']) {
+  process.on(sig, () => {
+    mainLog(`signal ${sig} ppid=${process.ppid}`);
+    // SIGHUP comes from a closing terminal/session: ignore it. Others quit normally.
+    if (sig !== 'SIGHUP' && sig !== 'SIGUSR1' && sig !== 'SIGUSR2') app.quit();
+  });
+}
+process.on('exit', (code) => mainLog(`exit code=${code}`));
+process.on('uncaughtException', (err) => mainLog(`uncaughtException ${err && err.stack}`));
+app.on('before-quit', () => mainLog('before-quit'));
+app.on('render-process-gone', (_e, _wc, d) => mainLog(`render-process-gone ${JSON.stringify(d)}`));
+app.on('child-process-gone', (_e, d) => mainLog(`child-process-gone ${JSON.stringify(d)}`));
+
 function send(channel, payload) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
 }
