@@ -83,19 +83,39 @@ function send(channel, payload) {
 
 // ---------------------------------------------------------------- window
 
-function defaultBounds() {
-  const wa = screen.getPrimaryDisplay().workArea;
-  return { x: Math.round(wa.x + (wa.width - WIN_WIDTH) / 2), y: wa.y + 4, width: WIN_WIDTH, height: 140 };
+// The overlay lives at the top centre of the screen the cursor is on, hanging from the
+// notch / menu bar like an island, and grows downward. It is not draggable.
+function overlayDisplay() {
+  return screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+}
+
+function anchorBounds(d = overlayDisplay()) {
+  return {
+    x: Math.round(d.bounds.x + (d.bounds.width - WIN_WIDTH) / 2),
+    y: d.bounds.y,
+    width: WIN_WIDTH,
+    height: Math.min(780, d.workArea.height + (d.workArea.y - d.bounds.y)),
+  };
+}
+
+function sendGeometry(d = overlayDisplay()) {
+  // Height of the menu bar (= notch height on notched Macs): content starts below it.
+  send('ui:geometry', { notch: Math.max(24, d.workArea.y - d.bounds.y) });
+}
+
+function anchorOverlay() {
+  if (!win) return;
+  const d = overlayDisplay();
+  const want = anchorBounds(d);
+  win.setBounds(want);
+  // macOS may shift a window placed over the menu bar; correct by the measured offset.
+  const got = win.getBounds();
+  if (got.y !== want.y || got.x !== want.x) win.setPosition(want.x + (want.x - got.x), want.y + (want.y - got.y));
+  sendGeometry(d);
 }
 
 function createWindow() {
-  const saved = store.getSettings().bounds;
-  const onScreen =
-    saved && screen.getAllDisplays().some((d) => {
-      const a = d.workArea;
-      return saved.x >= a.x - 50 && saved.x < a.x + a.width && saved.y >= a.y - 50 && saved.y < a.y + a.height;
-    });
-  const b = onScreen ? { ...saved, width: WIN_WIDTH, height: 140 } : defaultBounds();
+  const b = anchorBounds();
 
   win = new BrowserWindow({
     ...b,
@@ -110,6 +130,8 @@ function createWindow() {
     fullscreenable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
+    // Lets the island sit over the menu bar, hanging from the notch (macOS would push it below).
+    enableLargerThanScreen: true,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload.js'),
@@ -124,13 +146,12 @@ function createWindow() {
   win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
   win.once('ready-to-show', () => {
+    anchorOverlay();
     win.showInactive();
     if (DEV) win.webContents.openDevTools({ mode: 'detach' });
   });
-  win.on('moved', () => {
-    const { x, y } = win.getBounds();
-    store.setSettings({ bounds: { x, y } });
-  });
+  win.webContents.on('did-finish-load', () => sendGeometry());
+  screen.on('display-metrics-changed', () => win && win.isVisible() && anchorOverlay());
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
@@ -140,6 +161,7 @@ function createWindow() {
 
 function showOverlay(focus = true) {
   if (!win) return;
+  if (!win.isVisible()) anchorOverlay();
   if (focus) {
     win.show();
     win.focus();
@@ -149,9 +171,17 @@ function showOverlay(focus = true) {
   send('ui:shown', { focus });
 }
 
+// Let the island retract into the notch, then hide the window.
+function hideOverlay() {
+  if (!win || !win.isVisible()) return;
+  send('ui:leave');
+  clearTimeout(hideOverlay.timer);
+  hideOverlay.timer = setTimeout(() => win && win.hide(), 190);
+}
+
 function toggleOverlay() {
   if (!win) return;
-  if (win.isVisible()) win.hide();
+  if (win.isVisible()) hideOverlay();
   else showOverlay(true);
 }
 
@@ -226,7 +256,7 @@ const hideKeyLabel = (k) => HIDE_KEY_LABELS[k] || k;
 function tapToggle() {
   if (!win) return;
   tapKey.log(`toggle visible=${win.isVisible()}`);
-  if (win.isVisible()) win.hide();
+  if (win.isVisible()) hideOverlay();
   else showOverlay(false);
 }
 
@@ -701,29 +731,13 @@ function registerIpc() {
     transcriber.push({ source, samples: new Float32Array(buffer), startedAt });
   });
 
-  ipcMain.on('ui:height', (_e, h) => {
-    if (!win) return;
-    const b = win.getBounds();
-    const wa = screen.getDisplayMatching(b).workArea;
-    const height = Math.max(60, Math.min(Math.ceil(h), wa.y + wa.height - b.y));
-    if (height !== b.height) win.setBounds({ x: b.x, y: b.y, width: WIN_WIDTH, height });
-  });
   ipcMain.on('ui:interactive', (_e, on) => {
     if (win) win.setIgnoreMouseEvents(!on, { forward: true });
-  });
-  // Manual drag (CSS app-region would swallow the mouse events we need for click-through).
-  ipcMain.on('ui:move', (_e, { x, y }) => {
-    if (win) win.setPosition(Math.round(x), Math.round(y));
-  });
-  ipcMain.on('ui:move-end', () => {
-    if (!win) return;
-    const { x, y } = win.getBounds();
-    store.setSettings({ bounds: { x, y } });
   });
   // Free the global shortcuts while the settings recorder captures a new combination.
   ipcMain.on('shortcuts:pause', (_e, paused) => (paused ? globalShortcut.unregisterAll() : registerShortcuts()));
   ipcMain.on('ui:focus', () => win && (win.show(), win.focus()));
-  ipcMain.handle('window:hide', () => win && win.hide());
+  ipcMain.handle('window:hide', () => hideOverlay());
   ipcMain.handle('app:quit', () => app.quit());
   ipcMain.handle('app:open-external', (_e, url) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);

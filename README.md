@@ -45,7 +45,7 @@ Ayarlar → Kısayollar: kombinasyonlar "bas ve kaydet" ile değiştirilir; gizl
 | `⌘ ,` | Ayarlar / sistem talimatları |
 | `Esc` | Durdur → geri (gizlemez) |
 
-Global kısayollar Ayarlar'dan değiştirilebilir. Paneli alt çubuğun boş yerinden sürükleyerek taşıyabilirsin.
+Global kısayollar Ayarlar'dan değiştirilebilir. Panel, imlecin olduğu ekranın üst ortasında çentikten sarkan bir "ada"dır: boştayken küçük bir kapsül, üzerine gelince, yazınca, cevap gelirken ya da dinlerken aşağı doğru açılır. Sürüklenmez; hep aynı yerdedir.
 
 ## Araç çubuğu
 

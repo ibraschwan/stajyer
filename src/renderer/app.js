@@ -82,8 +82,6 @@
 
   // ------------------------------------------------------------------ window sizing + click-through
 
-  new ResizeObserver(() => stajyer.ui.height(el.root.getBoundingClientRect().height)).observe(el.root);
-
   let interactive = false;
   const setInteractive = (on) => {
     if (on !== interactive) {
@@ -91,32 +89,83 @@
       stajyer.ui.interactive(on);
     }
   };
-  document.addEventListener('mousemove', (e) => {
-    if (dragging) return;
-    setInteractive(!!(e.target.closest && e.target.closest('.panel, .popover, .notice')));
-  });
-  document.addEventListener('mouseleave', () => !dragging && setInteractive(false));
 
-  // Drag the overlay by the toolbar background.
-  let dragging = null;
-  el.toolbar.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('button')) return;
-    dragging = { sx: e.screenX, sy: e.screenY, wx: window.screenX, wy: window.screenY };
-    el.toolbar.setPointerCapture(e.pointerId);
-    el.toolbar.classList.add('dragging');
+  // ---- island: collapsed pill under the notch, expands downward when there is something to show
+  let hover = false;
+  let pinned = false; // an answer is on screen: stay open until the mouse has visited and left
+  let leaveTimer = null;
+  document.addEventListener('mousemove', (e) => {
+    const over = !!(e.target.closest && e.target.closest('.panel, .popover, .notice'));
+    setInteractive(over);
+    if (over) {
+      clearTimeout(leaveTimer);
+      if (!hover) {
+        hover = true;
+        refresh();
+      }
+    } else if (hover) {
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => {
+        hover = false;
+        if (!S.busy) pinned = false;
+        refresh();
+      }, 450);
+    }
   });
-  el.toolbar.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    stajyer.ui.move(dragging.wx + e.screenX - dragging.sx, dragging.wy + e.screenY - dragging.sy);
+  document.addEventListener('mouseleave', () => {
+    setInteractive(false);
+    if (hover) {
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => {
+        hover = false;
+        if (!S.busy) pinned = false;
+        refresh();
+      }, 450);
+    }
   });
-  const endDrag = () => {
-    if (!dragging) return;
-    dragging = null;
-    el.toolbar.classList.remove('dragging');
-    stajyer.ui.moveEnd();
-  };
-  el.toolbar.addEventListener('pointerup', endDrag);
-  el.toolbar.addEventListener('pointercancel', endDrag);
+
+  function isExpanded() {
+    return (
+      hover ||
+      pinned ||
+      S.busy ||
+      (document.hasFocus() && document.activeElement === el.input) ||
+      el.input.value.trim().length > 0 ||
+      S.view !== 'chat' ||
+      S.listening ||
+      S.hasShot ||
+      !el.modes.hidden ||
+      el.panel.classList.contains('ptt') ||
+      el.panel.classList.contains('ptt-busy')
+    );
+  }
+
+  // A click anywhere on the collapsed pill means "let me type".
+  el.panel.addEventListener('mousedown', (e) => {
+    if (el.panel.classList.contains('collapsed') && !e.target.closest('button, textarea')) {
+      e.preventDefault();
+      stajyer.ui.focus();
+      el.input.focus();
+    }
+  });
+  el.input.addEventListener('focus', () => refresh());
+  // Debug aid: which condition keeps the island open (inspect via DevTools).
+  window.__island = () => ({ hover, pinned, busy: S.busy, focus: document.hasFocus() && document.activeElement === el.input, text: !!el.input.value.trim(), view: S.view, listening: S.listening, shot: S.hasShot, modes: !el.modes.hidden });
+  el.input.addEventListener('blur', () => setTimeout(refresh, 0));
+  window.addEventListener('blur', () => setTimeout(refresh, 0));
+  window.addEventListener('focus', () => refresh());
+
+  stajyer.ui.onGeometry(({ notch }) => document.documentElement.style.setProperty('--notch-h', `${notch}px`));
+  stajyer.ui.onLeave(() => {
+    el.panel.classList.remove('entering');
+    el.panel.classList.add('leaving');
+  });
+  function playEnter() {
+    el.panel.classList.remove('leaving', 'entering');
+    void el.panel.offsetWidth; // restart the animation
+    el.panel.classList.add('entering');
+  }
+  el.panel.addEventListener('animationend', () => el.panel.classList.remove('entering'));
 
   // ------------------------------------------------------------------ views
 
@@ -135,6 +184,7 @@
   }
 
   function refresh() {
+    el.panel.classList.toggle('collapsed', !isExpanded());
     const chatHasContent = S.messages.length > 0 || S.busy;
     el.body.hidden = S.view === 'chat' && !chatHasContent;
 
@@ -313,6 +363,7 @@
     S.hasShot = false;
     S.chatTitle = null;
     S.linked = null;
+    pinned = false;
     if (!S.listening) S.transcript = [];
     el.shotChip.hidden = true;
     renderMessages();
@@ -327,6 +378,7 @@
     const text = el.input.value;
     const useScreen = withScreen ?? !!(S.settings && S.settings.autoScreen);
     S.busy = true;
+    pinned = true;
     S.statusLabel = useScreen || S.hasShot ? 'Ekrana bakıyor…' : 'Düşünüyor…';
     S.messages.push({ role: 'user', text: text.trim(), auto: !text.trim(), screen: useScreen || S.hasShot }, { role: 'assistant', text: '', streaming: true });
     el.input.value = '';
@@ -376,6 +428,11 @@
       if (!el.modes.hidden) closeModes();
       else if (S.busy) stajyer.chat.stop();
       else if (S.view !== 'chat') setView('chat');
+      else {
+        pinned = false;
+        el.input.blur();
+        refresh();
+      }
       // Esc never hides the overlay: too easy to hit by accident with no obvious way back.
     } else if ((e.metaKey || e.ctrlKey) && e.key === ',') {
       e.preventDefault();
@@ -900,7 +957,11 @@
   // ------------------------------------------------------------------ main-process triggers
 
   stajyer.ui.onAssist(() => send({ withScreen: true }));
-  stajyer.ui.onShown(({ focus }) => focus && el.input.focus());
+  stajyer.ui.onShown(({ focus }) => {
+    playEnter();
+    if (focus) el.input.focus();
+    refresh();
+  });
   stajyer.ui.onOpen((view) => setView(view));
 
   // ------------------------------------------------------------------ boot
