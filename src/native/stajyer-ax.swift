@@ -106,6 +106,20 @@ func matchScore(_ t: String) -> Double {
     return hit / Double(labelWords.count)
 }
 
+// Toggle-ish state, same vocabulary as stajyer-watch: on/off, selected, expanded/collapsed.
+func state(_ el: AXUIElement) -> String {
+    let role = str(el, kAXRoleAttribute as String)
+    var s: [String] = []
+    let sub = str(el, kAXSubroleAttribute as String)
+    if ["AXCheckBox", "AXRadioButton", "AXSwitch", "AXToggle"].contains(role) || sub == "AXToggle" || sub == "AXToggleButton" {
+        let v = str(el, kAXValueAttribute as String)
+        if v == "1" { s.append("on") } else if v == "0" || (v.isEmpty && sub == "AXToggleButton") { s.append("off") }
+    }
+    var pv: CFTypeRef?
+    if AXUIElementCopyAttributeValue(el, "AXPressed" as CFString, &pv) == .success, let b = pv as? Bool { s.append(b ? "on" : "off") }
+    return s.joined(separator: ",")
+}
+
 struct Cand { let el: AXUIElement; let rect: CGRect; let role: String; let title: String; let match: Double; let dist: Double }
 
 func distance(_ r: CGRect, _ p: CGPoint) -> Double {
@@ -156,7 +170,21 @@ func score(_ c: Cand) -> Double {
 let labelled = cands.filter { $0.match >= 0.5 }.sorted { score($0) > score($1) }
 let atPoint = cands.filter { $0.dist == 0 && Double($0.rect.width * $0.rect.height) < 250_000 }.sorted { $0.rect.width * $0.rect.height < $1.rect.width * $1.rect.height }
 guard let best = labelled.first ?? atPoint.first else { out(["ok": false, "reason": "no-element", "candidates": cands.count]) }
+var debugAttrs: [String: String] = [:]
+if CommandLine.arguments.contains("--debug") {
+    var names: CFArray?
+    if AXUIElementCopyAttributeNames(best.el, &names) == .success, let names = names as? [String] {
+        for n in names {
+            var v: CFTypeRef?
+            if AXUIElementCopyAttributeValue(best.el, n as CFString, &v) == .success, let v {
+                let d = String(describing: v)
+                if d.count < 120 { debugAttrs[n] = d }
+            }
+        }
+    }
+}
 out([
+    "attrs": debugAttrs,
     "ok": true, "x": Double(best.rect.midX), "y": Double(best.rect.midY), "w": Double(best.rect.width), "h": Double(best.rect.height),
-    "role": best.role, "title": best.title, "match": best.match, "pid": Int(pid), "candidates": cands.count,
+    "role": best.role, "title": best.title, "match": best.match, "pid": Int(pid), "candidates": cands.count, "state": state(best.el),
 ])

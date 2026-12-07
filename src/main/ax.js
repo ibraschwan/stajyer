@@ -49,10 +49,10 @@ class AxSnapper {
       return { ...p, snapped: false, reason: 'build' };
     }
     return new Promise((resolve) => {
-      execFile(this.bin, [String(p.x), String(p.y), p.label || ''], { timeout: 1500 }, (err, stdout) => {
+      execFile(this.bin, [String(p.x), String(p.y), p.label || '', ...(p.debug ? ['--debug'] : [])], { timeout: 1500 }, (err, stdout) => {
         try {
           const r = JSON.parse(stdout);
-          if (r.ok) return resolve({ ...p, x: Math.round(r.x), y: Math.round(r.y), w: r.w, h: r.h, snapped: true, title: r.title, match: r.match });
+          if (r.ok) return resolve({ ...p, x: Math.round(r.x), y: Math.round(r.y), w: r.w, h: r.h, snapped: true, title: r.title, match: r.match, state: r.state, role: r.role, ...(p.debug ? { attrs: r.attrs } : {}) });
           resolve({ ...p, snapped: false, reason: r.reason });
         } catch {
           resolve({ ...p, snapped: false, reason: err ? err.message : 'parse' });

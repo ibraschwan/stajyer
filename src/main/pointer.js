@@ -63,8 +63,11 @@ class PointerOverlay {
     return points.map((p) => ({ x: Math.round(display.bounds.x + p.x * sx), y: Math.round(display.bounds.y + p.y * sy), label: p.label }));
   }
 
-  /** @param {{x:number,y:number,label:string,w?:number,h?:number}[]} points  global screen points */
-  async show(points) {
+  /**
+   * @param {{x:number,y:number,label:string,w?:number,h?:number}[]} points  global screen points
+   * @param {{ persist?: boolean }} opts  persist: stay until done()/hide() (guided steps)
+   */
+  async show(points, opts = {}) {
     if (!points.length) return;
     const display = screen.getDisplayNearestPoint(points[0]);
     const w = this.windowFor(display);
@@ -75,12 +78,22 @@ class PointerOverlay {
     const from = { x: cursor.x - origin.x, y: cursor.y - origin.y };
     const send = () => {
       w.showInactive();
-      w.webContents.send('pointer:show', { from, points: local });
+      w.webContents.send('pointer:show', { from, points: local, persist: !!opts.persist });
     };
     if (w.webContents.isLoading()) w.webContents.once('did-finish-load', send);
     else send();
+    this.active = { w, origin };
     clearTimeout(this.hideTimer);
-    this.hideTimer = setTimeout(() => this.hide(), 4200 + local.length * 2600);
+    if (!opts.persist) this.hideTimer = setTimeout(() => this.hide(), 4200 + local.length * 2600);
+  }
+
+  /** The user did this step: tick it off, then fade. */
+  done(point) {
+    if (!this.active || this.active.w.isDestroyed()) return;
+    const { w, origin } = this.active;
+    w.webContents.send('pointer:done', { x: point.x - origin.x, y: point.y - origin.y });
+    clearTimeout(this.hideTimer);
+    this.hideTimer = setTimeout(() => this.hide(), 1400);
   }
 
   /** Demo used by onboarding: point at a spot given in screen coordinates. */
@@ -89,7 +102,12 @@ class PointerOverlay {
   }
 
   hide() {
-    for (const w of this.windows.values()) if (!w.isDestroyed()) w.hide();
+    clearTimeout(this.hideTimer);
+    for (const w of this.windows.values()) {
+      if (w.isDestroyed()) continue;
+      w.webContents.send('pointer:clear');
+      w.hide();
+    }
   }
 }
 

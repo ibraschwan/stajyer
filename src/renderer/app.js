@@ -14,6 +14,7 @@
       transcript: $('view-transcript'),
       history: $('view-history'),
       sessions: $('view-sessions'),
+      activity: $('view-activity'),
       settings: $('view-settings'),
     },
     messages: $('messages'),
@@ -179,6 +180,7 @@
     }
     if (view === 'settings') renderSettings();
     if (view === 'transcript') renderTranscript();
+    if (view === 'activity') renderActivity();
     if (view === 'chat') scrollToEnd();
     refresh();
   }
@@ -532,6 +534,11 @@
       newChat();
     });
     el.modes.insertAdjacentHTML('beforeend', '<div class="menu-sep"></div>');
+    item(false, 'Etkinlik akışı', 'ekranda yaptıkların', () => {
+      closeModes();
+      setView('activity');
+    });
+    el.modes.insertAdjacentHTML('beforeend', '<div class="menu-sep"></div>');
     head('Mod');
     for (const p of s.profiles) {
       item(p.id === s.activeProfileId, p.name, '', async () => {
@@ -787,6 +794,40 @@
     if (S.view === 'transcript') renderTranscript();
     refresh();
   });
+
+  // ------------------------------------------------------------------ activity timeline
+
+  function activityRow(e) {
+    const row = document.createElement('div');
+    row.className = 't-row';
+    row.innerHTML = '<div class="t-time"></div><div class="t-text"></div>';
+    row.firstChild.style.paddingTop = '0';
+    row.firstChild.textContent = new Date(e.t).toLocaleTimeString('tr-TR', { hour12: false });
+    row.lastChild.textContent = e.text;
+    return row;
+  }
+
+  async function renderActivity() {
+    const r = await stajyer.activity.list();
+    const box = $('activity-list');
+    box.replaceChildren();
+    if (!r.running) {
+      box.innerHTML = '<div class="empty">İzleme kapalı: Ayarlar → İzinler → Erişilebilirlik iznini ver.</div>';
+      return;
+    }
+    if (!r.events.length) box.innerHTML = '<div class="empty">Henüz bir şey yok. Bir uygulamada gezin ya da bir düğmeye tıkla.</div>';
+    for (const e of r.events) box.append(activityRow(e));
+    el.body.scrollTop = el.body.scrollHeight;
+  }
+
+  stajyer.activity.onEvent((e) => {
+    if (S.view !== 'activity') return;
+    const box = $('activity-list');
+    if (box.querySelector('.empty')) box.replaceChildren();
+    box.append(activityRow(e));
+    el.body.scrollTop = el.body.scrollHeight;
+  });
+  $('activity-close').addEventListener('click', () => setView('chat'));
 
   // ------------------------------------------------------------------ agents
 

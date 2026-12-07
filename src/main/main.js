@@ -21,6 +21,7 @@ const { Transcriber } = require('./transcriber');
 const { TapKey } = require('./hotkey');
 const { PointerOverlay, parsePoints } = require('./pointer');
 const { AxSnapper } = require('./ax');
+const { ActivityWatcher } = require('./watcher');
 
 // System-audio loopback for getDisplayMedia on macOS (ScreenCaptureKit).
 app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
@@ -47,6 +48,8 @@ let needsRestart = false;
 let tapKey = null;
 let pointer = null;
 let axSnapper = null;
+let watcher = null;
+let guide = null; // guided steps being followed: { steps, idx, timer }
 let axNoticeShown = false;
 let onbWin = null;
 let lastTurn = { shot: null, voice: false }; // geometry of the screenshot sent with the last question
@@ -275,10 +278,56 @@ function afterAnswer(r) {
 async function showPoints(points, shot) {
   const rough = pointer.toScreen(points, shot);
   const snapped = await Promise.all(rough.map((p) => axSnapper.snap(p)));
-  pointer.show(snapped);
+  endGuide();
+  if (watcher && watcher.running() && snapped.some((p) => p.snapped)) {
+    // Deterministic follow-through: show one step, wait until the user clicks it, tick it, go on.
+    guide = { steps: snapped, idx: 0, timer: null };
+    showGuideStep();
+  } else {
+    pointer.show(snapped);
+  }
   if (!axNoticeShown && snapped.some((p) => p.reason === 'not-trusted')) {
     axNoticeShown = true;
     send('ui:notice', { kind: 'info', text: 'Tam isabetli göstermem için Erişilebilirlik izni ver.', action: 'ax-permission' });
+  }
+}
+
+function showGuideStep() {
+  if (!guide) return;
+  const n = guide.steps.length;
+  const st = guide.steps[guide.idx];
+  pointer.show([{ ...st, label: n > 1 ? `${guide.idx + 1}/${n} · ${st.label || ''}` : st.label }], { persist: true });
+  clearTimeout(guide.timer);
+  guide.timer = setTimeout(() => {
+    endGuide();
+    pointer.hide();
+  }, 120000);
+}
+
+function endGuide() {
+  if (guide) clearTimeout(guide.timer);
+  guide = null;
+}
+
+// Did this click hit the step we are waiting for? (clicked control's centre within the step's frame)
+function guideHit(e) {
+  if (!guide || e.type !== 'click' || e.x == null) return false;
+  const st = guide.steps[guide.idx];
+  if (st.w && st.h) return Math.abs(e.x - st.x) <= st.w / 2 + 10 && Math.abs(e.y - st.y) <= st.h / 2 + 10;
+  return Math.hypot(e.x - st.x, e.y - st.y) < 48;
+}
+
+function onActivity(e) {
+  send('activity:event', { t: e.t, type: e.type, text: e.text });
+  if (!guideHit(e)) return;
+  const st = guide.steps[guide.idx];
+  pointer.done(st);
+  guide.idx += 1;
+  if (guide.idx < guide.steps.length) setTimeout(showGuideStep, 750);
+  else {
+    const many = guide.steps.length > 1;
+    endGuide();
+    send('ui:notice', { kind: 'info', text: many ? 'Tüm adımlar tamam ✓' : 'Tamam ✓' });
   }
 }
 
@@ -492,6 +541,8 @@ function prewarm() {
 }
 
 function newChat() {
+  endGuide();
+  if (pointer) pointer.hide();
   resetClaude();
   if (chat) store.touch(chat);
   chat = null;
@@ -544,6 +595,18 @@ async function handleSend({ text = '', withScreen = false, voice = false }) {
   if (s.includeTranscript && fresh.length) {
     content.push({ type: 'text', text: formatTranscript(fresh) });
     current.transcriptSent = current.transcript.length;
+  }
+  // What is on screen *now* and what the user just did — measured by macOS, not guessed.
+  const act = watcher && watcher.running() ? watcher.context() : null;
+  const stamp = new Date().toLocaleTimeString('tr-TR', { hour12: false });
+  if (shot || (act && (act.now || act.lines.length))) {
+    const lines = [`<ekran_bilgisi saat="${stamp}">`];
+    if (act && act.now) lines.push(`Şu an önde: ${act.now}`);
+    if (shot) lines.push('Ekteki görüntü ŞU ANKİ ekrandır; önceki mesajlardaki görüntüler eskidir.');
+    if (act && act.lines.length) lines.push('Son etkinlikler (macOS’tan ölçüldü, kesin bilgi):', ...act.lines);
+    lines.push('</ekran_bilgisi>');
+    lines.push('Bir şeyin durumu ya da kullanıcının ne yaptığı sorulursa önce bu kesin bilgilere dayan; görüntüden tahmin etme.');
+    content.push({ type: 'text', text: lines.join('\n') });
   }
   if (shot) content.push({ type: 'image', source: { type: 'base64', media_type: shot.mediaType, data: shot.base64 } });
   const typed = text.trim();
@@ -738,10 +801,11 @@ function registerIpc() {
   });
   // Debug aid: snap a screen point and show it (used to verify pointing).
   ipcMain.handle('debug:point', async (_e, x, y, label) => {
-    const p = await axSnapper.snap({ x, y, label });
+    const p = await axSnapper.snap({ x, y, label, debug: true });
     pointer.show([p]);
     return p;
   });
+  ipcMain.handle('activity:list', () => ({ running: !!(watcher && watcher.running()), events: watcher ? watcher.list() : [] }));
   ipcMain.handle('onb:open', () => {
     store.setSettings({ onboardingStep: 0 });
     openOnboarding();
@@ -850,6 +914,13 @@ app.whenReady().then(() => {
   pointer = new PointerOverlay();
   axSnapper = new AxSnapper(path.join(app.getPath('userData'), 'bin'));
   if (axSnapper.trusted(false)) axSnapper.ensureBuilt().catch(() => {});
+  watcher = new ActivityWatcher(path.join(app.getPath('userData'), 'bin'));
+  watcher.on('event', onActivity);
+  const startWatcher = () => {
+    if (!watcher.running() && axSnapper.trusted(false)) watcher.start();
+  };
+  startWatcher();
+  setInterval(startWatcher, 5000); // picks up the Accessibility permission when it is granted
   tapKey.on('state', ({ state, message }) => {
     send('hidekey:state', state);
     if (state === 'waiting-permission') {
@@ -874,6 +945,7 @@ app.on('window-all-closed', (e) => e.preventDefault());
 app.on('will-quit', () => {
   globalShortcut.unregisterAll();
   if (tapKey) tapKey.stop();
+  if (watcher) watcher.stop();
   resetClaude();
   if (store) store.flush();
   if (transcriber) transcriber.dispose();

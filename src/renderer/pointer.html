@@ -33,6 +33,13 @@
       @keyframes ring { 0% { transform: scale(0.55); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
       @keyframes pop { from { opacity: 0; transform: translate(22px, 26px) scale(0.92); } to { opacity: 1; transform: translate(22px, 18px) scale(1); } }
       .fade { transition: opacity 400ms ease; opacity: 0 !important; }
+      .tick {
+        position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+        display: grid; place-items: center; background: #4ade80;
+        box-shadow: 0 0 0 6px rgba(74, 222, 128, 0.25), 0 8px 24px rgba(74, 222, 128, 0.55);
+        animation: tickpop 320ms var(--ease-out) both;
+      }
+      @keyframes tickpop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
     </style>
   </head>
   <body>

@@ -54,7 +54,7 @@
     return wrap;
   }
 
-  pointer.onShow(async ({ from, points }) => {
+  pointer.onShow(async ({ from, points, persist }) => {
     const token = ++run;
     marks.replaceChildren();
     cursor.classList.remove('fade');
@@ -67,10 +67,12 @@
       if (token !== run) return;
       const m = mark(p, i, points.length);
       at = p;
+      if (persist) continue;
       await sleep(2600);
       if (token !== run) return;
       if (i < points.length - 1) m.classList.add('fade');
     }
+    if (persist) return; // a guided step: stay until the user does it
     await sleep(1200);
     if (token !== run) return;
     cursor.classList.add('fade');
@@ -81,5 +83,27 @@
         marks.classList.remove('fade');
       }
     }, 500);
+  });
+
+  // Step done: green tick where it was, then everything fades.
+  pointer.onDone(({ x, y }) => {
+    run++;
+    marks.replaceChildren();
+    const tick = document.createElement('div');
+    tick.className = 'tick';
+    tick.style.cssText = `left:${x}px;top:${y}px`;
+    tick.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0b2914" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    marks.append(tick);
+    cursor.classList.add('fade');
+    setTimeout(() => marks.classList.add('fade'), 800);
+    setTimeout(() => {
+      marks.replaceChildren();
+      marks.classList.remove('fade');
+    }, 1300);
+  });
+  pointer.onClear(() => {
+    run++;
+    marks.replaceChildren();
+    cursor.style.opacity = '0';
   });
 })();
