@@ -2,7 +2,8 @@
 
 const { desktopCapturer, screen, systemPreferences } = require('electron');
 
-const MAX_EDGE = 1568; // Claude's recommended max image edge; larger gets downscaled server-side anyway.
+// Models locate things on screen most accurately around this size (Clicky uses the same); also faster.
+const MAX_EDGE = 1280;
 
 function screenPermission() {
   if (process.platform !== 'darwin') return 'granted';

@@ -31,6 +31,14 @@
     const wrap = document.createElement('div');
     wrap.style.cssText = `position:absolute;left:${p.x}px;top:${p.y}px`;
     wrap.innerHTML = '<div class="ring"></div><div class="ring second"></div>';
+    if (p.w && p.h && p.w < 900 && p.h < 500) {
+      // Snapped to a real control: outline it exactly.
+      const box = document.createElement('div');
+      box.className = 'box';
+      box.style.cssText = `width:${p.w + 12}px;height:${p.h + 12}px;margin:${-(p.h + 12) / 2}px 0 0 ${-(p.w + 12) / 2}px`;
+      wrap.prepend(box);
+      wrap.querySelectorAll('.ring').forEach((r) => r.remove());
+    }
     if (p.label || total > 1) {
       const b = document.createElement('div');
       b.className = 'bubble';

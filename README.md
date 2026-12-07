@@ -13,7 +13,7 @@ npm run dev        # DevTools açık
 
 ## Göster, sor, öğret (Clicky gibi)
 
-- **Ekranda gösterme:** ekran görüntüsüyle giden sorularda ajana `[POINT:x,y:etiket]` yazabileceği söylenir (görüntü boyutuyla). Cevap gelince şeffaf, tıklamayı engellemeyen bir katmanda imleç fareden oraya kavisle uçar, halka atar, etiketi gösterir; birden çok nokta sırayla gösterilir. Metinde etiket "↗ etiket" olarak görünür.
+- **Ekranda gösterme:** ekran görüntüsüyle (en uzun kenar 1280) giden sorularda ajana `[POINT:x,y:etiket]` yazabileceği söylenir. Modelin noktası yaklaşıktır; Stajyer onu macOS Erişilebilirlik ağacında o noktanın çevresinde etiketi eşleşen gerçek kontrole oturtur (`src/native/stajyer-ax.swift`; Chrome'un web içeriği dahil, kendi pencereleri atlanır) ve kontrolün etrafına çerçeve çizer. İmleç fareden oraya kavisle uçar. Erişilebilirlik izni yoksa modelin noktası kullanılır.
 - **Bas-konuş:** sağ Option (ayarlanabilir) basılı tutulunca mikrofon dinlenir, bırakınca yerel Whisper ile yazıya dökülüp ekranla birlikte gönderilir. Tuşla birlikte başka bir tuşa basılırsa iptal olur.
 
 - **Öğret modu:** adım adım, her adımda ilgili kontrolü göstererek öğretir.
@@ -75,7 +75,7 @@ Talimat ya da model değişince açık sohbet aynı Claude Code oturumundan (`--
 
 ## İzinler (macOS)
 
-Tek tuşla gizleme için **Giriş İzleme** izni gerekir (`src/native/stajyer-keys.swift`, ilk kullanımda `swiftc` ile derlenir; klavyeyi yalnızca dinler, tuş vuruşu kaydetmez, sadece Control/Fn'e tek başına dokunulduğunu bildirir). İlk kullanımda **Ekran Kaydı** ve **Mikrofon** izni istenir (geliştirme modunda izin "Electron" adına görünür). Ayarlar → İzinler'den sistem ayarlarına gidilebilir.
+İsabetli gösterme için **Erişilebilirlik** izni gerekir (hiçbir şeye tıklanmaz, yalnızca kontrollerin yeri okunur). Tek tuşla gizleme için **Giriş İzleme** izni gerekir (`src/native/stajyer-keys.swift`, ilk kullanımda `swiftc` ile derlenir; klavyeyi yalnızca dinler, tuş vuruşu kaydetmez, sadece Control/Fn'e tek başına dokunulduğunu bildirir). İlk kullanımda **Ekran Kaydı** ve **Mikrofon** izni istenir (geliştirme modunda izin "Electron" adına görünür). Ayarlar → İzinler'den sistem ayarlarına gidilebilir.
 
 ## Testler
 

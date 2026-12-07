@@ -899,6 +899,7 @@
   const NOTICE_ACTIONS = {
     'screen-permission': { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('screen') },
     'input-permission': { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('input') },
+    'ax-permission': { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('accessibility') },
   };
   stajyer.ui.onNotice((n) => notice(n.text, n.kind, NOTICE_ACTIONS[n.action] || null));
   stajyer.ui.onHideKeyState((state) => {

@@ -18,14 +18,23 @@ class PointerOverlay {
     this.windows = new Map(); // displayId -> BrowserWindow
   }
 
+  // Cover the whole display, menu bar included (macOS would push the window below it otherwise).
+  place(w, display) {
+    const want = display.bounds;
+    w.setBounds(want);
+    const got = w.getBounds();
+    if (got.x !== want.x || got.y !== want.y) w.setPosition(want.x + (want.x - got.x), want.y + (want.y - got.y));
+  }
+
   windowFor(display) {
     let w = this.windows.get(display.id);
     if (w && !w.isDestroyed()) {
-      w.setBounds(display.bounds);
+      this.place(w, display);
       return w;
     }
     w = new BrowserWindow({
       ...display.bounds,
+      enableLargerThanScreen: true,
       frame: false,
       transparent: true,
       backgroundColor: '#00000000',
@@ -41,23 +50,29 @@ class PointerOverlay {
     w.setAlwaysOnTop(true, 'screen-saver', 1);
     w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
     w.loadFile(path.join(__dirname, '..', 'renderer', 'pointer.html'));
+    this.place(w, display);
     this.windows.set(display.id, w);
     return w;
   }
 
-  /**
-   * @param {{x:number,y:number,label:string}[]} points  in screenshot pixels
-   * @param {{ displayId:number, width:number, height:number }} shot  screenshot geometry
-   */
-  async show(points, shot) {
-    if (!points.length || !shot) return;
+  /** Screenshot pixels → global screen points. */
+  toScreen(points, shot) {
     const display = screen.getAllDisplays().find((d) => d.id === shot.displayId) || screen.getPrimaryDisplay();
     const sx = display.size.width / shot.width;
     const sy = display.size.height / shot.height;
-    const local = points.map((p) => ({ x: Math.round(p.x * sx), y: Math.round(p.y * sy), label: p.label }));
-    const cursor = screen.getCursorScreenPoint();
-    const from = { x: cursor.x - display.bounds.x, y: cursor.y - display.bounds.y };
+    return points.map((p) => ({ x: Math.round(display.bounds.x + p.x * sx), y: Math.round(display.bounds.y + p.y * sy), label: p.label }));
+  }
+
+  /** @param {{x:number,y:number,label:string,w?:number,h?:number}[]} points  global screen points */
+  async show(points) {
+    if (!points.length) return;
+    const display = screen.getDisplayNearestPoint(points[0]);
     const w = this.windowFor(display);
+    // Convert with where the window really is, not where we asked it to be.
+    const origin = w.getBounds();
+    const local = points.map((p) => ({ x: p.x - origin.x, y: p.y - origin.y, label: p.label, w: p.w, h: p.h }));
+    const cursor = screen.getCursorScreenPoint();
+    const from = { x: cursor.x - origin.x, y: cursor.y - origin.y };
     const send = () => {
       w.showInactive();
       w.webContents.send('pointer:show', { from, points: local });
@@ -70,12 +85,7 @@ class PointerOverlay {
 
   /** Demo used by onboarding: point at a spot given in screen coordinates. */
   demo(screenPoint, label) {
-    const display = screen.getDisplayNearestPoint(screenPoint);
-    this.show([{ x: screenPoint.x - display.bounds.x, y: screenPoint.y - display.bounds.y, label }], {
-      displayId: display.id,
-      width: display.size.width,
-      height: display.size.height,
-    });
+    this.show([{ x: screenPoint.x, y: screenPoint.y, label }]);
   }
 
   hide() {

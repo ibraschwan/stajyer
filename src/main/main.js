@@ -20,6 +20,7 @@ const { captureScreen, screenPermission } = require('./capture');
 const { Transcriber } = require('./transcriber');
 const { TapKey } = require('./hotkey');
 const { PointerOverlay, parsePoints } = require('./pointer');
+const { AxSnapper } = require('./ax');
 
 // System-audio loopback for getDisplayMedia on macOS (ScreenCaptureKit).
 app.commandLine.appendSwitch('enable-features', 'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride');
@@ -45,6 +46,8 @@ let pendingShot = null;
 let needsRestart = false;
 let tapKey = null;
 let pointer = null;
+let axSnapper = null;
+let axNoticeShown = false;
 let onbWin = null;
 let lastTurn = { shot: null, voice: false }; // geometry of the screenshot sent with the last question
 const ptt = { timer: null, active: false };
@@ -265,7 +268,18 @@ function afterAnswer(r) {
   if (!r || r.isError || !r.text) return;
   const s = store.getSettings();
   const points = parsePoints(r.text);
-  if (s.pointing && points.length && lastTurn.shot) pointer.show(points, lastTurn.shot);
+  if (s.pointing && points.length && lastTurn.shot) showPoints(points, lastTurn.shot);
+}
+
+// Model coordinates are approximate; snap each to the real control (Accessibility) before flying there.
+async function showPoints(points, shot) {
+  const rough = pointer.toScreen(points, shot);
+  const snapped = await Promise.all(rough.map((p) => axSnapper.snap(p)));
+  pointer.show(snapped);
+  if (!axNoticeShown && snapped.some((p) => p.reason === 'not-trusted')) {
+    axNoticeShown = true;
+    send('ui:notice', { kind: 'info', text: 'Tam isabetli göstermem için Erişilebilirlik izni ver.', action: 'ax-permission' });
+  }
 }
 
 // ---------------------------------------------------------------- push-to-talk
@@ -356,6 +370,7 @@ function onboardingStatus() {
       screen: screenPermission(),
       mic: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted',
       input: tapKey ? tapKey.state : 'off',
+      ax: axSnapper && axSnapper.trusted(false) ? 'granted' : 'denied',
     },
     stt: transcriber.status(),
     hideKey: hideKeyLabel(s.hideKey),
@@ -534,7 +549,7 @@ async function handleSend({ text = '', withScreen = false, voice = false }) {
   const typed = text.trim();
   const prompt = typed || DEFAULT_ASSIST_PROMPT;
   const pointNote = s.pointing
-    ? ` Ekranda bir yeri göstermen gerekirse cevabına [POINT:x,y:kısa etiket] ekle; x,y bu görüntüdeki piksel koordinatları (görüntü ${shot ? shot.width : 0}×${shot ? shot.height : 0}). En fazla 3 nokta, yalnızca gerçekten yardımcı olacaksa.`
+    ? ` Ekranda bir yeri göstermen gerekirse cevabına [POINT:x,y:etiket] ekle: x,y gösterdiğin öğenin tam ORTASI, bu görüntüdeki piksel (görüntü ${shot ? shot.width : 0}×${shot ? shot.height : 0}); etiket öğenin ekranda yazan adı ya da ne olduğu (ör. "Beğen", "Kaydet", "arama kutusu"). En fazla 3 nokta, yalnızca gerçekten yardımcı olacaksa.`
     : '';
   const screenNote = shot
     ? `(Ekranımın görüntüsü ekte.${pointNote})\n\n`
@@ -565,6 +580,7 @@ function statusInfo() {
     screen: screenPermission(),
     microphone: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('microphone') : 'granted',
     hideKey: tapKey ? tapKey.state : 'off',
+    accessibility: axSnapper && axSnapper.trusted(false) ? 'granted' : 'denied',
   };
 }
 
@@ -699,6 +715,9 @@ function registerIpc() {
     } else if (kind === 'mic') {
       const ok = await systemPreferences.askForMediaAccess('microphone');
       if (!ok) shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone');
+    } else if (kind === 'ax') {
+      if (!axSnapper.trusted(true)) shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility');
+      axSnapper.ensureBuilt().catch(() => {});
     } else if (kind === 'input') {
       applyKeys();
       shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent');
@@ -716,6 +735,12 @@ function registerIpc() {
     if (onbWin && !onbWin.isDestroyed()) onbWin.close();
     showOverlay(true);
     send('ui:notice', { kind: 'info', text: 'Hazırsın. Sağ Option’ı basılı tutup konuş ya da yaz.' });
+  });
+  // Debug aid: snap a screen point and show it (used to verify pointing).
+  ipcMain.handle('debug:point', async (_e, x, y, label) => {
+    const p = await axSnapper.snap({ x, y, label });
+    pointer.show([p]);
+    return p;
   });
   ipcMain.handle('onb:open', () => {
     store.setSettings({ onboardingStep: 0 });
@@ -743,7 +768,8 @@ function registerIpc() {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
   });
   ipcMain.handle('app:open-privacy', (_e, pane) => {
-    const anchors = { screen: 'Privacy_ScreenCapture', microphone: 'Privacy_Microphone', input: 'Privacy_ListenEvent' };
+    const anchors = { screen: 'Privacy_ScreenCapture', microphone: 'Privacy_Microphone', input: 'Privacy_ListenEvent', accessibility: 'Privacy_Accessibility' };
+    if (pane === 'accessibility' && axSnapper) axSnapper.trusted(true);
     shell.openExternal(`x-apple.systempreferences:com.apple.preference.security?${anchors[pane] || ''}`);
   });
 }
@@ -822,6 +848,8 @@ app.whenReady().then(() => {
   });
   tapKey.on('key', onModifierKey);
   pointer = new PointerOverlay();
+  axSnapper = new AxSnapper(path.join(app.getPath('userData'), 'bin'));
+  if (axSnapper.trusted(false)) axSnapper.ensureBuilt().catch(() => {});
   tapKey.on('state', ({ state, message }) => {
     send('hidekey:state', state);
     if (state === 'waiting-permission') {

@@ -436,6 +436,7 @@
         h('span', { class: 'label' }, 'İzinler'),
         row('Ekran kaydı', null, h('div', { class: 'set-row' }, badge(status.screen === 'granted', status.screen), h('button', { class: 'ghost-btn', onclick: () => api.openPrivacy('screen') }, 'Aç'))),
         row('Giriş İzleme (tek tuş)', null, h('div', { class: 'set-row' }, badge(status.hideKey === 'ready', status.hideKey === 'ready' ? 'granted' : status.hideKey === 'off' ? 'kapalı' : 'gerekli'), h('button', { class: 'ghost-btn', onclick: () => api.openPrivacy('input') }, 'Aç'))),
+        row('Erişilebilirlik (isabetli gösterme)', null, h('div', { class: 'set-row' }, badge(status.accessibility === 'granted', status.accessibility === 'granted' ? 'granted' : 'gerekli'), h('button', { class: 'ghost-btn', onclick: () => api.openPrivacy('accessibility') }, 'Aç'))),
         row('Mikrofon', null, h('div', { class: 'set-row' }, badge(status.microphone === 'granted', status.microphone), h('button', { class: 'ghost-btn', onclick: () => api.openPrivacy('microphone') }, 'Aç'))),
       ),
       h(

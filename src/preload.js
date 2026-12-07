@@ -66,5 +66,6 @@ contextBridge.exposeInMainWorld('stajyer', {
     onNotice: on('ui:notice'),
     onHideKeyState: on('hidekey:state'),
   },
+  debug: { point: (x, y, label) => ipcRenderer.invoke('debug:point', x, y, label) },
   platform: process.platform,
 });

@@ -43,7 +43,7 @@
     next.textContent = NEXT_LABELS[step];
     if (step === 2 && status) {
       const p = status.perms;
-      const all = p.screen === 'granted' && p.mic === 'granted' && p.input === 'ready';
+      const all = p.screen === 'granted' && p.mic === 'granted' && p.input === 'ready' && p.ax === 'granted';
       next.textContent = all ? 'Devam' : 'Sonra hallederim';
     }
   }
