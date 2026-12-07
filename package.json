@@ -11,7 +11,9 @@
     "test:bridge": "node scripts/test-bridge.js",
     "test:stt": "node scripts/test-stt.js",
     "package": "bash scripts/package-mac.sh",
-    "test:agents": "node scripts/test-agents.js"
+    "test:agents": "node scripts/test-agents.js",
+    "site": "python3 -m http.server 4173 --directory site",
+    "site:shot": "electron scripts/shot-site.js site/index.html .context/site.png 1440"
   },
   "devDependencies": {
     "electron": "^45.6.1"

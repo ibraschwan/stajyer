@@ -89,3 +89,7 @@ npm run test:stt      # yerel Whisper bulma + Türkçe ses örneğini yazıya d�
 ## Tasarım
 
 Token'lar `src/renderer/styles/tokens.css` içinde: koyu cam panel, açık giriş satırı, koyu araç çubuğu, mavi gradyan CTA + glow, dinlerken lacivert ton, transkript görünümünde etiket aralıklı büyük harf başlıklar.
+
+## Web sitesi (stajyer.app)
+
+`site/` bağımlılıksız statik bir sitedir (HTML/CSS/JS). Yerelde: `npm run site` → http://localhost:4173. Tam sayfa ekran görüntüsü: `npm run site:shot`. Açılıştaki demo (soru → cevap → adım adım gösterme) gerçek uygulamanın davranışını HTML/CSS ile canlandırır; dar ekranlarda bütün olarak küçülür. GitHub ve indirme bağlantıları şimdilik yer tutucudur.
