@@ -288,46 +288,114 @@ class Speaker extends EventEmitter {
     this.n = 0;
   }
 
-  async speak(text, lang = 'auto') {
+  // ---- streaming: speak sentence by sentence while the answer is still being written
+
+  /** Begin a spoken answer; feed it with pushText() as text streams in, finish with endStream(). */
+  startStream(lang = 'auto') {
     this.stop();
-    const token = ++this.token;
-    const say = speakable(text);
-    if (!say) return;
     const s = this.getSettings();
     const provider = s.ttsProvider || 'macos';
-    const tr = lang === 'tr' || (lang === 'auto' && looksTurkish(say));
-    if (provider !== 'macos' && CLOUD[provider]) {
-      const key = provider === 'local' ? (local.available() ? 'local' : null) : this.getKey(provider);
-      if (key) {
-        try {
-          return await this.speakCloud(CLOUD[provider], key, say, s, token);
-        } catch (err) {
-          if (token !== this.token) return;
-          const name = { elevenlabs: 'ElevenLabs', openai: 'OpenAI', local: 'Yerel' }[provider];
-          this.emit('error', `${name} sesi çalışmadı (${err.message}); macOS sesine geçtim.`);
-        }
-      } else if (provider === 'local') {
-        this.emit('error', 'Yerel ses kurulu değil (Ayarlar → Konuşma sesi → Yerel sesi kur); macOS sesine geçtim.');
-      } else {
-        this.emit('error', 'Konuşma servisi için API anahtarı yok; macOS sesine geçtim.');
-      }
+    let api = null;
+    let key = null;
+    if (provider === 'local') {
+      if (local.available()) {
+        api = local;
+        key = 'local';
+      } else this.emit('error', 'Yerel ses kurulu değil (Ayarlar → Konuşma sesi → Yerel sesi kur); macOS sesine geçtim.');
+    } else if (CLOUD[provider]) {
+      key = this.getKey(provider);
+      if (key) api = CLOUD[provider];
+      else this.emit('error', 'Konuşma servisi için API anahtarı yok; macOS sesine geçtim.');
     }
-    if (token === this.token) await this.speakMac(say, tr, token);
+    this.stream = { token: this.token, buf: '', queue: [], playing: false, api, key, settings: s, lang, first: true, warned: false };
+    if (api === local) local.start().catch(() => {}); // warm the model while the agent thinks
   }
 
-  async speakCloud(api, key, text, s, token) {
-    const parts = chunks(text);
-    let next = api.synth(key, parts[0], s);
-    for (let i = 0; i < parts.length; i++) {
-      const audio = await next;
-      if (token !== this.token) return;
-      next = i + 1 < parts.length ? api.synth(key, parts[i + 1], s) : null;
-      if (next) next.catch(() => {}); // surfaced when awaited
-      const file = path.join(this.tmp, `s${this.n++ % 6}.${api === local ? 'wav' : 'mp3'}`);
-      fs.writeFileSync(file, audio);
-      await this.play('/usr/bin/afplay', [file], token);
-      if (token !== this.token) return;
+  pushText(delta) {
+    const st = this.stream;
+    if (!st || st.token !== this.token) return;
+    st.buf += delta;
+    for (;;) {
+      const cut = this.sentenceEnd(st.buf, st.first ? 12 : 40);
+      if (cut < 0) break;
+      const piece = st.buf.slice(0, cut);
+      st.buf = st.buf.slice(cut);
+      this.enqueue(piece);
     }
+  }
+
+  endStream() {
+    const st = this.stream;
+    if (!st || st.token !== this.token) return;
+    if (st.buf.trim()) this.enqueue(st.buf);
+    st.buf = '';
+  }
+
+  // Index just after a sentence end that is safe to speak (no open [tag] or ``` block), or -1.
+  sentenceEnd(buf, minLen) {
+    const re = /[.!?…:;](?=\s|$)|\n/g;
+    let m;
+    while ((m = re.exec(buf))) {
+      const end = m.index + m[0].length;
+      if (end < minLen) continue;
+      if (end === buf.length && m[0] !== '\n') return -1; // might be "3." of "3.5"; wait for the next char
+      const head = buf.slice(0, end);
+      if ((head.match(/\[/g) || []).length > (head.match(/\]/g) || []).length) continue;
+      if ((head.match(/```/g) || []).length % 2) continue;
+      return end;
+    }
+    return -1;
+  }
+
+  enqueue(raw) {
+    const st = this.stream;
+    const text = speakable(raw);
+    if (!st || !text || !/[\p{L}\p{N}]/u.test(text)) return;
+    st.first = false;
+    const tr = st.lang === 'tr' || (st.lang === 'auto' && looksTurkish(text)) || st.settings.language === 'tr';
+    const job = { text, tr, audio: null };
+    if (st.api) {
+      job.audio = st.api.synth(st.key, text, st.settings); // synthesize now; play when its turn comes
+      job.audio.catch(() => {});
+    }
+    st.queue.push(job);
+    if (!st.playing) this.drain(st);
+  }
+
+  async drain(st) {
+    st.playing = true;
+    while (st.queue.length && st.token === this.token) {
+      const job = st.queue.shift();
+      let played = false;
+      if (job.audio) {
+        try {
+          const audio = await job.audio;
+          if (st.token !== this.token) break;
+          const file = path.join(this.tmp, `s${this.n++ % 8}.${st.api === local ? 'wav' : 'mp3'}`);
+          fs.writeFileSync(file, audio);
+          await this.play('/usr/bin/afplay', [file], st.token);
+          played = true;
+        } catch (err) {
+          if (!st.warned) {
+            st.warned = true;
+            const name = { elevenlabs: 'ElevenLabs', openai: 'OpenAI', local: 'Yerel' }[st.settings.ttsProvider] || 'Ses';
+            this.emit('error', `${name} sesi çalışmadı (${err.message}); macOS sesine geçtim.`);
+          }
+          st.api = null; // rest of this answer with the macOS voice
+        }
+      }
+      if (!played && st.token === this.token) await this.speakMac(job.text, job.tr, st.token);
+    }
+    st.playing = false;
+  }
+
+  /** Speak a whole text (tests, onboarding). */
+  async speak(text, lang = 'auto') {
+    this.startStream(lang);
+    this.pushText(text);
+    this.endStream();
+    const st = this.stream;
+    while (st && st.token === this.token && (st.playing || st.queue.length)) await new Promise((r) => setTimeout(r, 50));
   }
 
   async speakMac(text, tr, token) {

@@ -239,7 +239,11 @@ function afterAnswer(r) {
   const s = store.getSettings();
   const points = parsePoints(r.text);
   if (s.pointing && points.length && lastTurn.shot) pointer.show(points, lastTurn.shot);
-  if (s.speakReplies === 'always' || (s.speakReplies === 'voice' && lastTurn.voice)) speaker.speak(r.text, s.language);
+  if (lastTurn.speak) {
+    // Agents that don't stream (Codex) deliver the whole text at the end.
+    if (!speaker.stream || speaker.stream.first) speaker.pushText(r.text);
+    speaker.endStream();
+  }
 }
 
 // ---------------------------------------------------------------- push-to-talk
@@ -433,7 +437,10 @@ function ensureClaude() {
     }
   });
   c.on('status', (st) => send('chat:event', { type: 'status', ...st }));
-  c.on('delta', (text) => send('chat:event', { type: 'delta', text }));
+  c.on('delta', (text) => {
+    send('chat:event', { type: 'delta', text });
+    if (lastTurn.speak) speaker.pushText(text);
+  });
   c.on('done', (r) => {
     if (chat) {
       const last = chat.messages[chat.messages.length - 1];
@@ -545,6 +552,9 @@ async function handleSend({ text = '', withScreen = false, voice = false }) {
 
   if (!c.send(content)) return { ok: false, error: 'Claude Code başlatılamadı.' };
   lastTurn = { shot: shot ? { displayId: shot.displayId, width: shot.width, height: shot.height } : null, voice };
+  // Start speaking with the first finished sentence instead of after the whole answer.
+  lastTurn.speak = s.speakReplies === 'always' || (s.speakReplies === 'voice' && voice);
+  if (lastTurn.speak) speaker.startStream(s.language);
 
   const userMsg = { role: 'user', text: typed, auto: !typed, screen: !!shot, at: Date.now() };
   current.messages.push(userMsg, { role: 'assistant', text: '', at: Date.now() });
