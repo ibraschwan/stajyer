@@ -8,7 +8,7 @@ execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', '/tmp/halo-stt.aiff', 
 const raw = fs.readFileSync('/tmp/halo-stt.f32');
 const samples = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
 
-const t = new Transcriber(() => ({ language: 'auto' }));
+const t = new Transcriber(() => ({ language: 'tr' }));
 const t0 = Date.now();
 t.warmup().then((st) => {
   console.log('backend:', st.label, `(ready in ${Date.now() - t0} ms)`);

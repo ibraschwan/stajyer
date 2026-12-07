@@ -56,6 +56,7 @@
   };
 
   const SPEAKER = { mic: 'Ben', system: 'Karşı taraf' };
+  const LANG_NAMES = { tr: 'Türkçe', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', auto: 'Otomatik' };
   const MODELS = [
     ['haiku', 'Haiku', 'En hızlı'],
     ['sonnet', 'Sonnet', 'Dengeli'],
@@ -508,6 +509,7 @@
     $('session-title').textContent = S.chatTitle || (S.listening ? 'Canlı oturum' : 'Oturum');
     $('session-date').textContent = new Date(S.transcript[0] ? S.transcript[0].at : Date.now()).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
     $('session-sources').textContent = S.sources.includes('system') ? 'Ben + karşı taraf' : 'Mikrofon';
+    $('session-lang').textContent = `Dil: ${LANG_NAMES[S.settings.language] || S.settings.language}`;
     const box = el.transcript;
     box.replaceChildren();
     for (const seg of S.transcript) {
@@ -547,6 +549,12 @@
     flash(e.currentTarget);
   });
   $('session-back').addEventListener('click', () => setView('chat'));
+  $('session-lang').addEventListener('click', async () => {
+    const order = ['tr', 'en', 'auto'];
+    const next = order[(order.indexOf(S.settings.language) + 1) % order.length];
+    await save({ language: next });
+    renderTranscript();
+  });
   $('session-resume').addEventListener('click', () => {
     setView('chat');
     el.input.focus();

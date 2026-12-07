@@ -65,12 +65,13 @@ const DEFAULT_SETTINGS = {
   sttPython: '', // override: python with mlx_whisper
   sttModel: '', // override: model dir (mlx) or .bin/.gguf (whisper.cpp)
   whisperPath: '', // override: whisper-cli binary
-  language: 'auto',
-  captureSystemAudio: false,
+  language: 'tr', // spoken language for transcription; 'auto' re-detects per clip and is unreliable on short clips
+  sttGlossary: '', // names / terms that help Whisper spell things right
+  captureSystemAudio: true, // other participants in Teams/Zoom/Meet (ScreenCaptureKit loopback)
   assistShortcut: 'CommandOrControl+Enter',
   toggleShortcut: 'CommandOrControl+\\',
   bounds: null,
-  settingsVersion: 3,
+  settingsVersion: 5,
 };
 
 class Store {
@@ -80,6 +81,7 @@ class Store {
     this.settingsFile = path.join(dir, 'settings.json');
     this.historyFile = path.join(dir, 'history.json');
     const saved = readJson(this.settingsFile, {});
+    const savedVersion = saved.settingsVersion;
     if ((saved.settingsVersion || 1) < 2) {
       // v2: Haiku became the default model.
       if (!saved.model || saved.model === 'default') saved.model = 'haiku';
@@ -92,7 +94,18 @@ class Store {
       }
       saved.settingsVersion = 3;
     }
+    if (saved.settingsVersion < 4) {
+      // v4: per-clip auto language detection mangled Turkish; default to Turkish.
+      if (!saved.language || saved.language === 'auto') saved.language = 'tr';
+      saved.settingsVersion = 4;
+    }
+    if (saved.settingsVersion < 5) {
+      // v5: system-audio capture verified working; on by default so online meetings hear the other side.
+      saved.captureSystemAudio = true;
+      saved.settingsVersion = 5;
+    }
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
+    if (fs.existsSync(this.settingsFile) && savedVersion !== this.settings.settingsVersion) writeJson(this.settingsFile, this.settings);
     if (!Array.isArray(this.settings.profiles) || this.settings.profiles.length === 0) {
       this.settings.profiles = DEFAULT_PROFILES;
     }

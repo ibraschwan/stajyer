@@ -46,6 +46,20 @@ class Transcriber extends EventEmitter {
     this.workerReady = null; // Promise
     this.pending = new Map();
     this.reqId = 0;
+    this.lastText = {}; // per source, fed back to Whisper as context
+  }
+
+  // Whisper's initial prompt: glossary + the previous sentence from the same speaker.
+  // Steers spelling of names/terms and keeps Turkish orthography and punctuation.
+  contextPrompt(source) {
+    const s = this.getSettings();
+    const parts = [];
+    const glossary = (s.sttGlossary || '').replace(/\s+/g, ' ').trim();
+    if (glossary) parts.push(glossary);
+    else if ((s.language || 'tr') === 'tr') parts.push('Merhaba, toplantıya hoş geldiniz. Bugünkü gündemimizi konuşalım.');
+    const prev = this.lastText[source];
+    if (prev) parts.push(prev.slice(-200));
+    return parts.join(' ').slice(-400) || null;
   }
 
   /** Re-scan the machine for a Whisper setup. */
@@ -105,8 +119,11 @@ class Transcriber extends EventEmitter {
     while (this.queue.length) {
       const chunk = this.queue.shift();
       try {
-        const text = await this.transcribe(chunk.samples);
-        if (text) this.emit('segment', { source: chunk.source, text, at: chunk.startedAt });
+        const text = await this.transcribe(chunk.samples, chunk.source);
+        if (text) {
+          this.lastText[chunk.source] = text;
+          this.emit('segment', { source: chunk.source, text, at: chunk.startedAt });
+        }
       } catch (err) {
         this.emit('error', err.message);
       }
@@ -114,7 +131,7 @@ class Transcriber extends EventEmitter {
     this.running = false;
   }
 
-  async transcribe(samples) {
+  async transcribe(samples, source = 'mic') {
     const f = await this.ensureDiscovered();
     if (!f.backend) throw new Error('Yerel Whisper bulunamadı.');
     const lang = this.getSettings().language || 'auto';
@@ -123,12 +140,14 @@ class Transcriber extends EventEmitter {
       const file = path.join(this.tmpDir, `chunk-${slot}.f32`);
       fs.writeFileSync(file, Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength));
       await this.startWorker();
-      const res = await this.request({ path: file, language: lang === 'auto' ? null : lang });
+      const res = await this.request({ path: file, language: lang === 'auto' ? null : lang, prompt: this.contextPrompt(source) });
       return clean(res.text);
     }
     const file = path.join(this.tmpDir, `chunk-${slot}.wav`);
     fs.writeFileSync(file, encodeWav(samples, 16000));
     const args = ['-m', f.model, '-f', file, '-l', lang, '-nt', '-np', '-t', String(Math.min(8, os.cpus().length))];
+    const prompt = this.contextPrompt(source);
+    if (prompt) args.push('--prompt', prompt);
     return new Promise((resolve, reject) => {
       execFile(f.binary, args, { env: childEnv(), timeout: 30000, maxBuffer: 1 << 20 }, (err, stdout) => {
         if (err) return reject(new Error(`whisper.cpp hata: ${err.message.split('\n')[0]}`));

@@ -17,11 +17,12 @@ import mlx_whisper  # noqa: E402
 MODEL = sys.argv[1]
 
 
-def run(audio, language):
+def run(audio, language, prompt=None):
     return mlx_whisper.transcribe(
         audio,
         path_or_hf_repo=MODEL,
         language=language or None,
+        initial_prompt=prompt or None,
         condition_on_previous_text=False,
         no_speech_threshold=0.6,
         verbose=None,
@@ -43,7 +44,7 @@ for line in sys.stdin:
     req = json.loads(line)
     try:
         audio = np.fromfile(req["path"], dtype="<f4")
-        r = run(audio, req.get("language"))
+        r = run(audio, req.get("language"), req.get("prompt"))
         segs = [s for s in r.get("segments", []) if s.get("no_speech_prob", 0) < 0.6]
         text = " ".join(s["text"].strip() for s in segs).strip() if segs else ""
         print(json.dumps({"id": req["id"], "text": text, "language": r.get("language")}), flush=True)

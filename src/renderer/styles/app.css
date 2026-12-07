@@ -953,3 +953,8 @@ svg {
   flex: 1;
   min-width: 0;
 }
+
+.chip-btn:hover {
+  background: var(--surface-raised-strong);
+  color: var(--text-primary);
+}

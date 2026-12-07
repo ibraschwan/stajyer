@@ -3,9 +3,9 @@
 (function () {
   const TARGET_RATE = 16000;
   const SILENCE_RMS = 0.006;
-  const MIN_SEC = 1.6; // don't cut shorter than this
-  const MAX_SEC = 9; // always cut by this
-  const PAUSE_SEC = 0.55; // trailing silence that ends a phrase
+  const MIN_SEC = 3; // don't cut shorter than this (more context = better recognition)
+  const MAX_SEC = 14; // always cut by this
+  const PAUSE_SEC = 0.7; // trailing silence that ends a phrase
 
   function downsample(input, fromRate) {
     if (fromRate === TARGET_RATE) return input;
@@ -36,7 +36,8 @@
     async start({ system = false } = {}) {
       this.ctx = new AudioContext();
       const mic = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+        // Browser noise suppression can clip syllables; Whisper handles noise better on its own.
+        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 },
       });
       this.streams.push(mic);
       this.attach('mic', mic);

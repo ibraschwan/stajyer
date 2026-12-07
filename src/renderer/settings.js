@@ -29,12 +29,12 @@
     ['max', 'Maksimum'],
   ];
   const LANGS = [
-    ['auto', 'Otomatik algıla'],
-    ['tr', 'Türkçe'],
-    ['en', 'English'],
-    ['de', 'Deutsch'],
-    ['fr', 'Français'],
-    ['es', 'Español'],
+    ['tr', 'Konuşma dili: Türkçe'],
+    ['auto', 'Konuşma dili: otomatik (kısa parçalarda hatalı)'],
+    ['en', 'Konuşma dili: English'],
+    ['de', 'Konuşma dili: Deutsch'],
+    ['fr', 'Konuşma dili: Français'],
+    ['es', 'Konuşma dili: Español'],
   ];
 
   let selected = null; // profile id being edited
@@ -236,7 +236,20 @@
             : null,
           select(LANGS, s.language, (v) => save({ language: v })),
         ),
-        row('Sistem sesini de dinle (deneysel)', 'Karşı tarafın sesini doğrudan bilgisayardan alır; kapalıyken yalnızca mikrofon.', toggle(s.captureSystemAudio, (v) => save({ captureSystemAudio: v }))),
+        h('div', { class: 'set-desc' }, 'Konuşma dili, toplantıda konuşulan dildir (Whisper’a söylenir). Cevapların dili ayrıdır; onu mod talimatı belirler.'),
+        h('div', { class: 'set-title' }, 'Sözlük'),
+        h('div', { class: 'set-desc' }, 'Toplantıda geçecek isimler, şirketler, terimler. Whisper bunları doğru yazmaya çalışır.'),
+        (() => {
+          const t = h('textarea', {
+            class: 'prompt',
+            style: 'min-height:60px',
+            placeholder: 'ör. Ayşe Yılmaz, Mehmet, HubSpot, Salesforce, OKR, sprint, Q1 bütçesi',
+            onchange: (e) => save({ sttGlossary: e.target.value }, { silent: true }),
+          });
+          t.value = s.sttGlossary || '';
+          return t;
+        })(),
+        row('Bilgisayar sesini de dinle', 'Teams, Zoom, Meet gibi uygulamalardaki karşı tarafın sesini doğrudan bilgisayardan alır (“Karşı taraf”). Kulaklık kullanın; hoparlörde ses mikrofona da girer ve satırlar çift düşer.', toggle(s.captureSystemAudio, (v) => save({ captureSystemAudio: v }))),
         !stt.available && !stt.scanning
           ? h('div', { class: 'set-desc' }, 'MLX Whisper (pip install mlx-whisper) ya da whisper.cpp (brew install whisper-cpp) ve bir Whisper modeli kuruluysa otomatik bulunur.')
           : null,

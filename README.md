@@ -39,7 +39,7 @@ Talimat ya da model değişince açık sohbet aynı Claude Code oturumundan (`--
 ## Nasıl çalışır
 
 - **Claude Code köprüsü** (`src/main/claude.js`): sohbet başına tek, uzun ömürlü `claude -p --input-format stream-json --output-format stream-json` süreci. Mesajlar (metin + ekran görüntüsü) stdin'e yazılır, yanıt token token akar, Durdur `interrupt` kontrol isteği gönderir. Varsayılan olarak araçlar kapalı ve kullanıcı ayarları/MCP yüklenmez (hızlı başlangıç); ikisi de Ayarlar'dan açılabilir (araçlar yalnızca salt okunur).
-- **Ses → yazı** (`src/main/transcriber.js`, `stt-discovery.js`): makinede zaten kurulu Whisper'ı bulur, hiçbir şey indirmez. Öncelik MLX Whisper (Apple Silicon, model bellekte kalan Python worker'ı), sonra `whisper-cli` + ggml/gguf model. Ses cümle aralarından bölünüp yerelde yazıya dökülür; her soruda son mesajdan bu yana konuşulanlar Claude'a eklenir. Mikrofon "Ben", sistem sesi (deneysel) "Karşı taraf" olarak etiketlenir.
+- **Ses → yazı** (`src/main/transcriber.js`, `stt-discovery.js`): makinede zaten kurulu Whisper'ı bulur, hiçbir şey indirmez. Öncelik MLX Whisper (Apple Silicon, model bellekte kalan Python worker'ı), sonra `whisper-cli` + ggml/gguf model. Ses cümle aralarından bölünüp yerelde yazıya dökülür; her soruda son mesajdan bu yana konuşulanlar Claude'a eklenir. Mikrofon "Ben", bilgisayar sesi (Teams/Zoom/Meet, ScreenCaptureKit loopback) "Karşı taraf" olarak etiketlenir. Konuşma dili varsayılan Türkçe; Ayarlar'daki *Sözlük* isim ve terimlerin doğru yazılmasına yardım eder.
 - **Ekran**: imlecin olduğu ekranın görüntüsü alınır (overlay o an gizlenir), en uzun kenar 1568 px JPEG.
 - **Geçmiş**: `~/Library/Application Support/Halo/history.json`; geçmişten açılan sohbet aynı Claude Code oturumunda sürer.
 
