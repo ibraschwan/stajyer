@@ -613,9 +613,14 @@ kbd {
   border-color: #c9d7ff;
   color: var(--blue-600);
 }
+.sh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .sh-btn .caret {
-  font-size: 10px;
-  opacity: 0.6;
+  opacity: 0.55;
+  stroke-width: 2.4;
 }
 .sh-share {
   margin-left: auto;

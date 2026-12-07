@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Rich, useLang } from '@/lib/i18n';
-import { Arrow, GitHub, Ring } from './icons';
+import { Arrow, Chevron, GitHub, Ring } from './icons';
 import { GITHUB_URL, RELEASES_URL } from './links';
 
 // ---------------------------------------------------------------- Tablolar (the guided-steps demo)
@@ -25,7 +25,7 @@ export function Sheets() {
     <div className="sheets">
       <div className="sh-toolbar">
         <button className={`sh-btn${menu ? ' pressed' : ''}`} data-target="ekle" onClick={() => setMenu((v) => !v)}>
-          {s.insert} <span className="caret">▾</span>
+          {s.insert} <Chevron dir="down" size={11} className="caret" />
         </button>
         <button className="sh-btn">{s.format}</button>
         <button className="sh-btn">{s.sort}</button>

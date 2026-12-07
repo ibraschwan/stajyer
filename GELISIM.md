@@ -22,3 +22,9 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Düzeltme:** Gerçek çentikli Mac'teki gibi: adaya çarpacak menüler gizlenir. Ölçüm pencere boyutu, dil ve öndeki uygulama adı değişince yenilenir.
 - **Test:** tsc + build temiz; Almanca 1280×800'de menü çubuğu "Fenster"de bitiyor, ada temiz; Türkçe 1440'ta tüm menüler görünür.
 - **Not (test aracı):** `ui` modunda tur bazen hiç başlamadan "Stajyer çalışıyor" bildirimi çıkıyor; gerçek kullanıcıda görülmedi (durdurma testinde yok). İzlenecek.
+
+### 4. "Ekle ▾" düğmesinin oku nokta gibi görünüyordu
+- **Sorun:** Turun ilk gösterdiği düğme olan Tablolar › "Ekle"deki ▾ karakteri 10 px'te nokta gibi çiziliyordu ("Ekle ·").
+- **Düzeltme:** Karakter yerine çizgi bir aşağı ok simgesi; düğme içeriği ortalı.
+- **Test:** tsc + build temiz; tur baştan sona oynadı, ekran görüntüsünde "Ekle ⌄" net.
+- **Test aracı düzeltmesi:** `shot-tour.js` dili sitenin çalışmadığı aynı kökenli bir sayfada ayarlıyor. Önceki yöntemde ilk sayfa geç açılınca tur bayrağını yeniden yazıyordu; tur başlamıyor ve 3. turdaki "bildirim" notu da buradan geliyordu (gerçek kullanıcı sorunu değil). `ui` modu turun başlamasını bekleyip durduruyor, kalan bildirimi kapatıyor.

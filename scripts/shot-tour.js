@@ -13,7 +13,8 @@ app.whenReady().then(async () => {
     console.log('console:', level, String(message).slice(0, 300));
   });
   if (lang) {
-    await win.loadURL(url);
+    // set the language on a same-origin page that doesn't run the site (so no tour starts there)
+    await win.loadURL(new URL('/__setlang__', url).href).catch(() => {});
     await win.webContents.executeJavaScript(`localStorage.setItem('stajyer.lang', '${lang}'); sessionStorage.clear()`);
   }
   await win.loadURL(url);
@@ -52,9 +53,11 @@ app.whenReady().then(async () => {
     console.log('after stop while hidden → island visible:', await js(`getComputedStyle(document.querySelector('.island-slide')).opacity > 0.9`));
     await shot('stop-hidden');
   } else {
-    await sleep(2500);
     // a real-looking pointerdown can't be synthesized as trusted, so stop the tour via its button
+    for (let i = 0; i < 40 && !(await js(`!!document.querySelector('.tourbar button')`)); i++) await sleep(100);
     await js(`document.querySelector('.tourbar button')?.click()`);
+    await sleep(300);
+    await js(`[...document.querySelectorAll('.notif-actions button')].pop()?.click()`); // close a leftover notification
     await sleep(600);
     const down = (sel) => js(`document.querySelector('${sel}').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
     await down('[data-target="menu-apple"]');
