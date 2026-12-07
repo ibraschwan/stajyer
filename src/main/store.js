@@ -91,7 +91,7 @@ const DEFAULT_SETTINGS = {
   hideKey: 'control', // tap hides/shows the overlay: 'control' | 'control-right' | 'option-right' | … | 'fn' | 'off'
   hideTapMode: 'single', // 'single' | 'double'
   pttKey: 'option-right', // hold to talk: same key names as hideKey, or 'off'
-  speakReplies: 'voice', // 'voice' = answer out loud when asked by voice | 'always' | 'off'
+  speakReplies: 'always', // 'always' | 'voice' (only when asked by voice) | 'off'
   pointing: true, // let the agent point at things on screen
   ttsProvider: 'local', // spoken replies: 'local' (Piper, open source) | 'elevenlabs' | 'openai' | 'macos'
   localVoice: '', // path of a Piper .onnx voice; empty = first installed
@@ -104,7 +104,7 @@ const DEFAULT_SETTINGS = {
   onboarded: false,
   onboardingStep: 0,
   bounds: null,
-  settingsVersion: 8,
+  settingsVersion: 9,
 };
 
 class Store {
@@ -159,6 +159,11 @@ class Store {
         saved.profiles.push({ id: 'teach', name: 'Öğret', prompt: TEACH });
       }
       saved.settingsVersion = 8;
+    }
+    if (saved.settingsVersion < 9) {
+      // v9: answers are spoken by default (like Clicky); the old default only spoke for voice questions.
+      if (!saved.speakReplies || saved.speakReplies === 'voice') saved.speakReplies = 'always';
+      saved.settingsVersion = 9;
     }
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
     if (fs.existsSync(this.settingsFile) && savedVersion !== this.settings.settingsVersion) writeJson(this.settingsFile, this.settings);

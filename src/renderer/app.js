@@ -147,6 +147,11 @@
 
     // toolbar
     if (S.settings) {
+      const speaks = S.settings.speakReplies !== 'off';
+      const btnVoice = $('btn-voice');
+      btnVoice.classList.toggle('on', speaks);
+      btnVoice.innerHTML = speaks ? ICONS.speaker : ICONS.speakerOff;
+      btnVoice.title = speaks ? 'Cevaplar sesli söyleniyor (kapat)' : 'Cevaplar sesli söylenmiyor (aç)';
       el.btnEye.classList.toggle('on', !!S.settings.autoScreen);
       el.btnEye.innerHTML = S.settings.autoScreen ? ICONS.eye : ICONS.eyeOff;
       el.btnEye.title = S.settings.autoScreen ? 'Ekran her soruda ekleniyor (kapat)' : 'Ekran eklenmiyor (aç)';
@@ -424,6 +429,11 @@
   $('shot-clear').addEventListener('click', () => el.btnShot.click());
 
   el.btnEye.addEventListener('click', () => save({ autoScreen: !S.settings.autoScreen }));
+  $('btn-voice').addEventListener('click', () => {
+    const off = S.settings.speakReplies !== 'off';
+    if (off) stajyer.voice.stop();
+    save({ speakReplies: off ? 'off' : 'always' });
+  });
 
   el.btnRight.addEventListener('click', () => {
     if (S.messages.length) newChat();

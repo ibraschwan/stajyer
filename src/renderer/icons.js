@@ -26,6 +26,8 @@
     plus: s('<path d="M12 5v14M5 12h14"/>', 'width="14" height="14"'),
     trash: s('<path d="M4.5 7h15M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l.9 12a1.8 1.8 0 0 0 1.8 1.5h5.6a1.8 1.8 0 0 0 1.8-1.5l.9-12"/>', 'width="14" height="14"'),
     screen: s('<rect x="3" y="4.5" width="18" height="12.5" rx="2.2"/><path d="M8.5 20.5h7M12 17v3.5"/>', 'width="13" height="13"'),
+    speaker: s('<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/>'),
+    speakerOff: s('<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>'),
     stop: f('<rect x="6" y="6" width="12" height="12" rx="2.5"/>'),
   };
 

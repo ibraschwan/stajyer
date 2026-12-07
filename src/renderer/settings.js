@@ -545,11 +545,11 @@
           'macOS sesiyle (Türkçe: Yelda) okunur. Esc susturur.',
           select(
             [
-              ['voice', 'Sesli sorunca'],
               ['always', 'Her zaman'],
+              ['voice', 'Sesli sorunca'],
               ['off', 'Kapalı'],
             ],
-            s.speakReplies || 'voice',
+            s.speakReplies || 'always',
             (v) => save({ speakReplies: v }),
           ),
         ),
