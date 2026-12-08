@@ -731,7 +731,8 @@ function ensureClaude() {
   });
   c.on('status', (st) => send('chat:event', { type: 'status', ...st }));
   c.on('delta', (text) => send('chat:event', { type: 'delta', text }));
-  c.on('done', (r) => {
+  c.on('done', (r0) => {
+    const r = r0 && r0.isError ? { ...r0, errorText: friendlyAgentError(agent, r0.errorText) } : r0;
     if (chat) {
       const last = chat.messages[chat.messages.length - 1];
       if (last && last.role === 'assistant') {
@@ -747,7 +748,8 @@ function ensureClaude() {
     if (r.isError && /authenticat|OAuth|API Error|ENOTFOUND|ECONN|network|reach the API/i.test(String(r.errorText || ''))) needsRestart = true;
     if (needsRestart) resetClaude();
   });
-  c.on('error', (message) => {
+  c.on('error', (raw) => {
+    const message = friendlyAgentError(agent, raw);
     if (chat) {
       const last = chat.messages[chat.messages.length - 1];
       if (last && last.role === 'assistant' && !last.text) last.error = message;
@@ -759,6 +761,20 @@ function ensureClaude() {
     if (claude === c) claude = null;
   });
   return c;
+}
+
+// The CLIs' own login errors ("Please run /login", "Not logged in", 401…) mean nothing inside an
+// overlay; say what to do, in Turkish, and keep the original line as the detail.
+function friendlyAgentError(agent, text) {
+  const raw = String(text || '').trim();
+  if (!/please run \/login|not logged in|not signed in|codex login|invalid api key|\b401\b|unauthori[sz]ed|oauth token (has )?expired/i.test(raw)) return text;
+  const how =
+    agent.kind === 'claude'
+      ? 'Terminal’de `claude` yazıp `/login` ile giriş yap'
+      : agent.kind === 'codex'
+        ? 'Terminal’de `codex login` çalıştır'
+        : `${agent.name} uygulamasında giriş yap`;
+  return `${agent.name} oturumu açık değil. ${how}, sonra soruyu tekrar gönder.\n(${raw.split('\n')[0].slice(0, 160)})`;
 }
 
 function prewarm() {

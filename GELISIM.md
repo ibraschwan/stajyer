@@ -1,13 +1,13 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 45 site + 34 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 45 site + 35 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
 **En önemli düzeltmeler**
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
-- **Uygulama · Ada ve panel:** Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
+- **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
 - **Uygulama · Ayarlar:** Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
@@ -469,3 +469,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Apple menüsünden açılan "Hakkında" kutusunda üç trafik ışığı da renkli ve çalışıyordu; yeşile basınca 300×260'lık kutu tüm ekranı kaplıyordu. macOS'ta "Hakkında" panellerinde küçült ve büyüt devre dışıdır (gri).
 - **Düzeltme:** Pencereye `fixed` seçeneği; "Hakkında" kutusunda sarı/yeşil gri ve devre dışı. Diğer pencereler değişmedi.
 - **Test:** tsc + build temiz; yeşile tıklama sonrası kutu aynı boyutta (300×260), düğmeler `false,true,true`; Ayarlar penceresinde üçü de etkin ✓; görüntü; `npm run test:site` 13/13.
+
+### U35. Ajanda oturum açık değilse ada ham CLI hatası gösteriyordu (UX)
+- **Kontrol:** Kaydetme sırasında disk/izin hatası: genel `uncaughtException` işleyicisi günlüğe yazıp uygulamayı ayakta tutuyor. Ana süreçte yakalanmamış promise reddi de çökertmiyor (Electron yalnızca uyarıyor; denendi).
+- **Sorun:** Claude Code'a ya da Codex'e giriş yapılmamışsa (yeni kurulum, süresi dolmuş oturum) adada yalnızca CLI'nin ham satırı görünüyordu: "Invalid API key · Please run /login", "Not logged in"… Kullanıcı bunun ne demek olduğunu ve nereye "/login" yazacağını bilmiyor. Metinler, kullanıcının oturumuna dokunmadan CLI dosyalarından çıkarıldı.
+- **Düzeltme:** Oturum hataları (`/login`, "not logged in/signed in", `codex login`, "invalid api key", 401, "unauthorized", süresi dolmuş OAuth) Türkçe ve yapılacak işi söyleyen bir mesaja çevriliyor: "Claude Code oturumu açık değil. Terminal'de `claude` yazıp `/login` ile giriş yap, sonra soruyu tekrar gönder." (Codex: `codex login`; ACP ajanları: kendi uygulamalarında giriş). Ham satır parantez içinde altta kalıyor. Diğer hatalar (hız sınırı, 500…) değişmedi; ağ/oturum sonrası yeniden başlatma kuralı aynı şekilde çalışıyor.
+- **Test:** `node --check` ✓; dönüştürücü 5 örnekle denendi (Claude/Codex/ACP oturum hataları çevriliyor, hız sınırı ve 500 aynı kalıyor) ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı. (Kullanıcının oturumu kapatılmadığı için canlı tetiklenmedi.)
