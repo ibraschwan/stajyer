@@ -151,7 +151,9 @@ export async function runTour(api: TourApi) {
   api.keys(null);
   await sleep(1200);
 
-  // 9 · your turn
+  // 9 · your turn: tidy up first (close Settings with its own red button), then hand over
+  await click('close-settings');
+  await sleep(500);
   api.caption('end', 9);
   api.fresh();
   await click('island');

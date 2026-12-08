@@ -215,7 +215,7 @@ export function Window({
     : { left: state.x, top: state.y, width: state.w, height: state.h };
   const lights = (
     <div className="lights">
-      <button className="l-close" onClick={onClose} aria-label="close" />
+      <button className="l-close" onClick={onClose} aria-label="close" data-target={`close-${id}`} />
       <button className="l-min" onClick={onMin} aria-label="minimize" />
       <button className="l-max" onClick={onZoom} aria-label="zoom" />
     </div>

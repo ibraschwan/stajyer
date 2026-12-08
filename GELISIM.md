@@ -115,3 +115,11 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** Diske yalnızca dinleyicinin yaşam döngüsü (ready, izin, hata) yazılır; tek tek tuş olayları yalnızca `STAJYER_KEYS_DEBUG=1` ile. Var olan dosyadaki tuş satırları temizlendi (507 → 40 satır, yalnızca ready/izin satırları).
 - **Test:** `node --check` ✓; paketlendi, yeniden başlatıldı: günlüğe yalnızca "ready" eklendi, dinleyici çalışıyor, ana günlükte hata yok, port kapalı. (Tuş olayını betikle göndermek macOS izniyle engelli; filtre tek satırlık ve tuşların uygulamaya iletilmesi değişmedi.)
 - **Ayrıca kontrol edildi, sorun yok:** Canlı uygulamada ajan Codex'e çevrilip soru soruldu: doğru Türkçe cevap 5,6 sn'de (Codex cevabı tek parça veriyor, akış yok; beklenen). Ayarlar eski haline (Claude Code · Haiku, ekran görüntüsü açık) döndürüldü, test sohbeti silindi.
+
+> Kullanıcı isteğiyle döngüye UI/UX cilası da eklendi: hata avının yanında her turda görsel tutarlılık, netlik ve etkileşim kalitesi. Yeni özellik yine sormadan yok.
+
+### 15. Tur dağınık bir ekranla bitiyordu (UX)
+- **Sorun:** "Sıra sende" anında Ayarlar penceresi her şeyin üstündeydi ve açık ada onun başlığını örtüyordu; ziyaretçinin kontrolü aldığı an kalabalık görünüyordu.
+- **Düzeltme:** Son sahneden önce hayalet imleç Ayarlar'ı kendi kırmızı düğmesiyle kapatır (gerçek bir kapatma; etkinlik kaydına da düşer), sonra ada önerilerle açılır.
+- **Test:** tsc + build temiz; tur baştan sona oynadı, son karede masaüstünde Tablolar + Toplantı ve ada var.
+- **Sıradaki (görüldü):** Toplantı penceresinde döküm taşıyor; koyu pencerede beyaz kaydırma çubuğu ve alttan kesilen "Stajyer notları" düğmesi.
