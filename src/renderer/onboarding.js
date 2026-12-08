@@ -80,11 +80,15 @@
     const box = $('agents');
     // Installed agents first (the greyed ones last), and 4 cards as 2×2 rather than 3 + a lone one.
     const list = [...status.agents].sort((x, y) => Number(y.available) - Number(x.available));
+    // No agent at all: say so plainly (otherwise four greyed cards and "you can change it anytime").
+    const none = !list.some((x) => x.available);
+    $('agent-none').hidden = !none;
+    $('agent-hint').hidden = none;
     box.style.gridTemplateColumns = `repeat(${list.length === 4 ? 2 : Math.min(3, list.length)}, 1fr)`;
     box.replaceChildren(
       ...list.map((a) => {
         const b = document.createElement('button');
-        b.className = `agent${a.available ? ' ok' : ' na'}${a.id === status.agentId ? ' sel' : ''}`;
+        b.className = `agent${a.available ? ' ok' : ' na'}${a.available && a.id === status.agentId ? ' sel' : ''}`;
         b.innerHTML = '<b></b><span></span>';
         b.firstChild.textContent = a.name;
         b.lastChild.textContent = a.available ? 'Hazır ✓' : 'Kurulu değil';
