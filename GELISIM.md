@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 47 site + 37 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 48 site + 37 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -14,7 +14,7 @@
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
-- **Site · Erişilebilirlik:** Açık ve koyu yüzeylerdeki küçük yazılar AA kontrastında, testi var (46–47); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
+- **Site · Erişilebilirlik:** Ana indirme düğmesi ve tüm küçük yazılar AA kontrastında, testi var (46–48); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
 **Test komutları:** `npm run test:site` (14 kontrol: 9 dilde metin, site verisi engelli tarayıcı ve kontrast dahil; tur 47’de 14/14), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
 
@@ -496,3 +496,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Ortak `--text-tertiary` (%42 beyaz) adanın zemininde 4,00:1. Bu renk adada boş durum mesajlarında, toplantı dökümündeki konuşmacı/saat etiketlerinde, mod çipinde, menü başlıklarında ve tanıtımın ipuçlarında kullanılıyor (20 yer). Sitede 47. turda düzeltilen ada alt satırının uygulamadaki karşılığı.
 - **Düzeltme:** `--text-tertiary` %48: ada zemininde 4,79:1, dinleme (mavi) zemininde 4,73:1; ikincil metin (%64) ile arada fark korunuyor.
 - **Test:** Hesap: %42 → 4,00, %48 → 4,79 (normal) / 4,73 (dinleme). Tanıtımın 6 adımında her metin ≥4,5:1 ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 48. Ana "Download for macOS" düğmesi ve birkaç küçük yazı AA kontrastının altındaydı (erişilebilirlik / pazarlama)
+- **Sorun:** Kontrast ölçümü pencerelere ve telefon sayfasına yayıldı. Gerçek düşükler: **mavi gradyan düğmelerde beyaz yazı** (ana "Download for macOS", Tablolar'daki "Share"; gradyan #5b8efb→#2f6bf5): üstte 3,1, ortada 3,8:1 (14,5 px yazı için 4,5 gerekir). Ayrıca "Open source · macOS" hapı ve Tablolar'daki seçili satır (açık mavi zeminde mavi yazı) 4,16; toplantı dökümündeki saatler 3,82; toplantı notlarındaki küçük başlıklar ("You could say") 4,32. (Ölçüm aracı gradyan zemini görmediği için düğmeler önce yanıltıcı 1,0 çıktı; gradyan uçları ayrıca hesaplandı.)
+- **Düzeltme:** `--grad` #3570ee→#2563e6 (ortada 4,84, en açık uçta 4,46; aynı mavi ton). Açık mavi zemin üstündeki mavi yazı #2560e0 (4,94); döküm saatleri %40 → %55, not başlıkları %45 → %58 beyaz.
+- **Test:** build temiz; yeniden ölçüm: Toplantı "all pass", hap ve seçili satır geçiyor; düğme görüntüsü (hâlâ canlı mavi). `npm run test:site` 14/14.
