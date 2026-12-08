@@ -1,11 +1,11 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 44 site + 33 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 44 site + 34 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
 **En önemli düzeltmeler**
-- **Uygulama · Hata ve gizlilik:** Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
+- **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
 - **Uygulama · Ayarlar:** Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
@@ -458,3 +458,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** `localStorage` / `sessionStorage`, tarayıcı site verisini engellediğinde (Firefox'ta "tüm çerezleri engelle", Brave/kurumsal politikalar) erişimde `SecurityError` fırlatır. Dil seçimi ve tur kaydı bunlara korumasız erişiyordu; React ağacı çöküyor, ziyaretçi yalnızca "This page couldn't load · Reload / Back" görüyordu (masaüstünde ölçüldü: ada yok, 1 yakalanmamış hata).
 - **Düzeltme:** `web/lib/storage.ts`: hiç hata fırlatmayan `readStore` / `writeStore`; dil (i18n) ve tur kaydı (Desktop) bunları kullanıyor. Depolama yoksa tercih kaydedilmez, site normal çalışır. (`<head>`'deki dil betiği zaten try/catch içindeydi.)
 - **Test:** tsc + build temiz; depolama engelli simülasyonu (erişimde hata fırlatan preload): masaüstünde ada ve tur var, 0 hata; telefonda sayfa açık, 0 hata ✓. Kalıcı kontrol: `scripts/check-nostorage.js` → `npm run test:site` 13. kontrol. `npm run test:site` 12/12 (ekleme öncesi) + yeni kontrol ✓.
+
+### U34. Bozuk bir ayar ya da geçmiş dosyası uygulamayı açılışta/kapanışta çökertiyordu (kritik hata)
+- **Sorun:** Store, `settings.json` / `history.json` için yalnızca JSON okuma hatasını yakalıyordu. Geçerli ama beklenmeyen içerikle (yarım yazım, elle düzenleme, eski sürüm) denendi: `settings.json` = `null` → açılışta çökme; `history.json` = `null`, `{}` ya da içinde `null` olan dizi → çökme; `transcript` alanı olmayan bir sohbet → kapanışta (`flush`) ve toplantı başlatınca çökme.
+- **Düzeltme:** `readJson` beklenen tipi denetliyor (ayarlar nesne, geçmiş dizi); okunamayan ya da tipi yanlış dosya üzerine yazılmıyor, `<ad>.corrupt-<zaman>` olarak kenara alınıyor (veri kaybolmuyor) ve uygulama varsayılanlarla açılıyor. Geçmişte sohbet olmayan kayıtlar ayıklanıyor, eksik `transcript` boş diziyle tamamlanıyor; `flush` da eksik alana dayanıklı.
+- **Test:** `node --check` ✓; 6 bozuk dosya durumu (bozuk JSON, `null`, yanlış tip, bozuk kayıtlar, boş, yok) Store ile denendi: hepsi açılıyor, kapanıyor (`flush`), bozuk dosya yedekleniyor ✓. Gerçek verinin kopyası: 36 sohbet, 6 mod sorunsuz. Paketlendi, yeniden başlatıldı; gerçek dosyalar kenara alınmadı (0 `.corrupt`), günlükte hata yok, port kapalı.

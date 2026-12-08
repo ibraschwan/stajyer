@@ -170,7 +170,10 @@ class Store {
     if (!this.settings.profiles.some((p) => p.id === this.settings.activeProfileId)) {
       this.settings.activeProfileId = this.settings.profiles[0].id;
     }
-    this.history = readJson(this.historyFile, []);
+    // Drop entries that aren't chats (hand edits, partial writes) instead of failing on them later.
+    this.history = readJson(this.historyFile, [])
+      .filter((c) => c && typeof c === 'object' && c.id != null && Array.isArray(c.messages))
+      .map((c) => (Array.isArray(c.transcript) ? c : { ...c, transcript: [] })); // main.js slices/pushes it
     this.saveTimer = null;
   }
 
@@ -241,18 +244,37 @@ class Store {
   flush() {
     clearTimeout(this.saveTimer);
     // Drop empty chats and cap history size.
-    const kept = this.history.filter((c) => c.messages.length > 0 || c.transcript.length > 0);
+    const kept = this.history.filter((c) => c.messages.length > 0 || (c.transcript || []).length > 0);
     kept.sort((a, b) => b.updatedAt - a.updatedAt);
     writeJson(this.historyFile, kept.slice(0, 200));
   }
 }
 
+// A missing file is normal. A file that doesn't parse, or holds the wrong shape (`null`, `{}` for the
+// history, …), used to crash the app at launch; now it's set aside as <name>.corrupt-<time> (never
+// silently overwritten) and the app starts from the fallback.
 function readJson(file, fallback) {
+  let text;
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    text = fs.readFileSync(file, 'utf8');
   } catch {
     return fallback;
   }
+  try {
+    const v = JSON.parse(text);
+    const ok = Array.isArray(fallback) ? Array.isArray(v) : v && typeof v === 'object' && !Array.isArray(v);
+    if (ok) return v;
+  } catch {
+    /* fall through */
+  }
+  if (text.trim()) {
+    try {
+      fs.renameSync(file, `${file}.corrupt-${Date.now()}`);
+    } catch {
+      /* best effort */
+    }
+  }
+  return fallback;
 }
 
 function writeJson(file, data) {
