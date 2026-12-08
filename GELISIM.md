@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 54 site + 44 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 55 site + 45 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -573,3 +573,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 
 ### 55. Kontrol turu: düzeltilecek sorun bulunmadı (site)
 - Statik HTML yapısı (arama motorları ve ekran okuyucular): tek `<h1>` ("Ekranını gören stajyer."), 7 `<h2>`, bir `<main>`; `<img>` yok; `aria-hidden` olmayan 3 SVG'nin hepsi `aria-hidden` kapların içinde (duvar kağıdı, işaretçi ve hayalet imleç katmanları); `target="_blank"` bağlantılarının hepsinde `noopener`.
+
+### U45. Oturum listesinin hata metni HTML olarak basılıyordu (sağlamlık)
+- **Kontrol:** Renderer'lardaki tüm `innerHTML` kullanımları tarandı. Ajan cevapları güvenli: Markdown'daki ham HTML kaçışlanıyor (`marked` html renderer'ı → `escapeHtml`), CSP `script-src 'self'` satır içi betiği engelliyor. Ayarlar/panel/tanıtım/işaretçide `innerHTML` ve `html:` yalnızca sabit metin ve simge alıyor.
+- **Sorun:** Ada → oturumlar görünümünde ajan CLI'sinin hata metni (`res.error`) kaçışsız `innerHTML`'e yazılıyordu; `<…>` içeren bir yol ya da yer tutucu görüntüyü bozar, metnin bir kısmı kaybolurdu.
+- **Düzeltme:** `escapeHtml(res.error)`.
+- **Test:** `node --check` ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.

@@ -679,7 +679,8 @@
     const list = (res && res.sessions) || [];
     box.replaceChildren();
     if (!list.length) {
-      box.innerHTML = `<div class="empty">${res && res.error ? res.error : res && res.supported === false ? 'Bu ajan oturum listelemeyi desteklemiyor.' : 'Oturum bulunamadı.'}</div>`;
+      // The error is the agent CLI's own text (paths, <placeholders>…): show it as text, not markup.
+      box.innerHTML = `<div class="empty">${res && res.error ? escapeHtml(res.error) : res && res.supported === false ? 'Bu ajan oturum listelemeyi desteklemiyor.' : 'Oturum bulunamadı.'}</div>`;
       return;
     }
     for (const s of list) {
