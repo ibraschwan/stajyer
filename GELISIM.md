@@ -539,3 +539,7 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Kısayollar → Tek tuş'ta gizleme ve bas-konuş için aynı tuş (ya da örtüşen tuşlar: gizleme "Control" = iki taraf, bas-konuş "Sağ Control") seçilebiliyordu. Yerel yardımcıda dokunma ≤400 ms, bas-konuş 220 ms basılı tutunca başlıyor (`stajyer-keys.swift`, `main.js`); aynı tuşta 220–400 ms'lik bir basış hem dinlemeyi başlatıp hem de bırakınca "dokunma" sayılıp adayı gizliyordu.
 - **Düzeltme:** İki açılır listede diğerinin kullandığı (ya da onunla örtüşen) tuş devre dışı ve "(bas-konuş kullanıyor)" / "(gizleme kullanıyor)" diye işaretli. Eşleşme kuralı `main.js`'teki `keyMatches` ile aynı (taraf belirtilmemişse iki taraf).
 - **Test:** `node --check` ✓; sahte API'li Ayarlar: gizleme=Control, bas-konuş=Sağ Option iken gizleme listesinde iki Option seçeneği, bas-konuş listesinde Sağ Control devre dışı ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 52. Kontrol turu: düzeltilecek sorun bulunmadı (site)
+- U41'in sitedeki karşılığı: demo Ayarlar'da gizleme ve bas-konuş listelerinin tek ortak seçeneği "Fn"; demo Fn tuşunu dinlemediği için işlevsel çakışma yok, değişiklik gerekmedi.
+- En yaygın Mac görünümü (M2/M3 MacBook Air, Chrome'da ~1470×830) İngilizce tur: açılış, ⌘⏎ cevabı, toplantı, ajan paneli, adım takibi, gizleme kareleri düzgün. Gizleme karesindeki soluk satırlar kapanan Ayarlar penceresinin solma animasyonu (geçici).
