@@ -24,7 +24,15 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   }, [setLangState]);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = strings(lang).meta.title;
+    const want = strings(lang).meta.title;
+    document.title = want;
+    // Next's metadata can write the static (Turkish) <title> back after hydration — it did for
+    // English, whose strings are ready at once. Keep the tab title in the visitor's language.
+    const keep = new MutationObserver(() => {
+      if (document.title !== want) document.title = want;
+    });
+    keep.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => keep.disconnect();
   }, [lang]);
   const setLang = useCallback(
     (l: Lang) => {

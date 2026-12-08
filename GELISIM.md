@@ -8,7 +8,7 @@
 - **Uygulama · Durdur hatası (U15):** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu (yedek zamanlayıcı yeni turu öldürüyordu). Düzeltildi, test artık hatayı yakalıyor.
 - **Uygulama · Gizlilik (U4):** Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar temizlendi.
 - **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); ajan listesi sitedeki gibi renkli rozetli (U21); Whisper yolu tek satır, ev klasörü "~" (U22); tanıtımda ajanlar 2×2, kurulu olanlar önde (U23), izin adımında tek birincil düğme (U24); mod açıklamaları Türkçe (U25); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
-- **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları artık Türkçe gelmiyor (30), Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
+- **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor, Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35), "Tamam ✓" ortada ve pencereye binmiyor (32), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün, eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22), adsız düğme kalmadı (34), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
 
@@ -360,3 +360,10 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Her modun altında sistem talimatının ilk satırı gösteriliyordu; hazır modların talimatları İngilizce olduğu için Türkçe arayüzde "You are Stajyer, a real-time assistant…", "Meeting copilot.", "Teacher, like a patient friend…", "Coding help." yazıyordu (yalnızca "Toplantı notları" Türkçeydi).
 - **Düzeltme:** Hazır 5 mod için ne yaptığını anlatan kısa Türkçe açıklama (ör. Kod: "Ekrandaki kodu ve hatayı okur; önce düzeltmeyi verir."). Kullanıcının eklediği modlar eskisi gibi kendi talimatının ilk satırını gösterir. Talimatların kendisi değişmedi.
 - **Test:** `node --check` ✓; `scripts/shot-app.js` Talimatlar sayfası görüntüsü ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 36. İngilizce ziyaretçide tarayıcı sekmesinin başlığı Türkçe kalıyordu (hata / pazarlama)
+- **Kontrol:** 1024×700 turu temiz; telefonda (360 px) 9 dilin hiçbirinde yatay taşma yok, `<html lang>` doğru.
+- **Sorun:** Sekme başlığı Almanca/Japonca vb.'de değişiyor ama İngilizcede "Stajyer: ekranını gören stajyer" kalıyordu. İngilizce metinler anında hazır olduğu için başlığımız, Next'in statik (Türkçe) `<title>`'ı hidrasyondan sonra geri yazmasından önce konuyor ve eziliyordu. Paylaşılan bağlantıdan gelen İngilizce ziyaretçinin sekmede gördüğü ilk şey buydu.
+- **Düzeltme:** Başlık seçili dilde tutulur: `<head>` izlenir, başka biri başlığı değiştirirse seçili dile geri alınır (dil değişince izleyici yenilenir).
+- **Test:** tsc + build temiz; tr/en/de/ja yüklemede başlık doğru, tek `<title>`; menüden Fransızcaya geçince sekme "Stajyer : le stagiaire qui voit ton écran" ✓; `npm run test:site` 11/11.
+- **Not:** Arama motorlarının ve paylaşım önizlemelerinin gördüğü (statik) başlık hâlâ Türkçe; dil başına sayfa/OG görseli "Sana sorulacaklar"da bekliyor.
