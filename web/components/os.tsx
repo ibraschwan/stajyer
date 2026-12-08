@@ -335,8 +335,19 @@ type Rect = { x: number; y: number; w: number; h: number };
 
 // Put the label beside the target, not under it: under it sits what comes next (a menu's items, a link).
 const LABEL_ROOM = 200;
-const side = (r: Rect) =>
-  typeof window === 'undefined' ? 'below' : r.x + r.w + 18 + LABEL_ROOM < window.innerWidth ? 'right' : r.x - 18 - LABEL_ROOM > 0 ? 'left' : 'below';
+// Where the label goes: right of the outline, else left, else below; never off screen and never
+// over the open island (it sat on the island's answer text when the target was just left of it).
+const side = (r: Rect, text: string) => {
+  if (typeof window === 'undefined') return 'below';
+  const w = Math.min(LABEL_ROOM, text.length * 7.5 + 24);
+  const isl = document.querySelector('.island.open')?.getBoundingClientRect();
+  const free = (x: number, y: number) =>
+    x >= 0 && x + w <= window.innerWidth && !(isl && x < isl.right && x + w > isl.left && y < isl.bottom && y + 32 > isl.top);
+  const midY = r.y + r.h / 2 - 16;
+  if (free(r.x + r.w + 18, midY)) return 'right';
+  if (free(r.x - 18 - w, midY)) return 'left';
+  return 'below';
+};
 
 export function Pointer({
   step,
@@ -388,6 +399,7 @@ export function Pointer({
     else if (!step) setCursor((c) => ({ ...c, visible: false }));
   }, [rect, step]);
 
+  const labelText = step ? (usingFallback && fallback ? `${first}: ${fallback.label}` : total > 1 ? `${stepNo}/${total} · ${step.label}` : step.label) : '';
   return (
     <div className="pointer-layer" aria-hidden>
       <AnimatePresence>
@@ -401,8 +413,8 @@ export function Pointer({
             transition={{ type: 'spring', stiffness: 300, damping: 24 }}
             style={{ left: rect.x - 6, top: rect.y - 6, width: rect.w + 12, height: rect.h + 12 }}
           >
-            <span className={`pl-label ${side(rect)}`}>
-              {usingFallback && fallback ? `${first}: ${fallback.label}` : total > 1 ? `${stepNo}/${total} · ${step.label}` : step.label}
+            <span className={`pl-label ${side(rect, labelText)}`}>
+              {labelText}
             </span>
           </motion.div>
         )}

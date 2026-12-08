@@ -9,7 +9,7 @@
 - **Uygulama · Gizlilik (U4):** Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar temizlendi.
 - **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); ajan listesi sitedeki gibi renkli rozetli (U21); Whisper yolu tek satır, ev klasörü "~" (U22); tanıtımda ajanlar 2×2, kurulu olanlar önde (U23), izin adımında tek birincil düğme (U24); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları artık Türkçe gelmiyor (30), Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
-- **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı örtmüyor (6), "Tamam ✓" ortada ve pencereye binmiyor (32), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün, eski satırlar solarak kayıyor (16–17, 33).
+- **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35), "Tamam ✓" ortada ve pencereye binmiyor (32), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün, eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22), adsız düğme kalmadı (34), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
 
 **Test komutları:** `npm run test:site` (11 kontrol), `npm run test:bridge`, `npm run test:interrupt`, `npm run test:stt`. Hepsi şu an geçiyor.
@@ -350,3 +350,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Bir izin eksikken hem satırdaki "İzin ver" hem de alttaki parlayan "Sonra hallederim" mavi birincil düğmeydi; göz önce izni atlamaya gidiyordu.
 - **Düzeltme:** İzin eksikken "Sonra hallederim" ikincil (gri) düğme olur; "İzin ver" tek birincil eylem kalır. Tüm izinler verilince düğme yine mavi "Devam"; diğer adımlar değişmedi.
 - **Test:** `node --check` ✓; sahte API'li tanıtım: adım 0–1–3 `primary`, eksik izinli adım 2 `ghost` ✓, ekran görüntüsü. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 35. İşaretçi etiketi açık adanın cevabının üstüne biniyordu (hata / UI)
+- **Sorun:** 1280×720'de İspanyolca "¿Cómo añado un gráfico?" çipinde "Insertar" düğmesi adanın hemen solunda kalıyor; etiket ("1/2 · Insertar") düğmenin sağına, yani adanın içine konup cevabın ikinci satırını ("señale.") örtüyordu. Cevap cümlenin ortasında kesilmiş gibi görünüyordu.
+- **Düzeltme:** Etiketin yeri seçilirken açık adanın kutusu da hesaba katılıyor (etiket genişliği metinden tahmin ediliyor): sağ boşsa sağ, değilse sol, o da olmazsa alt.
+- **Test:** tsc + build temiz; İspanyolca 1280×720'de etiket sola geçti, cevabın tamamı görünüyor ✓; Türkçe 1440×900 çip senaryosu değişmedi (4/4 hedef bulundu, etiket sağda) ✓; `npm run test:site` 11/11.
