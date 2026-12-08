@@ -396,3 +396,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Tanıtımın ilk ekranındaki üç haptan biri "Dinler ve konuşur" idi. Sesli cevaplar 7 Aralık'ta kaldırıldı (`823489b`); Stajyer dinler ve yazıya döker, sesle cevap vermez. Kullanıcının ilk gördüğü ekranda olmayan bir özellik vaat ediliyordu. (Uygulamanın başka yerinde ve sitede böyle bir iddia yok; sitedeki "speaks ACP" protokol anlamında.)
 - **Düzeltme:** Hap: "Dinler, yazıya döker".
 - **Test:** Tanıtım sahte API ile çekildi, üç hap tek satır ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 39. Kontrol turu: düzeltilecek sorun bulunmadı (site)
+- Doğruluk: demodaki ajan/model adları gerçek uygulamayla uyumlu (Codex `gpt-6-luna` gerçekten `codex debug models` listesinde); sitede sesli cevap gibi kaldırılmış bir özellik vaadi yok (U28'in sitedeki karşılığı yok).
+- Telefon: gizli masaüstünde tur başlamıyor (pil/işlemci harcamıyor), konsol temiz.
+- Japonca klavye akışı: ⌘⏎ ekrana bakıyor, yazı + Enter soruyor (cevap Japonca), Esc kapatıyor ✓.
