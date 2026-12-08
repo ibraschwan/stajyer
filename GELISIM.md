@@ -1,5 +1,21 @@
 # Gelişim günlüğü (stajyer.app)
 
+## ☀️ Sabah özeti (8 Aralık gecesi, ~40 tur)
+
+**Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu (aşağıda "Sana sorulacaklar"ın ilk maddesi).
+
+**En önemli düzeltmeler**
+- **Uygulama · Durdur hatası (U15):** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu (yedek zamanlayıcı yeni turu öldürüyordu). Düzeltildi, test artık hatayı yakalıyor.
+- **Uygulama · Gizlilik (U4):** Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar temizlendi.
+- **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
+- **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı örtmüyor (6), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün (16–17).
+- **Site · Erişilebilirlik:** Klavyeyle ada (22), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
+
+**Test komutları:** `npm run test:site` (11 kontrol), `npm run test:bridge`, `npm run test:interrupt`, `npm run test:stt`. Hepsi şu an geçiyor.
+
+**Temizlik:** Testlerden kalan sohbetler Stajyer geçmişinden ve Claude Code/Codex/Antigravity depolarından silindi (OpenCode'da 1 kısa test oturumu kaldı). Uygulama normal açılışla çalışıyor, hata ayıklama portu kapalı.
+
 Her tur: tek bir hata ya da deneyim sorunu → düzeltme → test (tsc, next build, `scripts/shot-tour.js` tur/ui senaryoları) → küçük commit.
 Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 
