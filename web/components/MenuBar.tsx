@@ -121,7 +121,8 @@ export function MenuBar({
       <div className="mb-left" ref={left}>
         {menus.map((m, i) => (
           <div key={m.id} className={`mb-slot${i >= cut ? ' cut' : ''}`} aria-hidden={i >= cut || undefined}>
-            <button {...title(m.id)} aria-haspopup="menu" aria-expanded={open === m.id}>
+            {/* The Apple menu's title is a logo: give it the name VoiceOver uses on a Mac. */}
+            <button {...title(m.id)} aria-haspopup="menu" aria-expanded={open === m.id} aria-label={typeof m.title === 'string' ? undefined : m.id === 'apple' ? 'Apple' : m.id}>
               {m.bold ? <b>{m.title}</b> : m.title}
             </button>
             <AnimatePresence>

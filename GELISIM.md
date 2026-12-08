@@ -10,7 +10,7 @@
 - **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); ajan listesi sitedeki gibi renkli rozetli (U21); Whisper yolu tek satır, ev klasörü "~" (U22); tanıtımda ajanlar 2×2, kurulu olanlar önde (U23); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları artık Türkçe gelmiyor (30), Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı örtmüyor (6), "Tamam ✓" ortada ve pencereye binmiyor (32), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün, eski satırlar solarak kayıyor (16–17, 33).
-- **Site · Erişilebilirlik:** Klavyeyle ada (22), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
+- **Site · Erişilebilirlik:** Klavyeyle ada (22), adsız düğme kalmadı (34), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
 
 **Test komutları:** `npm run test:site` (11 kontrol), `npm run test:bridge`, `npm run test:interrupt`, `npm run test:stt`. Hepsi şu an geçiyor.
 
@@ -339,3 +339,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** 4 ajan 3 sütunda 3 + 1 diziliyordu: kurulu olmayan (soluk) Antigravity üst satırda, kurulu OpenCode alt satırda tek başına. Uygulamayı ilk açan kişinin gördüğü ikinci ekran dağınık duruyordu.
 - **Düzeltme:** Kurulu ajanlar öne, kurulu olmayanlar sona; 4 ajan 2×2 (diğer sayılarda en fazla 3 sütun).
 - **Test:** `node --check` ✓; tanıtım adımı yeniden çekildi: Claude Code · Codex / OpenCode · Antigravity (soluk) ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 34. Apple menüsü düğmesinin erişilebilir adı yoktu (erişilebilirlik)
+- **Kontrol:** Turun sonunda adanın bir an boş kutu gibi görünmesi yalnızca açılış animasyonunun ilk ~50 ms'si (ada 0,3 sn'de tam açılıyor, içerik görünür; hata değil). Klavye (Tab) sırası doğru: menüler → Stajyer → dil → ada → masaüstü simgeleri → Dock. Düğmelerde tarayıcının odak halkası kapatılmamış.
+- **Sorun:** Tab sırasındaki ilk düğme olan Apple menüsünün başlığı yalnızca bir logo; ekran okuyucu "düğme" diye okuyordu.
+- **Düzeltme:** Başlığı yazı olmayan menülere erişilebilir ad (Apple menüsü için macOS'taki gibi "Apple").
+- **Test:** tsc + build temiz; ekrandaki tüm düğme/bağlantılarda ad taraması: adsız denetim 0 ✓; `npm run test:site` 11/11.
