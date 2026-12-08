@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 56 site + 45 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 56 site + 46 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -584,3 +584,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Telefon sayfasının ilk satırı olan ana başlıkta CJK metin her karakter arasında kırılabildiği için kelime bölünüyordu: Japonca "画面が見えるイン / ターン。" ("インターン" = stajyer ikiye), Çince "能看到你屏幕的实 / 习生。" ("实习生" ikiye).
 - **Düzeltme:** "Nasıl çalışır" başlıklarına (h1, h2) `text-wrap: balance`: satırlar eşit uzunlukta dağılıyor, CJK başlık kelime sınırında kırılıyor; Latin dillerde de son satırda tek kelime kalmıyor.
 - **Test:** build temiz; 375 px'de başlık satırları ölçüldü: ja "画面が見える / インターン。", zh "能看到你屏幕 / 的实习生。", tr "Ekranını / gören stajyer.", en "The intern that / sees your screen.", de 3 dengeli satır ✓. `npm run test:site` 15/15.
+
+### U46. U41'in yan etkisi: tek tuş seçicileri genişleyip satır metnini ikiye bölüyordu (UI, düzeltildi)
+- **Kontrol:** Adanın klavye davranışı doğru (Esc: menüyü kapatır → cevabı durdurur → görünümden çıkar; adayı gizlemez).
+- **Sorun:** U41'de devre dışı seçeneklere eklenen "(bas-konuş kullanıyor)" / "(gizleme kullanıyor)" etiketleri, `<select>` en uzun seçeneğe göre genişlediği için Kısayollar → Tek tuş'taki iki açılır listeyi ~160 px'ten ~255 / 225 px'e çıkarmıştı; "Basılı tutup konuş; bırakınca ekranınla birlikte gönderilir." iki satıra düşüyordu. Ekran görüntüsüyle yakalandı.
+- **Düzeltme:** Bu iki liste kapalıyken sabit 164 px; açılınca macOS menüsü uzun etiketleri yine tam gösterir.
+- **Test:** `node --check` ✓; `scripts/shot-app.js` Kısayollar: iki liste eski genişlikte, açıklama tek satır ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.

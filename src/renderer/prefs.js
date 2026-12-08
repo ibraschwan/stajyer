@@ -454,7 +454,7 @@
                 icon: ['eyeOff', C.graphite],
                 title: 'Gizleme tuşu',
                 desc: hideDesc,
-                ctrl: popup(keyOptions(HIDE_KEYS, s.pttKey || 'option-right', 'bas-konuş'), s.hideKey, (v) => save({ hideKey: v })),
+                ctrl: popup(keyOptions(HIDE_KEYS, s.pttKey || 'option-right', 'bas-konuş'), s.hideKey, (v) => save({ hideKey: v }), { class: 'popup keysel' }),
                 keys: 'gizle göster control fn',
               }),
               row({
@@ -476,7 +476,7 @@
                 icon: ['mic', C.red],
                 title: 'Bas-konuş tuşu',
                 desc: 'Basılı tutup konuş; bırakınca ekranınla birlikte gönderilir.',
-                ctrl: popup(keyOptions(PTT_KEYS, s.hideKey, 'gizleme'), s.pttKey || 'option-right', (v) => save({ pttKey: v })),
+                ctrl: popup(keyOptions(PTT_KEYS, s.hideKey, 'gizleme'), s.pttKey || 'option-right', (v) => save({ pttKey: v }), { class: 'popup keysel' }),
                 keys: 'ptt konuş mikrofon',
               }),
             ],

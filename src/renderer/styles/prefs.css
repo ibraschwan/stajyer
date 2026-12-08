@@ -987,3 +987,9 @@ html.opaque .sidebar {
   background: #ff453a;
   color: #fff;
 }
+
+/* Hide / push-to-talk key pickers: a select is as wide as its longest option, and the
+   "(… kullanıyor)" labels (U41) pushed the row text onto two lines. The native menu still shows them in full. */
+.popup.keysel {
+  width: 164px;
+}
