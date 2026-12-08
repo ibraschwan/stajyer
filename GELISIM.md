@@ -222,3 +222,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** 23. tur yalnızca turun kendiliğinden oynamasını durdurmuştu; pencere açılışları, ada yayları, işaretçi ve hayalet imleç `motion` ile çiziliyor ve sistem tercihini dikkate almıyordu.
 - **Düzeltme:** Tüm site `MotionConfig reducedMotion="user"` içinde: hareket azaltılmışsa konum/ölçek animasyonları atlanır, yalnızca opaklık geçişleri kalır.
 - **Test:** tsc + build temiz; `force-prefers-reduced-motion` ile Tablolar açılırken 60. ms'de `transform: none` (normalde 0,957 ölçek + kayma); tur kendiliğinden başlamıyor, bildirim görünür; normal modda TR tur baştan sona.
+
+### U14. Tanıtım, ajanı değiştirmenin eski tek yolunu gösteriyordu (UX metni)
+- **Sorun:** Tanıtımın "Beynimi seç" adımı "İstediğin zaman alt çubuktaki etiketten değiştirebilirsin" diyordu; o zamandan beri menü çubuğu paneli ve Ayarlar penceresi eklendi, yeni kullanıcı bunları öğrenmiyordu.
+- **Düzeltme:** "İstediğin zaman değiştirebilirsin: menü çubuğundaki Stajyer simgesinden, adanın ızgara menüsünden ya da Ayarlar › Ajanlar & modeller'den."
+- **Test:** Canlı uygulamada (CDP) tanıtımın 2. adımı: metin 2 satır, 401 px'te bitiyor, düğmeler 475'te (çakışma yok); ekran görüntüsü. Tanıtım adımı eski haline (0) döndürüldü; normal açılış, günlükte hata yok, port kapalı.
+- **Ayrıca kontrol edildi, sorun yok:** Panel Esc ile kapanıyor; Ayarlar'da genel odak halkası var, ada/panel düğmeleri varsayılan odak halkasını kullanıyor; Ayarlar en küçük boyutta düzgün.
