@@ -17,17 +17,23 @@ import { runTour, TOUR_STEPS, type TourApi } from './tour';
 
 const APPS: AppId[] = ['sheets', 'meeting', 'about', 'download', 'settings', 'info'];
 
-// Default window frames, relative to the viewport.
+// Default window frames, relative to the viewport. Every window ends above the band the tour
+// bar and the Dock use (bottom 175 px), shrinking and moving up on short screens.
 function frames(W: number, H: number): Record<AppId, Pick<WinState, 'x' | 'y' | 'w' | 'h'>> {
   const cx = (w: number) => Math.max(16, Math.round((W - w) / 2));
   const sw = Math.min(860, W - 40);
+  const floor = H - 175;
+  const fit = (f: { x: number; y: number; w: number; h: number }) => {
+    const h = Math.max(240, Math.min(f.h, floor - 110));
+    return { ...f, h, y: Math.max(40, Math.min(f.y, floor - h)) };
+  };
   return {
-    sheets: { w: Math.min(760, W - 40), h: Math.min(500, H - 330), x: cx(Math.min(760, W - 40)) - 60, y: Math.max(230, Math.round(H * 0.26)) },
-    meeting: { w: Math.min(820, W - 40), h: Math.min(470, H - 320), x: cx(Math.min(820, W - 40)) + 40, y: Math.max(226, Math.round(H * 0.25)) },
-    about: { w: Math.min(640, W - 40), h: Math.min(600, H - 250), x: Math.max(24, Math.round(W * 0.1)), y: Math.max(130, Math.round(H * 0.15)) },
-    download: { w: 380, h: 430, x: cx(380) + 120, y: Math.max(220, Math.round(H * 0.24)) },
-    settings: { w: sw, h: Math.min(600, H - 190), x: cx(sw) - 20, y: Math.max(110, Math.round(H * 0.13)) },
-    info: { w: 300, h: 260, x: cx(300), y: Math.max(160, Math.round(H * 0.22)) },
+    sheets: fit({ w: Math.min(760, W - 40), h: 500, x: cx(Math.min(760, W - 40)) - 60, y: Math.max(230, Math.round(H * 0.26)) }),
+    meeting: fit({ w: Math.min(820, W - 40), h: 470, x: cx(Math.min(820, W - 40)) + 40, y: Math.max(226, Math.round(H * 0.25)) }),
+    about: fit({ w: Math.min(640, W - 40), h: 600, x: Math.max(24, Math.round(W * 0.1)), y: Math.max(130, Math.round(H * 0.15)) }),
+    download: fit({ w: 380, h: 430, x: cx(380) + 120, y: Math.max(220, Math.round(H * 0.24)) }),
+    settings: fit({ w: sw, h: 600, x: cx(sw) - 20, y: Math.max(110, Math.round(H * 0.13)) }),
+    info: fit({ w: 300, h: 260, x: cx(300), y: Math.max(160, Math.round(H * 0.22)) }),
   };
 }
 

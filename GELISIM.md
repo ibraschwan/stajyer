@@ -39,3 +39,8 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Sorun:** "2/2 · Grafik" gibi etiketler hedefin altına konuyordu; Ekle menüsünde "Metin kutusu"/"Şekil" öğelerini, İndir penceresinde "Kaynak kod" bağlantısını örtüyordu.
 - **Düzeltme:** Etiket hedefin sağına, sığmazsa soluna, o da olmazsa altına konur.
 - **Test:** tsc + build temiz; `chips` senaryosu dört hedefi buluyor; tur baştan sona oynadı; ekran görüntülerinde menü öğeleri ve bağlantı açık. (5. turdaki "İndir etiketi" notu bununla kapandı.)
+
+### 7. Küçük ekranlarda demo şeridi tıklanacak düğmeyi örtüyordu
+- **Sorun:** 1024×700 gibi kısa ekranlarda pencereler şeridin altına kadar iniyordu; toplantı sahnesinde "Stajyer notları" düğmesi şeridin altında kalıyordu. Şerit daralıp açıklamayı 3–4 satıra bölüyordu.
+- **Düzeltme:** Varsayılan pencere konumları ekranın alt 175 px'ini (şerit + Dock) boş bırakır; kısa ekranda pencere yukarı kayar ve gerekirse küçülür. Şerit sabit genişlikte (en fazla 820 px), açıklama esnek.
+- **Test:** tsc + build temiz; tur 1024×700 (EN) ve 1440×900 (TR) baştan sona oynadı. 1024'te notlar düğmesi şeridin üstünde, açıklama tek satır.
