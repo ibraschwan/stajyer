@@ -14,7 +14,8 @@
     "package": "bash scripts/package-mac.sh",
     "test:agents": "node scripts/test-agents.js",
     "web:dev": "npm --prefix web run dev",
-    "web:build": "npm --prefix web run build"
+    "web:build": "npm --prefix web run build",
+    "test:site": "bash scripts/test-site.sh"
   },
   "devDependencies": {
     "electron": "^45.6.1"

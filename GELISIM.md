@@ -241,3 +241,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** Her `send()` bir tur numarası alır; zamanlayıcı yalnızca kesilen tur hâlâ sürüyorsa devreye girer.
 - **Test:** `test-interrupt.js` artık kesmeden sonra uzun bir cevap istiyor (zamanlayıcıdan uzun sürsün): eski kodda 2/2 başarısız, yeni kodda 3/3 + önceki sürümle 8/8 başarılı. Paketlendi, yeniden başlatıldı, günlükte hata yok. Codex'in kesmesi tura bağlı süreci yakaladığı için etkilenmiyor.
 - **Sorulacaklar'a eklendi:** Uygulama yalnızca Türkçe.
+
+### 26. Tek komutla site testi: `npm run test:site` (araç)
+- **Neden:** Gece boyunca 10'dan fazla ayrı senaryo birikti; her turda hepsini elle çalıştırmak yavaş ve atlamaya açık.
+- **Ne:** `scripts/test-site.sh` (+ `check-reduced-motion.js`, `check-mobile.js`): tsc, tur baştan sona (TR), öneri düğmeleri (TR/EN/DE), klavye (⌘⏎ / yaz+Enter / Esc), Ayarlar araması, turu yarıda durdurma, Control dokunuşu, "hareketi azalt", telefon taşması. Her biri PASS/FAIL; bir şey kalırsa çıkış kodu 1.
+- **Sonuç:** 11/11 PASS. Ayrıca öneri düğmeleri 9 dilin hepsinde (es, fr, it, ja, zh dahil) 4/4 hedefi buluyor.
