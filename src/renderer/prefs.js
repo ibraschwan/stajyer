@@ -18,7 +18,8 @@
     for (const c of children.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
     return el;
   }
-  const lower = (t) => String(t || '').toLocaleLowerCase('tr');
+  // Turkish lower-case, then fold the dotless ı so "API" (→ "apı") and a typed "api" match.
+  const lower = (t) => String(t || '').toLocaleLowerCase('tr').replace(/ı/g, 'i');
 
   // ------------------------------------------------------------------ state
 

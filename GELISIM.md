@@ -97,3 +97,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Telefon sayfasının en üstündeki siyah ada hapı "Stajyer'e sor" yazıyordu; dokunulabilir görünüyor ama telefonda soru sorulacak bir ada yok, dokununca hiçbir şey olmuyordu.
 - **Düzeltme:** Hap yalnızca marka adını gösterir ("Stajyer"), ekran okuyuculardan gizli.
 - **Test:** tsc + build temiz; 390 px tam sayfa görüntüsü. Masaüstü değişmedi.
+
+### U3. Ayarlar aramasında "api" hiçbir şey bulmuyordu (uygulama)
+- **Sorun:** Sitede 8. turda bulunan Türkçe büyük/küçük harf hatası uygulamanın Ayarlar penceresinde de vardı: metinler Türkçe kurallarla küçültüldüğü için "API" → "apı" oluyor, "api" yazan kullanıcı hiçbir şey bulamıyordu ("API" yazınca bulunuyordu).
+- **Düzeltme:** Arama ve dizin aynı `lower()` ile küçültülüyor; artık noktasız ı da i'ye katlanıyor.
+- **Test:** Canlı uygulamada (CDP): önce "api" → sonuç yok, "API" → Talimatlar; düzeltmeden sonra ikisi de → Talimatlar; "İzin"/"izin" aynı sonucu veriyor. `node --check` ✓, paketlendi, normal açılışla yeniden başlatıldı, günlükte hata yok, port kapalı.
+- **Ayrıca kontrol edildi, sorun yok:** Ayarlar penceresinden "ekran görüntüsü gönder" kapatılınca adaya anında ulaşıyor (önce şüphelendim; test yöntemimden kaynaklıydı). Canlı adada markdown cevabı (liste + kod bloğu) düzgün görünüyor. Test sohbeti geçmişten silindi.
