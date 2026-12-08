@@ -30,6 +30,8 @@ const agents = [
   { id: 'gemini', name: 'Gemini CLI', kind: 'acp', available: false },
   { id: 'custom-gemini', name: 'Gemini', kind: 'acp', available: false },
 ];
+// 'noagent': a fresh Mac with none of the agents installed and no chats yet.
+if (scenario === 'noagent') for (const a of agents) a.available = false;
 const models = [
   { id: 'haiku', name: 'Haiku', hint: 'En hızlı' },
   { id: 'sonnet', name: 'Sonnet', hint: 'Dengeli' },
@@ -62,7 +64,7 @@ window.stajyer = {
       overlayVisible: scenario !== 'hidden',
       listening: scenario === 'listening',
       watcher: 'running',
-      recent: [
+      recent: scenario === 'noagent' ? [] : [
         { id: 'a', title: 'Pivot tabloda yüzde sütunu nasıl eklenir?', updatedAt: now - 4 * 60e3, count: 6 },
         { id: 'b', title: 'Haftalık ürün toplantısı', updatedAt: now - 3 * 3600e3, count: 2 },
         { id: 'c', title: '↪ stajyer: overlay pointer fix', updatedAt: now - 26 * 3600e3, count: 8, linked: 'x' },

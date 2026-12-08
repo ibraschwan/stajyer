@@ -49,7 +49,9 @@
     const models = T.models.map((m) => [m.id, m.name]);
     if (T.current !== 'claude') models.unshift(['', 'Varsayılan']);
 
-    panel.replaceChildren(
+    // Conditional blocks are null when absent (e.g. no recent chats yet); replaceChildren would
+    // print them as the text "null", which every first-run user saw in this panel.
+    const parts = [
       h(
         'div',
         { class: 'head' },
@@ -132,7 +134,8 @@
         h('button', { onclick: () => act('settings') }, h('span', { html: SF.gear }), 'Ayarlar…'),
         h('button', { class: 'quit', onclick: () => act('quit') }, h('span', { html: SF.power }), 'Çık'),
       ),
-    );
+    ];
+    panel.replaceChildren(...parts.filter(Boolean));
     requestAnimationFrame(() => api.tray.resize(panel.offsetHeight));
   }
 

@@ -53,7 +53,7 @@ app.whenReady().then(async () => {
   await wait(250);
   await save(w, 'app-settings-min.png');
 
-  for (const scenario of ['', 'listening']) {
+  for (const scenario of ['', 'listening', 'noagent']) {
     const t = makeWin(340, 600);
     await t.loadFile(path.join(R, 'tray.html'), { query: { scenario } });
     await wait(500);
