@@ -1,4 +1,5 @@
-// Stop button path: a long answer is interrupted mid-stream, then the same session still answers.
+// Stop button path: a long answer is interrupted mid-stream, then the same session still answers
+// (including a next answer that outlives the interrupt's fallback timer).
 const { ClaudeSession } = require('../src/main/claude');
 
 const s = new ClaudeSession({ systemPrompt: 'You are a helpful assistant.', promptMode: 'replace', model: 'haiku', persist: false });
@@ -19,7 +20,9 @@ s.on('done', (r) => {
     if (!r.interrupted) fail('long answer was not interrupted');
     phase = 'after';
     chars = 0;
-    s.send([{ type: 'text', text: 'Now just reply with the single word: ready' }]);
+    // Long enough to still be running when the interrupt's 2.5 s fallback timer fires:
+    // that timer once killed the *next* turn and lost its answer.
+    s.send([{ type: 'text', text: 'Write a 150-word paragraph about the sea, then end with the single word: ready' }]);
   } else {
     console.log('[after]', JSON.stringify({ isError: r.isError, text: r.text.slice(0, 60) }));
     if (r.isError || !/ready/i.test(r.text)) fail('session did not answer after the interrupt');

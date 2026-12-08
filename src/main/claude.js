@@ -239,6 +239,7 @@ class ClaudeSession extends EventEmitter {
     this.busy = true;
     this.interrupting = false;
     this.turnText = '';
+    this.turn = (this.turn || 0) + 1;
     const line = JSON.stringify({
       type: 'user',
       session_id: this.sessionId || '',
@@ -263,9 +264,12 @@ class ClaudeSession extends EventEmitter {
       /* ignore */
     }
     // If the CLI doesn't wind the turn down quickly, kill it; the next send resumes.
+    // Only for *this* turn: if it ended normally and a new question was already sent,
+    // the timer must not cut the new turn short (that lost the next answer after Stop).
     const p = this.proc;
+    const turn = this.turn;
     setTimeout(() => {
-      if (this.proc === p && this.busy) {
+      if (this.proc === p && this.busy && this.turn === turn) {
         this.busy = false;
         this.interrupting = false;
         const text = this.turnText;

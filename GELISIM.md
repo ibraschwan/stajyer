@@ -7,6 +7,7 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Bağlantı önizlemesi (OG görseli):** stajyer.app bir yerde paylaşıldığında kartta görsel yok; başlık/açıklama da yalnızca Türkçe. Bir paylaşım görseli (1200×630) ve dil bazlı başlık eklensin mi?
 - **Telefonda dil seçimi:** Telefon sayfası tarayıcı diline göre açılıyor ama dili değiştirecek bir menü yok. Eklensin mi?
 - **Stajyer sohbetleri Claude Code geçmişine karışıyor:** Uygulama varsayılan çalışma klasörü `~` olduğu için her Stajyer sohbeti `~/.claude/projects/-Users-<ad>/` altında bir Claude Code oturumu açıyor; kullanıcının kendi `claude --resume` listesinde Stajyer'in kısa sohbetleri de görünüyor. Seçenek: Stajyer sohbetleri için ayrı bir klasör (ör. `~/.stajyer/chats`) varsayılan olsun, kod sorularında kullanıcı klasörü seçsin. Değiştirilsin mi?
+- **Uygulama yalnızca Türkçe:** Site 9 dilde, ama uygulamanın arayüzü (ada, Ayarlar, panel, tanıtım) yalnızca Türkçe. Yurt dışı pazarlamada indiren kullanıcı Türkçe bir uygulamayla karşılaşır. Uygulamaya da dil desteği (en azından İngilizce) eklensin mi?
 - **Telefonda ürün görseli:** Telefon sayfası yalnızca metin; adanın/masaüstünün bir görseli eklensin mi?
 
 ## 2026-12-08
@@ -233,3 +234,10 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Ada açıkken masaüstünün boş yerine tıklamak hiçbir şey yapmıyordu; açık ada menü çubuğundaki bazı menüleri örtmeye devam ediyordu. Web'de ziyaretçi dışarı tıklayınca açılır katmanın kapanmasını bekler.
 - **Düzeltme:** Duvar kâğıdına (boş masaüstüne) tıklamak adayı küçültür. Pencerelere tıklamak küçültmez; rehberli adımlarda cevap metni görünür kalır.
 - **Test:** tsc + build temiz; gerçek fare olaylarıyla: ada açık → boş masaüstüne tık → kapandı ✓; Tablolar penceresine tık → açık kaldı ✓. Tur baştan sona, öneriler 4/4.
+
+### U15. Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu (gerçek hata)
+- **Bulgu:** Toplu regresyon kontrolünde (`test:bridge` ✓, `test:stt` ✓, tüm JS sözdizimi ✓) `test:interrupt` aralıklı olarak kaldı (6 denemede 2): kesmeden sonraki soruya boş cevap.
+- **Kök neden:** `ClaudeSession.interrupt()` içindeki 2,5 sn'lik yedek zamanlayıcı ("CLI turu bitirmezse öldür") hangi tura ait olduğunu bilmiyordu. Kesilen tur düzgün bitip yeni soru 2,5 sn içinde gönderildiyse, zamanlayıcı yeni turu meşgul görüp boş bir "kesildi" sonucu yayıyor ve Claude sürecini öldürüyordu; yeni sorunun cevabı kayboluyordu. Ham mesaj günlüğüyle doğrulandı (yeni tur için `result` gelmeden `done(interrupted)`).
+- **Düzeltme:** Her `send()` bir tur numarası alır; zamanlayıcı yalnızca kesilen tur hâlâ sürüyorsa devreye girer.
+- **Test:** `test-interrupt.js` artık kesmeden sonra uzun bir cevap istiyor (zamanlayıcıdan uzun sürsün): eski kodda 2/2 başarısız, yeni kodda 3/3 + önceki sürümle 8/8 başarılı. Paketlendi, yeniden başlatıldı, günlükte hata yok. Codex'in kesmesi tura bağlı süreci yakaladığı için etkilenmiyor.
+- **Sorulacaklar'a eklendi:** Uygulama yalnızca Türkçe.
