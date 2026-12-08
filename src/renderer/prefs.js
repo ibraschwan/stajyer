@@ -850,7 +850,8 @@
                   stt.scanning
                     ? statusText('warn', 'Taranıyor')
                     : stt.available
-                      ? statusText('ok', String(stt.label || 'Hazır').replace(/[\w.-]+\//g, '')) // "mlx-community/whisper-…" -> "whisper-…"
+                      ? // The state and the engine; the model itself is the "Model" row right below.
+                        statusText('ok', /^MLX/i.test(stt.label || '') ? 'Hazır · MLX' : /whisper\.cpp|cpp/i.test(stt.label || '') ? 'Hazır · whisper.cpp' : 'Hazır')
                       : statusText('bad', 'Bulunamadı'),
                   btn('Yeniden tara', rescan),
                 ],

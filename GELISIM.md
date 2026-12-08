@@ -7,7 +7,7 @@
 **En önemli düzeltmeler**
 - **Uygulama · Durdur hatası (U15):** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu (yedek zamanlayıcı yeni turu öldürüyordu). Düzeltildi, test artık hatayı yakalıyor.
 - **Uygulama · Gizlilik (U4):** Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar temizlendi.
-- **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); ajan listesi sitedeki gibi renkli rozetli (U21); Whisper yolu tek satır, ev klasörü "~" (U22); tanıtımda ajanlar 2×2, kurulu olanlar önde (U23), izin adımında tek birincil düğme (U24); mod açıklamaları Türkçe (U25); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); ajan listesi sitedeki gibi renkli rozetli (U21); Whisper satırı sade: tek satır yol (U22), "Hazır · MLX" (U26); tanıtımda ajanlar 2×2, kurulu olanlar önde (U23), izin adımında tek birincil düğme (U24); mod açıklamaları Türkçe (U25); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor, Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35), "Tamam ✓" ortada ve pencereye binmiyor (32), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün, eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22), adsız düğme kalmadı (34), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
@@ -367,3 +367,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** Başlık seçili dilde tutulur: `<head>` izlenir, başka biri başlığı değiştirirse seçili dile geri alınır (dil değişince izleyici yenilenir).
 - **Test:** tsc + build temiz; tr/en/de/ja yüklemede başlık doğru, tek `<title>`; menüden Fransızcaya geçince sekme "Stajyer : le stagiaire qui voit ton écran" ✓; `npm run test:site` 11/11.
 - **Not:** Arama motorlarının ve paylaşım önizlemelerinin gördüğü (statik) başlık hâlâ Türkçe; dil başına sayfa/OG görseli "Sana sorulacaklar"da bekliyor.
+
+### U26. Whisper satırı modeli iki kez yazıyordu (UI)
+- **Kontrol:** Günlükteki tek `uncaughtException` (7 Aralık 20:34, Codex kapanırken dinleyicisiz `error`) iki dakika sonra `a89f768` ile düzeltilmiş, tekrar etmemiş. `DevToolsActivePort` dosyası eski bir oturumdan; 9333'te dinleyen yok. Canlı adanın kapalı hali ekran görüntüsüyle kontrol edildi (sohbet gönderilmedi); ayarlar değişmedi, uygulama portsuz yeniden açıldı.
+- **Sorun:** "Toplantı & transkript → Whisper" satırının durum sütununda "MLX · whisper-large-v3-turbo" yazıyordu; aynı model hemen alttaki "Model" satırında da seçili. Durum sütunu uzun ve tekrarlı, "Hazır" bilgisi yoktu.
+- **Düzeltme:** Durum sütunu yalnızca durum ve motor: "Hazır · MLX" ya da "Hazır · whisper.cpp". Model, Model satırında kalır.
+- **Test:** `node --check` ✓; `scripts/shot-app.js` toplantı sayfası ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
