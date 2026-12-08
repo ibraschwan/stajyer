@@ -8,7 +8,14 @@
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  // macOS "Reduce motion": the pointer appears at the target instead of flying there.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   function fly(from, to, ms, token) {
+    if (reduceMotion.matches) {
+      cursor.style.transform = `translate(${to.x - 4}px, ${to.y - 3}px)`;
+      return Promise.resolve();
+    }
     return new Promise((resolve) => {
       const t0 = performance.now();
       // a gentle arc: control point above the straight line

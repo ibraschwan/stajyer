@@ -40,6 +40,11 @@
         animation: tickpop 320ms var(--ease-out) both;
       }
       @keyframes tickpop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+          /* Reduce motion: a still, visible ring instead of an expanding one */
+      @media (prefers-reduced-motion: reduce) {
+        .ring { animation: none !important; transform: scale(1); opacity: 0.85; }
+        .ring.second { display: none; }
+      }
     </style>
   </head>
   <body>

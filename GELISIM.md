@@ -212,3 +212,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** İşletim sisteminde "Hareketi azalt" açık olan ziyaretçilerde de tur otomatik başlıyor; hayalet imleç, pencereler ve tuş görselleri ekranda hareket ediyordu.
 - **Düzeltme:** `prefers-reduced-motion: reduce` ise tur kendiliğinden başlamaz; "Stajyer çalışıyor · İzle / Dene" bildirimi çıkar, ziyaretçi isterse başlatır.
 - **Test:** tsc + build temiz; Chromium `force-prefers-reduced-motion` ile: tur oynamıyor, bildirim görünür ✓; normalde tur başlıyor ✓; TR tur baştan sona.
+
+### U13. Uygulama macOS "Hareketi azalt" ayarına uymuyordu (erişilebilirlik)
+- **Sorun:** Uygulamada hiç `prefers-reduced-motion` kuralı yoktu: adanın giriş/çıkış animasyonları, nabız/dalga/parıltı efektleri, tanıtımdaki süzülen küre ve özellikle ekranda kavis çizerek uçan gösterme imleci, "Hareketi azalt" açık kullanıcıda da hareket ediyordu.
+- **Düzeltme:** Ortak `tokens.css`'te hareket azaltıldığında animasyon/geçişler anında biter, döngüler durur. Gösterme imleci uçmak yerine hedefte belirir. Hedef halkası (normalde büyüyüp sönen) sabit ve görünür kalır; tek seferlik animasyon son karesinde görünmez kalmasın diye ayrıca ele alındı.
+- **Test:** `node --check` ✓. İmleç sayfası Electron'da `force-prefers-reduced-motion` ile: halka animasyon yok, opaklık 0,85, ölçek 1 (normalde büyüyen animasyon sürüyor). `shot-app.js` 23 görüntü; paketlendi, yeniden başlatıldı, günlükte hata yok.
