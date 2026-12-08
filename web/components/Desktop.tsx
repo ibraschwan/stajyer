@@ -510,6 +510,12 @@ export function Desktop() {
   ];
 
   useEffect(() => {
+    const dismiss = () => setNotif(null);
+    window.addEventListener('stajyer:menu-open', dismiss);
+    return () => window.removeEventListener('stajyer:menu-open', dismiss);
+  }, []);
+
+  useEffect(() => {
     const onFs = () => setFullscreen(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', onFs);
     return () => document.removeEventListener('fullscreenchange', onFs);

@@ -91,6 +91,8 @@ export function MenuBar({
 
   useEffect(() => {
     if (!open) return;
+    // Menus sit above notifications on a Mac: an open menu or panel dismisses the banner.
+    window.dispatchEvent(new Event('stajyer:menu-open'));
     const close = () => setOpen(null);
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && close();
     window.addEventListener('pointerdown', close);

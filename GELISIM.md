@@ -276,3 +276,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** Üçgen kaldırıldı; sağda ince bir aşağı ok, açılınca yumuşakça yukarı döner.
 - **Test:** tsc + build temiz; SSS görüntüsü (açık/kapalı); `npm run test:site` 11/11.
 - **Sorulacaklar'ın en üstüne:** GitHub ve indirme bağlantıları hâlâ yer tutucu (pazarlamadan önce şart).
+
+### 28. "Stajyer çalışıyor" bildirimi açık menü çubuğu panelini örtüyordu (UI)
+- **Sorun:** Geri dönen ziyaretçiye çıkan bildirim sağ üstte duruyor ve z-sırası menü çubuğundan yüksek olduğu için Stajyer panelinin sağ yarısını (sekmeler, durum satırı) örtüyordu (FR/DE ekran görüntüleriyle bulundu). macOS'ta menüler bildirimlerin üstünde açılır.
+- **Düzeltme:** Herhangi bir menü çubuğu menüsü ya da panel açılınca bildirim kapanır.
+- **Test:** tsc + build temiz; DE panel görüntüsü: bildirim yok, panel tam görünür. Paneldeki 6 sekme FR ve DE'de taşma yok (Almanca "Gesprochene Sprach…" bilinçli üç noktayla kısalıyor). `npm run test:site` 11/11.
