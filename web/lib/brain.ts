@@ -57,6 +57,10 @@ export function think(input: string, openApps: AppId[], lang: Lang): Reply {
   if (is('agents')) {
     return { text: r.agents, open: ['settings'], settingsPage: 'agents', steps: [{ target: 'ajan-secici', label: r.labels.ajan }] };
   }
+  // The two questions people ask before downloading; the answers are the FAQ's own.
+  const faq = strings(lang).about.faq;
+  if (is('price')) return { text: faq[0][1], open: ['about'], scrollTo: 'sss', chips: [r.suggestions[3]] };
+  if (is('windows')) return { text: faq[2][1], open: ['about'], scrollTo: 'sss' };
   if (is('github')) {
     return { text: r.github, steps: [{ target: 'icon-github', label: r.labels.github }] };
   }

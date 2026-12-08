@@ -265,7 +265,9 @@ export const tr = {
       tracking: ['takip', 'ne yaptı', 'etkinlik'],
       settings: ['ayar', 'kısayol', 'tuş'],
       pointing: ['beğen', 'gösterme', 'işaret', 'imleç'],
-      whoami: ['kimsin', 'nedir', 'ne yap', 'merhaba', 'selam', 'nasıl çalış'],
+      whoami: ['kimsin', 'nedir', 'ne yap', 'neler yap', 'yapabilir', 'merhaba', 'selam', 'nasıl çalış'],
+      price: ['ücret', 'fiyat', 'bedava', 'kaç para', 'kaç lira', 'parası'],
+      windows: ['windows'],
     },
   },
 };

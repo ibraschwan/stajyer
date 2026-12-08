@@ -8,7 +8,7 @@
 - **Uygulama · Durdur hatası (U15):** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu (yedek zamanlayıcı yeni turu öldürüyordu). Düzeltildi, test artık hatayı yakalıyor.
 - **Uygulama · Gizlilik (U4):** Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar temizlendi.
 - **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); ajan listesi sitedeki gibi renkli rozetli (U21); Whisper satırı sade: tek satır yol (U22), "Hazır · MLX" (U26); tanıtımda ajanlar 2×2, kurulu olanlar önde (U23), izin adımında tek birincil düğme (U24); mod açıklamaları Türkçe (U25); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
-- **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor, Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
+- **Site · İlk izlenim:** Demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37); İngilizce/diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor, Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35), "Tamam ✓" ortada ve pencereye binmiyor (32), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün, eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22), adsız düğme kalmadı (34), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
 
@@ -373,3 +373,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** "Toplantı & transkript → Whisper" satırının durum sütununda "MLX · whisper-large-v3-turbo" yazıyordu; aynı model hemen alttaki "Model" satırında da seçili. Durum sütunu uzun ve tekrarlı, "Hazır" bilgisi yoktu.
 - **Düzeltme:** Durum sütunu yalnızca durum ve motor: "Hazır · MLX" ya da "Hazır · whisper.cpp". Model, Model satırında kalır.
 - **Test:** `node --check` ✓; `scripts/shot-app.js` toplantı sayfası ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 37. Demo ada, indirmeden önce en çok sorulan soruları cevaplayamıyordu (UX / pazarlama)
+- **Sorun:** Ziyaretçinin yazacağı tipik sorular denendi (EN/DE/FR/JA/TR). "Is it free?", "How much does it cost?", "Does it work on Windows?", "What can you do?" ve karşılıkları "Bu sayfada küçük bir demoyum…" geri dönüşüne düşüyordu; oysa cevapları "Nasıl çalışır"daki SSS'de 9 dilde zaten var.
+- **Düzeltme:** Kurallı cevaplara iki niyet eklendi: ücret ve Windows. Cevap metni SSS'nin kendi cevabı (yeni çeviri yok), "Nasıl çalışır" penceresi SSS bölümünde açılır; ücret cevabının altında "Nasıl indiririm?" çipi. "Ne yapabilirsin?" kalıpları tanıtım cevabına bağlandı. Anahtar kelimeler 9 dilde; her dilde TR+EN de arandığı için başka dillerde başka anlama gelen kelimeler (ör. "para") tek başına kullanılmadı.
+- **Test:** tsc + build temiz; 27 soru 5 dilde denendi: ücret/Windows/"ne yapabilirsin" doğru cevaba gidiyor, mevcut niyetler (grafik, indir, gizlilik, açık kaynak) değişmedi; `npm run test:site` 11/11 (çipler 9 dilde).
+- **Not:** "Seni nasıl gizlerim?" hâlâ genel cevaba düşüyor; kısayollar ayarlarına götürmek istenirse sorulabilir.

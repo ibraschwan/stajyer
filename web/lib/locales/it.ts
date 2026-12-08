@@ -259,7 +259,9 @@ export const it: Strings = {
       tracking: ['monitoraggio', 'cosa ho fatto', 'attività', 'traccia'],
       settings: ['impostazion', 'scorciatoi', 'tasto'],
       pointing: ['mi piace', 'indica', 'puntatore', 'cursore'],
-      whoami: ['chi sei', 'cosa sei', 'ciao', 'come funziona'],
+      whoami: ['chi sei', 'cosa sei', 'ciao', 'come funziona', 'cosa puoi', 'cosa fai'],
+      price: ['gratis', 'gratuito', 'prezzo', 'costa', 'quanto', 'a pagamento'],
+      windows: ['windows'],
     },
   },
 };

@@ -259,7 +259,9 @@ export const fr: Strings = {
       tracking: ['suivi', 'qu ai je fait', 'ce que j ai fait', 'activité'],
       settings: ['réglage', 'paramètre', 'raccourci', 'touche'],
       pointing: ['liker', 'liké', 'pointe', 'curseur'],
-      whoami: ['qui es tu', 'qu est ce', 'c est quoi', 'bonjour', 'salut', 'comment ça marche'],
+      whoami: ['qui es tu', 'qu est ce', 'c est quoi', 'bonjour', 'salut', 'comment ça marche', 'que peux tu', 'que fais tu'],
+      price: ['gratuit', 'prix', 'coûte', 'coute', 'payant', 'combien'],
+      windows: ['windows'],
     },
   },
 };

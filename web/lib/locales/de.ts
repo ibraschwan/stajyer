@@ -259,7 +259,9 @@ export const de: Strings = {
       tracking: ['verfolg', 'was hab', 'aktivität'],
       settings: ['einstellung', 'kurzbefehl', 'taste'],
       pointing: ['gefällt', 'zeiger', 'cursor', 'hinzeig'],
-      whoami: ['wer bist', 'was bist', 'hallo', 'wie funktioniert'],
+      whoami: ['wer bist', 'was bist', 'hallo', 'wie funktioniert', 'was kannst', 'was machst'],
+      price: ['kostenlos', 'kostet', 'preis', 'gratis', 'bezahl', 'umsonst'],
+      windows: ['windows'],
     },
   },
 };

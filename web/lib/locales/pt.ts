@@ -259,7 +259,9 @@ export const pt: Strings = {
       tracking: ['acompanh', 'o que eu fiz', 'atividade', 'rastre'],
       settings: ['ajuste', 'configura', 'atalho', 'tecla'],
       pointing: ['curti', 'apont', 'ponteiro', 'cursor'],
-      whoami: ['quem é', 'o que é', 'olá', 'como funciona', 'o que você faz'],
+      whoami: ['quem é', 'o que é', 'olá', 'como funciona', 'o que você faz', 'o que você pode', 'o que voce pode'],
+      price: ['grátis', 'gratis', 'preço', 'preco', 'custa', 'quanto', 'é pago'],
+      windows: ['windows'],
     },
   },
 };

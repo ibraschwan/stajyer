@@ -259,7 +259,9 @@ export const en: Strings = {
       tracking: ['track', 'what did', 'activity'],
       settings: ['setting', 'shortcut', 'key'],
       pointing: ['like', 'point', 'pointer', 'cursor'],
-      whoami: ['who are', 'what are', 'hello', 'how does'],
+      whoami: ['who are', 'what are', 'hello', 'how does', 'what can you', 'what do you do'],
+      price: ['free', 'cost', 'price', 'pricing', 'paid', 'how much', 'subscription'],
+      windows: ['windows'],
     },
   },
 };
