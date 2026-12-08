@@ -619,8 +619,23 @@
       row.querySelector('.h-title').textContent = item.title;
       row.querySelector('.h-meta').textContent = `${timeAgo(item.updatedAt)} · ${Math.ceil(item.count / 2)} soru${item.linked ? ' · bağlı' : ''}`;
       row.addEventListener('click', () => openChat(item.id));
-      row.querySelector('button').addEventListener('click', async (e) => {
+      // Two steps, like deleting a mode in Settings: the bin sits on the row you click to open a
+      // chat, and one stray click used to delete it for good.
+      const del = row.querySelector('button');
+      let armed = null;
+      del.addEventListener('click', async (e) => {
         e.stopPropagation();
+        if (!armed) {
+          del.classList.add('armed');
+          del.title = 'Silmek için tekrar tıkla';
+          armed = setTimeout(() => {
+            armed = null;
+            del.classList.remove('armed');
+            del.title = 'Sil';
+          }, 3000);
+          return;
+        }
+        clearTimeout(armed);
         await stajyer.history.remove(item.id);
         renderHistory();
       });

@@ -1127,3 +1127,10 @@ svg {
 .msg-ai.error .err-action {
   margin-top: 8px;
 }
+
+/* History: the bin's second step (the click that deletes). */
+.h-item .icon-btn.armed {
+  color: #ff453a;
+  background: rgba(255, 69, 58, 0.16);
+  opacity: 1;
+}

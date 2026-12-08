@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 53 site + 43 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 54 site + 44 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -9,7 +9,7 @@
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
-- **Uygulama · Ayarlar:** Mod silme iki adımlı (U43); Özel ACP ajanı eklerken her satır için "hazır / bulunamadı / anlaşılmadı" (U42); Aynı kısayol ya da tek tuş iki işe atanamıyor (U40–U41); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Ayarlar:** Mod ve sohbet silme iki adımlı (U43–U44); Özel ACP ajanı eklerken her satır için "hazır / bulunamadı / anlaşılmadı" (U42); Aynı kısayol ya da tek tuş iki işe atanamıyor (U40–U41); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -564,3 +564,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 ### 54. Kontrol turu: düzeltilecek sorun bulunmadı (site)
 - U43'ün sitedeki karşılığı gerekmiyor: demo Talimatlar'da mod silme yok (yalnızca seçim).
 - İlk açılış bildirimi ("Stajyer çalışıyor · İzle / Dene") 1280×720'de 6 dilde (de, fr, pt, es, it, ja) 360 px kutuya sığıyor; düğmeler kırpılmıyor (Almanca en uzun: 116 px yükseklik).
+
+### U44. Geçmişte bir sohbet tek tıkla siliniyordu (UX)
+- **Kontrol:** Diğer geri alınamaz işlemler: "Talimatları varsayılana döndür…" zaten onay soruyor; "Stajyer'den çık" geri alınabilir.
+- **Sorun:** Adanın geçmiş listesinde çöp kutusu, sohbeti açmak için tıklanan satırın üstünde duruyor ve tek tıkla, onaysız siliyordu (U43'teki mod silmenin karşılığı).
+- **Düzeltme:** İki adım: ilk tıklama simgeyi kırmızı yapar, ipucu "Silmek için tekrar tıkla"; 3 sn içinde ikinci tıklama siler, yoksa eski haline döner.
+- **Test:** `node --check` ✓; canlı uygulamada (geçici hata ayıklama portu) yalnızca ilk adım denendi: `armed=true`, 36/36 sohbet duruyor, 3,3 sn sonra `armed=false` ✓ (ikinci tıklama yapılmadı, hiçbir sohbet silinmedi). Uygulama portsuz yeniden açıldı; geçmiş (36 sohbet, aynı kimlikler) ve ayarlar değişmedi, günlükte hata yok.
