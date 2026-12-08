@@ -6,8 +6,8 @@
   --p-card-border: rgba(255, 255, 255, 0.065);
   --p-sep: rgba(255, 255, 255, 0.07);
   --p-text: rgba(255, 255, 255, 0.9);
-  --p-text-2: rgba(255, 255, 255, 0.52);
-  --p-text-3: rgba(255, 255, 255, 0.32);
+  --p-text-2: rgba(255, 255, 255, 0.6); /* kept a step above text-3 */
+  --p-text-3: rgba(255, 255, 255, 0.5); /* section headers & hints: ≥4.5:1 on the sidebar (was 0.32, 2.8:1) */
   --p-accent: #0a84ff;
   --p-ctrl: rgba(255, 255, 255, 0.12);
   --p-ctrl-hover: rgba(255, 255, 255, 0.17);

@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 46 site + 35 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 46 site + 36 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -8,7 +8,7 @@
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
-- **Uygulama · Ayarlar:** Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Ayarlar:** Bölüm başlıkları ve panelin küçük yazıları AA kontrastında (U36); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -481,3 +481,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Kontrast ölçümü (WCAG): indirme penceresindeki gereksinimler (12,5 px) ve alt başlık beyaz zeminde 3,94:1, küçük metin için AA eşiği 4,5:1'in altında. Aynı renk (`--muted`, #7b8090) Tablolar penceresinin yan menüsünde, grafik başlığında, SSS oklarında ve "Hakkında" kutusunda da kullanılıyor (hepsi açık zemin).
 - **Düzeltme:** `--muted` #6b7080: beyaz zeminde 4,94:1; görünüm aynı tonda, biraz daha koyu.
 - **Test:** build temiz; taze önbellekle ölçüm: `.dl-facts` ve `.dl-sub` 4,94:1 ✓; `npm run test:site` 13/13. (Adanın alt satırındaki ⌘⏎ / esc ipuçları 3,95:1 ikincil yardımcı metin olarak bırakıldı.)
+
+### U36. Ayarlar'ın bölüm başlıkları ve panelin küçük yazıları zor okunuyordu (erişilebilirlik)
+- **Sorun:** Koyu arayüzde kontrast ölçüldü (stub'lı Ayarlar + panel, her metin öğesi): kenar çubuğu bölüm başlıkları ("Temel", "Yapay zekâ"…, 11 px) 2,8:1; paneldeki "Son sohbetler" ve süreler ("4 dk") 2,9:1. Küçük metin için AA eşiği 4,5:1.
+- **Düzeltme:** Üçüncül metin: Ayarlar %32 → %50, panel %35 → %56 beyaz. Hiyerarşi bozulmasın diye ikincil metin de bir adım yukarı (Ayarlar %52 → %60, panel %55 → %64).
+- **Test:** Yeniden ölçüm: bölüm başlıkları ve panel metinleri ≥4,5:1 ✓ (mavi zemin üstündeki seçili satır/düğme 3,65 macOS'un kendi vurgu davranışı, bırakıldı). Ekran görüntüsünde başlık › açıklama › bölüm başlığı ayrımı korunuyor. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
