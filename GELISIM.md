@@ -133,3 +133,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Toplantı penceresinde döküm taşınca koyu pencerede beyaz bir kaydırma çubuğu çıkıyor, "Stajyer notları" düğmesi döküme dahil olduğu için alttan kesiliyordu. Aynı beyaz kaydırma izi koyu Ayarlar penceresinde (1280×800) de vardı.
 - **Düzeltme:** Toplantı: konuşma satırları ayrı kayan bir alanda, en yeni satır her zaman görünür (yumuşak kaydırma); notlar düğmesi altta sabit; video kutuları kısa ekranda küçülür (96–150 px). Koyu Toplantı, Ayarlar ve menü çubuğu paneli `color-scheme: dark` ile koyu kaydırma çubuğu/form denetimleri kullanır.
 - **Test:** tsc + build temiz; tur TR 1440×900 ve EN 1280×800 baştan sona oynadı; Toplantı karesinde düğme tam, beyaz çubuk yok; Ayarlar karesinde kaydırma çubuğu koyu.
+
+### U6. Menü çubuğu panelinde kutucukların alt yazıları karışıktı (UX)
+- **Sorun:** Alt yazılar bazen eylemi ("Adayı aç", "Durdur"), bazen durumu ("Açık"), bazen kısayolu ("⌘ ↩") anlatıyordu. Alt sıradaki "Gizle / Ada açık" kutucuğu diğer iki anahtarın yanında tek eylemdi; basınca ne olacağı belirsizdi.
+- **Düzeltme:** Kural: üst sıra eylemler, alt yazı kısayol ("Sor · ⌥ Space", "Ekrana bak · ⌘ ↩"); alt sıra aç/kapa anahtarları, alt yazı durum ve açıkken vurgulu: "Gösterme · Açık", "Adım takibi · Açık", "Ada · Açık/Gizli". İpucunda gizleme tuşu yazıyor.
+- **Test:** `node --check` ✓; `shot-app.js` ile panel görüntüsü; paketlendi, normal açılışla yeniden başlatıldı, günlükte hata yok, port kapalı.
+- **Ayrıca kontrol edildi, sorun yok:** Canlı uygulamada gösterme imleci (halka + etiket) ve Ayarlar › Kısayollar sayfası.

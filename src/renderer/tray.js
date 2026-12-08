@@ -70,16 +70,18 @@
       h(
         'div',
         { class: 'tiles' },
-        tile({ icon: 'chat', label: 'Sor', sub: 'Adayı aç', onclick: () => act('ask') }),
+        // Top row: actions (sub = their shortcut). Bottom row: switches (sub = state, lit when on).
+        tile({ icon: 'chat', label: 'Sor', sub: T.keys.toggle || 'Adayı aç', title: 'Adayı aç ve yaz', onclick: () => act('ask') }),
         tile({ icon: 'camera', label: 'Ekrana bak', sub: T.keys.assist || 'Yardım et', title: 'Ekrana bak ve yardım et', onclick: () => act('look') }),
         tile({ icon: T.listening ? 'stop' : 'wave', label: 'Toplantı', sub: T.listening ? 'Durdur' : 'Dinlemeyi başlat', rec: T.listening, onclick: () => act('meeting') }),
         tile({ icon: 'pointer', label: 'Gösterme', sub: s.pointing !== false ? 'Açık' : 'Kapalı', on: s.pointing !== false, onclick: () => set({ pointing: s.pointing === false }) }),
         tile({ icon: 'steps', label: 'Adım takibi', sub: watch, on: s.activityWatch !== false, onclick: () => set({ activityWatch: s.activityWatch === false }) }),
         tile({
-          icon: T.overlayVisible ? 'eyeOff' : 'eye',
-          label: T.overlayVisible ? 'Gizle' : 'Göster',
-          sub: T.overlayVisible ? 'Ada açık' : 'Ada gizli',
-          title: T.keys.hide ? `${T.keys.hide} tuşuna dokunarak da` : '',
+          icon: 'eye',
+          label: 'Ada',
+          sub: T.overlayVisible ? 'Açık' : 'Gizli',
+          on: T.overlayVisible,
+          title: T.keys.hide ? `Göster / gizle · ${T.keys.hide} tuşuna dokunarak da` : 'Göster / gizle',
           onclick: () => act('overlay'),
         }),
       ),
