@@ -618,6 +618,12 @@ function openOnboarding() {
     webPreferences: { preload: path.join(__dirname, '..', 'onboarding-preload.js'), contextIsolation: true, sandbox: true },
   });
   onbWin.loadFile(path.join(__dirname, '..', 'renderer', 'onboarding.html'));
+  // Like the other windows: a file dropped on it (or any link) must not replace the tour.
+  onbWin.webContents.on('will-navigate', (e) => e.preventDefault());
+  onbWin.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   onbWin.once('ready-to-show', () => {
     onbWin.show();
     onbWin.focus();

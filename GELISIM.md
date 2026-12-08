@@ -281,3 +281,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Geri dönen ziyaretçiye çıkan bildirim sağ üstte duruyor ve z-sırası menü çubuğundan yüksek olduğu için Stajyer panelinin sağ yarısını (sekmeler, durum satırı) örtüyordu (FR/DE ekran görüntüleriyle bulundu). macOS'ta menüler bildirimlerin üstünde açılır.
 - **Düzeltme:** Herhangi bir menü çubuğu menüsü ya da panel açılınca bildirim kapanır.
 - **Test:** tsc + build temiz; DE panel görüntüsü: bildirim yok, panel tam görünür. Paneldeki 6 sekme FR ve DE'de taşma yok (Almanca "Gesprochene Sprach…" bilinçli üç noktayla kısalıyor). `npm run test:site` 11/11.
+
+### U18. Tanıtım penceresi başka bir sayfaya gidebiliyordu (sağlamlık)
+- **Kontrol:** Cevaplardaki bağlantılar tarayıcıda açılıyor, ada/Ayarlar/panel pencereleri sayfa değiştiremiyor ✓. Codex'te Durdur → `exit` → "kesildi" sonucu yayılıyor, U16'daki ek soru akışı Codex'te de çalışır ✓.
+- **Sorun:** Tanıtım penceresinde bu koruma yoktu: üstüne bir dosya sürüklenip bırakılırsa (Electron varsayılanı) pencere o dosyaya gidiyor, tanıtım kayboluyordu.
+- **Düzeltme:** Tanıtım penceresi de sayfa değişimini engeller; olası bağlantılar tarayıcıda açılır.
+- **Test:** Canlı uygulamada (CDP) tanıtım sayfasından başka bir dosyaya gitme denemesi → pencere `onboarding.html`'de kaldı. Tanıtım adımı eski haline (0); `node --check` ✓, paketlendi, normal açılış, günlükte hata yok, port kapalı.
