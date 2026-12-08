@@ -204,8 +204,8 @@
   function row(o) {
     const el = h(
       'div',
-      { class: `row${o.icon ? '' : ' no-icon'}${o.onclick ? ' clickable' : ''}${o.cls ? ` ${o.cls}` : ''}`, onclick: o.onclick || null },
-      o.icon ? icon(o.icon[0], o.icon[1]) : null,
+      { class: `row${o.icon || o.avatar ? '' : ' no-icon'}${o.onclick ? ' clickable' : ''}${o.cls ? ` ${o.cls}` : ''}`, onclick: o.onclick || null },
+      o.avatar || (o.icon ? icon(o.icon[0], o.icon[1]) : null),
       h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, o.title, o.badge || null), o.desc ? h('div', { class: 'row-desc' }, o.desc) : null),
       o.ctrl ? h('div', { class: 'row-ctrl' }, o.ctrl) : null,
     );
@@ -351,6 +351,7 @@
 
   // ------------------------------------------------------------------ pages
 
+  const AGENT_COLORS = { claude: '#d97757', codex: '#1f1f22', antigravity: '#4285f4', opencode: '#3a3a3c' };
   const C = {
     grey: '#8e8e93',
     blue: '#0a84ff',
@@ -544,7 +545,8 @@
             'Bu Mac’te bulunanlar',
             S.agents.map((x) =>
               row({
-                icon: ['terminal', x.available ? C.graphite : '#48484a'],
+                // A letter in the agent's colour, like the agent list on stajyer.app; dimmed when not installed.
+                avatar: h('span', { class: `ico s28 letter${x.available ? '' : ' off'}`, style: `background:${AGENT_COLORS[x.id] || '#48484a'}` }, x.name.trim()[0] || '·'),
                 title: x.name,
                 badge: x.kind === 'acp' ? badge('ACP', 'blue') : null,
                 desc: x.available ? (x.id === S.agentId ? 'Etkin ajan' : 'Kurulu') : 'Bulunamadı',
