@@ -49,3 +49,9 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Sorun:** "mikrofon", "erişilebilirlik" → İzinler; "API" → Gizlilik; "Opus" → Ajanlar; profil adları → Talimatlar bulunmuyordu (bu sayfaların içerikleri arama dizininde yoktu). Türkçede "API" küçük harfe "apı" olarak çevrildiği için "api" araması hiç eşleşmiyordu. Ayrıca harf ortası eşleşme "api"yi "yapış" içinde buluyordu.
 - **Düzeltme:** Her sayfanın görünen içeriği (izinler, gizlilik maddeleri, ajan/model adları, oturumlar, profiller, sürüm) dizinde. Karşılaştırma dile göre küçük harf + ı/i ve aksan katlamalı; System Settings gibi kelime başından eşleşme (Japonca/Çincede alt dize).
 - **Test:** tsc + build temiz. Yeni `shot-tour.js … search` senaryosu: TR mikrofon→İzinler, opus→Ajanlar, api→Gizlilik, kodlama→Ajanlar+Talimatlar, xyzzy→Sonuç yok; JA マイク→権限; EN micro→Permissions. Tur baştan sona oynadı.
+
+### 9. Control+tık (Mac'te sağ tık) adayı gizliyordu
+- **Sorun:** "Tek tuşla gizle" yalnızca Control'e tek başına dokunulduğunda çalışmalı. Ama Control basılıyken yapılan tıklama (Mac'te sağ tık), Control+kaydırma (yakınlaştırma) ya da sekme değiştirme de "dokunuş" sayılıp adayı gizliyordu; ziyaretçi neden kaybolduğunu anlamıyordu.
+- **Düzeltme:** Control basılıyken bir tıklama, kaydırma ya da pencere odağı kaybı olursa o basış dokunuş sayılmaz.
+- **Test:** tsc + build temiz. Yeni `shot-tour.js … ctrl` senaryosu gerçek klavye/fare olaylarıyla: dokun → gizlendi ✓, tekrar dokun → geldi ✓, Control+tık → görünür kaldı ✓. Tur baştan sona oynadı.
+- **Ayrıca kontrol edildi, sorun yok:** DE ve PT'de dört öneri düğmesi hedefini buluyor, pencerelerde taşan yazı yok.

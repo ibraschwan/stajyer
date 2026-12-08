@@ -46,6 +46,25 @@ app.whenReady().then(async () => {
       console.log(`search "${q}" → [${items}] showing: ${head}`);
     }
     await shot('search');
+  } else if (mode === 'ctrl') {
+    // A lone Control tap hides/shows the island; Control+click must not.
+    for (let i = 0; i < 40 && !(await js(`!!document.querySelector('.tourbar button')`)); i++) await sleep(100);
+    await js(`document.querySelector('.tourbar button')?.click()`);
+    await sleep(500);
+    const op = () => js(`+getComputedStyle(document.querySelector('.island-slide')).opacity`);
+    const key = (type) => win.webContents.sendInputEvent({ type, keyCode: 'Control' });
+    key('keyDown'); key('keyUp');
+    await sleep(900);
+    console.log('tap → hidden:', (await op()) < 0.2);
+    key('keyDown'); key('keyUp');
+    await sleep(900);
+    console.log('tap again → shown:', (await op()) > 0.9);
+    key('keyDown');
+    win.webContents.sendInputEvent({ type: 'mouseDown', x: 700, y: 500, button: 'left', clickCount: 1, modifiers: ['control'] });
+    win.webContents.sendInputEvent({ type: 'mouseUp', x: 700, y: 500, button: 'left', clickCount: 1, modifiers: ['control'] });
+    key('keyUp');
+    await sleep(900);
+    console.log('control+click → still shown:', (await op()) > 0.9);
   } else if (mode === 'chips') {
     // A visitor's own path: each suggestion chip from a clean desktop; does the pointer find its target?
     for (let i = 0; i < 40 && !(await js(`!!document.querySelector('.tourbar button')`)); i++) await sleep(100);

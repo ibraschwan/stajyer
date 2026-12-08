@@ -221,11 +221,19 @@ export function Desktop() {
       lastTap = 0;
       toggleHidden();
     };
+    // Control held for a click (right-click on a Mac), a scroll (zoom) or a tab switch is not a "tap".
+    const dirty = () => (ctrlClean = false);
     window.addEventListener('keydown', onDown);
     window.addEventListener('keyup', onUp);
+    window.addEventListener('pointerdown', dirty, true);
+    window.addEventListener('wheel', dirty, true);
+    window.addEventListener('blur', dirty);
     return () => {
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
+      window.removeEventListener('pointerdown', dirty, true);
+      window.removeEventListener('wheel', dirty, true);
+      window.removeEventListener('blur', dirty);
     };
   }, [ask, toggleHidden]);
 
