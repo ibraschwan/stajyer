@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 41 site + 31 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 42 site + 31 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -10,7 +10,7 @@
 - **Uygulama · Ada ve panel:** Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
 - **Uygulama · Ayarlar:** Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
-- **Site · Diller:** İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
+- **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
@@ -430,3 +430,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Whisper kurulu değilse kullanıcı sağ ⌥'yi basılı tutup cümlesini söylüyor, bırakınca "Yerel Whisper bulunamadı." uyarısı geliyordu; söylediği boşa gidiyor, uyarıda ne yapacağı yoktu. (Toplantı başlatırken aynı durumda zaten "Ayarlar" düğmesi vardı.)
 - **Düzeltme:** Whisper araması bitmiş ve bulunamamışsa, tuş basılı tutulunca kayıt başlamadan ada uyarı verir: "Bas-konuş için yerel Whisper gerekli (MLX Whisper ya da whisper.cpp). Şimdilik yazarak sorabilirsin." + "Ayarlar" (Toplantı & transkript sayfası). Arama sürüyorsa eskisi gibi kaydeder; o yoldaki hata da artık `NO_WHISPER` kodu ve "Ayarlar" düğmesiyle gelir. Tanıtım penceresi kendi notunu (U30) gösterdiği için ona dokunulmadı.
 - **Test:** `node --check` ✓ (main, app); `Transcriber.status()` üç durumda: arama öncesi engellemez, bulunamadı engeller, bulundu engellemez ✓; `npm run test:stt` ✓ (Whisper'lı yol). Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı. (Bu Mac'te Whisper kurulu olduğu için uyarı canlı tetiklenemedi.)
+
+### 42. Türkçe olmayan ziyaretçi açılışta bir an Türkçe sayfa görüyordu (ilk izlenim)
+- **Kontrol:** Demo varsayılanları (kısayollar, tek tuşlar, gösterme/takip/sistem sesi açık, sürüm 0.1.0) uygulamanın `store.js` varsayılanlarıyla aynı.
+- **Sorun:** Sayfa statik olarak Türkçe üretiliyor, dil JS yüklenince değişiyor. Yükleme anı ölçüldü (yalnızca yeni sayfanın karelerinde, `/` yolunda): düzeltme olmadan İngilizce/Almanca/Japonca ziyaretçide ilk görünen dil Türkçe; Almanca gibi sonradan yüklenen dillerde ~200 ms Türkçe menü, ada ve pencereler, sonra ani değişim.
+- **Düzeltme:** `<head>`'de küçük bir satır içi betik, LangProvider ile aynı seçimi (kayıtlı dil, yoksa tarayıcı dili, yoksa İngilizce) yapar; seçilen dil Türkçe değilse sayfa, o dilin metinleri gelene kadar gizli kalır (`visibility: hidden`). LangProvider dili uyguladığı anda gösterir; 1,5 sn güvenlik süresi; JS yoksa hiçbir şey gizlenmez. Türkçe ziyaretçide değişiklik yok.
+- **Test:** tsc + build temiz. Düzeltmesiz (etiketli stash ile geri alınıp derlendi): ilk görünen dil `tr`. Düzeltmeli: de/ja/en (1440) ve zh (375) için ilk görünen dil ziyaretçinin dili, görünme ~60 ms (önce ~35 ms); tr anında ✓. `npm run test:site` 11/11.

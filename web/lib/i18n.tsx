@@ -24,6 +24,8 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   }, [setLangState]);
   useEffect(() => {
     document.documentElement.lang = lang;
+    // The visitor's language is on screen now: show the page (see the script in app/layout.tsx).
+    if (lang !== 'tr') document.documentElement.removeAttribute('data-lang-pending');
     const want = strings(lang).meta.title;
     document.title = want;
     // Next's metadata can write the static (Turkish) <title> back after hydration — it did for

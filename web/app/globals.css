@@ -2381,3 +2381,8 @@ kbd {
 .nf .dl-btn {
   margin-top: 10px;
 }
+
+/* Pre-rendered Turkish stays hidden until another language's strings are in (app/layout.tsx). */
+html[data-lang-pending] body {
+  visibility: hidden;
+}
