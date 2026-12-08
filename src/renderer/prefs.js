@@ -334,13 +334,14 @@
             { class: 'chips' },
             items.map((i) => h('span', { class: `chip ${i.ok ? 'ok' : 'warn'}` }, h('span', { html: i.ok ? SF.check : SF.x }), i.label)),
           ),
-          h(
-            'div',
-            { class: 'pills' },
-            missing.length ? h('button', { class: 'pill primary', onclick: () => go(missing[0].kind === 'perm' ? 'permissions' : missing[0].kind === 'agent' ? 'agents' : 'meeting') }, 'Eksikleri tamamla') : null,
-            h('button', { class: 'pill', onclick: () => api.ui.openOnboarding() }, h('span', { html: SF.sparkle }), 'Tanıtımı göster'),
-            h('button', { class: 'pill', onclick: () => api.ui.showOverlay() }, h('span', { html: SF.island }), 'Adayı aç'),
-          ),
+          // Only the card's own action; "Show the tour" / "Open the island" live in the Başlangıç group below.
+          missing.length
+            ? h(
+                'div',
+                { class: 'pills' },
+                h('button', { class: 'pill primary', onclick: () => go(missing[0].kind === 'perm' ? 'permissions' : missing[0].kind === 'agent' ? 'agents' : 'meeting') }, 'Eksikleri tamamla'),
+              )
+            : null,
         ),
       ),
     );

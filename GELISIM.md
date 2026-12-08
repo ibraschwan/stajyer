@@ -123,3 +123,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** Son sahneden önce hayalet imleç Ayarlar'ı kendi kırmızı düğmesiyle kapatır (gerçek bir kapatma; etkinlik kaydına da düşer), sonra ada önerilerle açılır.
 - **Test:** tsc + build temiz; tur baştan sona oynadı, son karede masaüstünde Tablolar + Toplantı ve ada var.
 - **Sıradaki (görüldü):** Toplantı penceresinde döküm taşıyor; koyu pencerede beyaz kaydırma çubuğu ve alttan kesilen "Stajyer notları" düğmesi.
+
+### U5. Ayarlar › Genel'de aynı düğmeler iki kez vardı (UI)
+- **Sorun:** "Tanıtımı göster" ve "Adayı aç" hem üstteki hazırlık kartında hem hemen alttaki "Başlangıç" bölümünde duruyordu; ilk açılan ayar sayfası kalabalık ve tekrarlı görünüyordu (İzinler sayfasındaki kartta da aynısı).
+- **Düzeltme:** Hazırlık kartında yalnızca kartın kendi eylemi kalır: eksik varsa "Eksikleri tamamla", hepsi hazırsa hiç düğme yok. Tanıtım ve ada düğmeleri yalnızca "Başlangıç" bölümünde.
+- **Test:** `node --check` ✓; `shot-app.js` ile 23 ekran görüntüsü (Genel ve İzinler temiz); paketlendi, normal açılışla yeniden başlatıldı, günlükte hata yok, port kapalı.
