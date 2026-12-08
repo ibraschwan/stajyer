@@ -179,3 +179,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Gerçek uygulamanın Ayarlar'ında her satırın başında renkli bir simge var; sitedeki demo Ayarlar'ın Genel ve Kısayollar sayfalarında yoktu. Site ürünün vitrini; iki yüz birbirine benzemiyordu.
 - **Düzeltme:** Genel (Dil, Çalışma klasörü, Ajan araçları) ve Kısayollar (Ekrana bak, Göster/gizle, Bas-konuş, Tek tuşla gizle, Gizleme dokunuşu) satırlarına uygulamadakine benzer renkli simgeler.
 - **Test:** tsc + build temiz; `ui` senaryosu ekran görüntüleri.
+
+### U10. Adadaki mod menüsü pencerenin altından taşıp kesiliyordu (UI)
+- **Sorun:** Izgara düğmesindeki menü (Ajan + Model + Bağlam + Mod) 18 öğeyle 715 px uzunluğundaydı; ada penceresi 780 px olduğundan alt kenar 860'ta bitiyor, son modlar ("Öğret") ve "Talimatları düzenle…" görünmüyor, tıklanamıyordu. Mod ekledikçe kötüleşir.
+- **Düzeltme:** Menü kaydırılabilir; yüksekliği pencerenin kalanına göre ayarlanır (ada büyüme animasyonu bitince yeniden ölçülür).
+- **Test:** Canlı uygulamada (CDP): alt kenar 768 ≤ 780, menü kayıyor, en alttaki öğe görünür; ekran görüntüsü. `node --check` ✓, paketlendi, normal açılış, günlükte hata yok, port kapalı. (Mod listesindeki "Toplanti" kullanıcının kendi profili; dokunulmadı.)

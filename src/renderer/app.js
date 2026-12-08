@@ -562,6 +562,15 @@
     });
     el.modes.hidden = false;
     refresh();
+    // Never taller than the window below it: long agent/model/mode lists scroll instead of being cut off.
+    // (measured again once the island has finished growing: its first frame sits higher)
+    const fit = () => {
+      if (el.modes.hidden) return;
+      const top = el.modes.getBoundingClientRect().top;
+      el.modes.style.maxHeight = `${Math.max(160, window.innerHeight - top - 12)}px`;
+    };
+    requestAnimationFrame(fit);
+    setTimeout(fit, 450);
   }
   function closeModes() {
     el.modes.hidden = true;
