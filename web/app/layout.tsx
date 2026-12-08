@@ -60,6 +60,7 @@ const JSONLD = {
       softwareVersion: '0.1.0',
       downloadUrl: 'https://stajyer.app/download/Stajyer.dmg',
       image: 'https://stajyer.app/og.jpg',
+      codeRepository: 'https://github.com/ibraschwan/stajyer',
       license: 'https://opensource.org/licenses/MIT',
       isAccessibleForFree: true,
       inLanguage: ['tr', 'en', 'de', 'es', 'fr', 'it', 'pt', 'ja', 'zh'],
