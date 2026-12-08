@@ -593,3 +593,6 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 
 ### 57. Kontrol turu: son site değişikliklerinin yan etkisi yok (site)
 - U46'daki dersten sonra yakın tarihli site değişiklikleri masaüstünde ekran görüntüsüyle kontrol edildi: 56'daki `text-wrap: balance` "Nasıl çalışır" penceresinde Almanca başlığı iki dengeli satıra bölüyor, Japonca tek satır ✓; 51'deki "⚠ <ad>" kısayol uyarısı Almanca (en uzun) 150 px düğmeye sığıyor, satır açıklaması tek satır kalıyor ✓.
+
+### U47. Kontrol turu: son uygulama değişikliklerinin görsel yan etkisi yok (uygulama)
+- U46'dan sonra yakın tarihli Ayarlar değişiklikleri ekran görüntüsüyle kontrol edildi: U43'ün ikinci adımı (kırmızı "Emin misin? Sil") "Etkin yap" ile yan yana sığıyor, karışmıyor ✓; U42'nin özel ajan durum satırı ("Gemini: komut bulunamadı") kutunun altında, kartın içinde ✓. U44 (geçmişte iki adımlı silme) U44'te canlı doğrulanmıştı.
