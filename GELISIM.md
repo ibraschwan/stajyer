@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 47 site + 36 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 47 site + 37 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -8,7 +8,7 @@
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
-- **Uygulama · Ayarlar:** Bölüm başlıkları ve panelin küçük yazıları AA kontrastında (U36); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Ayarlar:** Bölüm başlıkları, panelin ve adanın küçük yazıları AA kontrastında (U36–U37); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -491,3 +491,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Kontrast ölçümü sitenin koyu yüzeylerine yayıldı (masaüstü + demo şeridi, ada, Stajyer paneli, Ayarlar). Masaüstü, şerit ve panel temiz. Takılanlar: adanın alt satırı (⌘⏎ / esc ipuçları ve "On this page Stajyer is a rule-based demo", 11,5 px) 3,95:1; Ayarlar kenar çubuğu bölüm başlıkları ("Basics"…, 11 px) 3,52:1 (U36'nın sitedeki karşılığı).
 - **Düzeltme:** Ada alt satırı %42 → %56, Ayarlar bölüm başlıkları %40 → %52 beyaz.
 - **Test:** build temiz; dört yüzeyde de "all pass". Kalıcı: `scripts/check-contrast.js` → `npm run test:site` 14. kontrol (düzeltmeden önce aynı ölçüm 3,95 ve 3,52'yi yakalıyordu). `npm run test:site` 14/14.
+
+### U37. Adadaki üçüncül metin (boş durumlar, döküm etiketleri, ipuçları) okunabilirlik sınırının altındaydı (erişilebilirlik)
+- **Sorun:** Ortak `--text-tertiary` (%42 beyaz) adanın zemininde 4,00:1. Bu renk adada boş durum mesajlarında, toplantı dökümündeki konuşmacı/saat etiketlerinde, mod çipinde, menü başlıklarında ve tanıtımın ipuçlarında kullanılıyor (20 yer). Sitede 47. turda düzeltilen ada alt satırının uygulamadaki karşılığı.
+- **Düzeltme:** `--text-tertiary` %48: ada zemininde 4,79:1, dinleme (mavi) zemininde 4,73:1; ikincil metin (%64) ile arada fark korunuyor.
+- **Test:** Hesap: %42 → 4,00, %48 → 4,79 (normal) / 4,73 (dinleme). Tanıtımın 6 adımında her metin ≥4,5:1 ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.

@@ -52,7 +52,7 @@
   /* Text on dark */
   --text-primary: rgba(255, 255, 255, 0.96);
   --text-secondary: rgba(255, 255, 255, 0.64);
-  --text-tertiary: rgba(255, 255, 255, 0.42);
+  --text-tertiary: rgba(255, 255, 255, 0.48); /* ≥4.5:1 on the island and onboarding (was 0.42, ~4.0:1): empty states, transcript labels, hints */
   --text-accent: var(--blue-300);
 
   /* Light surfaces (landing / cards) */
