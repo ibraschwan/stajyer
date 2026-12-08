@@ -963,6 +963,8 @@
             [
               row({ icon: ['camera', C.teal], title: 'Ekran görüntüsü', desc: s.autoScreen ? 'Her soruyla gönderilir.' : 'Yalnızca istediğinde gönderilir.', ctrl: chev(), onclick: () => go('context') }),
               row({ icon: ['wave', C.red], title: 'Transkript', desc: s.includeTranscript ? 'Son mesajdan bu yana konuşulanlar eklenir.' : 'Eklenmez.', ctrl: chev(), onclick: () => go('context') }),
+              // Honest about the agent's own history: Stajyer's chats are its sessions too.
+              row({ icon: ['folder', C.grey], title: 'Ajanın kendi geçmişi', desc: 'Sohbetler ajanın oturum geçmişinde de durur (Claude Code: ~/.claude/projects, Codex: ~/.codex/sessions). Önceki oturuma bağlanmak bu sayede mümkün.', keys: 'oturum geçmiş claude codex session' }),
             ],
             'Stajyer’in kendi sunucusu yoktur. Sorular yalnızca seçtiğin ajana (Claude Code, Codex…) onun kendi girişiyle gider.',
           ),

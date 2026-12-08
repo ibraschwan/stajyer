@@ -202,3 +202,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Kapalı ada `role="button"` ama odaklanamıyordu; Tab ile gezen ziyaretçi adaya ulaşamıyor, Enter/Space ile açamıyordu (yalnızca ⌘⏎ çalışıyordu).
 - **Düzeltme:** Kapalıyken `tabIndex=0`, Enter/Space açar, odak halkası (`:focus-visible`) görünür; açılınca giriş kutusu odaklanır.
 - **Test:** tsc + build temiz; gerçek tuş olaylarıyla: Tab ile adaya ulaşılıyor ✓, Enter açıyor ✓, giriş kutusu odakta ✓. Tur baştan sona, `keys` senaryosu ✓.
+
+### U12. Gizlilik sayfası ajanın kendi geçmişini söylemiyordu (UX / dürüstlük)
+- **Sorun:** Ayarlar › Gizlilik "Ajana gidenler" bölümünde ekran görüntüsü ve transkript vardı ama Stajyer sohbetlerinin ajanın kendi oturum geçmişine de kaydedildiği (U11'de görülen) yazmıyordu.
+- **Düzeltme:** Yeni satır "Ajanın kendi geçmişi": sohbetler Claude Code'da `~/.claude/projects`, Codex'te `~/.codex/sessions` altında da durur; "Önceki oturuma bağlan" bunun sayesinde çalışır. Davranış değişmedi (klasör sorusu kullanıcıda).
+- **Test:** `node --check` ✓; `shot-app.js` Gizlilik görüntüsü; paketlendi, yeniden başlatıldı, günlükte hata yok. Canlı test yapılmadı (sohbet açılmadı).
