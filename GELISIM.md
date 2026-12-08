@@ -207,3 +207,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Ayarlar › Gizlilik "Ajana gidenler" bölümünde ekran görüntüsü ve transkript vardı ama Stajyer sohbetlerinin ajanın kendi oturum geçmişine de kaydedildiği (U11'de görülen) yazmıyordu.
 - **Düzeltme:** Yeni satır "Ajanın kendi geçmişi": sohbetler Claude Code'da `~/.claude/projects`, Codex'te `~/.codex/sessions` altında da durur; "Önceki oturuma bağlan" bunun sayesinde çalışır. Davranış değişmedi (klasör sorusu kullanıcıda).
 - **Test:** `node --check` ✓; `shot-app.js` Gizlilik görüntüsü; paketlendi, yeniden başlatıldı, günlükte hata yok. Canlı test yapılmadı (sohbet açılmadı).
+
+### 23. "Hareketi azalt" isteyen ziyaretçiye de tur kendiliğinden oynuyordu (erişilebilirlik)
+- **Sorun:** İşletim sisteminde "Hareketi azalt" açık olan ziyaretçilerde de tur otomatik başlıyor; hayalet imleç, pencereler ve tuş görselleri ekranda hareket ediyordu.
+- **Düzeltme:** `prefers-reduced-motion: reduce` ise tur kendiliğinden başlamaz; "Stajyer çalışıyor · İzle / Dene" bildirimi çıkar, ziyaretçi isterse başlatır.
+- **Test:** tsc + build temiz; Chromium `force-prefers-reduced-motion` ile: tur oynamıyor, bildirim görünür ✓; normalde tur başlıyor ✓; TR tur baştan sona.

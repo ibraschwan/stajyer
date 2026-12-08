@@ -394,7 +394,8 @@ export function Desktop() {
   // First visit in this tab: play the tour by itself. Afterwards: offer it.
   useEffect(() => {
     if (!wins || window.innerWidth <= 820) return; // phones get the plain page
-    if (sessionStorage.getItem('stajyer.toured')) {
+    // Returning in this tab, or asked the OS for less motion: offer the tour instead of playing it.
+    if (sessionStorage.getItem('stajyer.toured') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const id = setTimeout(() => setNotif('start'), 900);
       return () => clearTimeout(id);
     }
