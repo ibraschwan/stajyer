@@ -139,3 +139,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** Kural: üst sıra eylemler, alt yazı kısayol ("Sor · ⌥ Space", "Ekrana bak · ⌘ ↩"); alt sıra aç/kapa anahtarları, alt yazı durum ve açıkken vurgulu: "Gösterme · Açık", "Adım takibi · Açık", "Ada · Açık/Gizli". İpucunda gizleme tuşu yazıyor.
 - **Test:** `node --check` ✓; `shot-app.js` ile panel görüntüsü; paketlendi, normal açılışla yeniden başlatıldı, günlükte hata yok, port kapalı.
 - **Ayrıca kontrol edildi, sorun yok:** Canlı uygulamada gösterme imleci (halka + etiket) ve Ayarlar › Kısayollar sayfası.
+
+### 17. Toplantı dökümü başa sarıp satırlarını siliyordu (UX)
+- **Sorun:** Döküm dört satıra ulaşınca tek satıra dönüyordu; ziyaretçi satırların kaybolduğunu, pencerenin bozulduğunu görüyordu (turun son karesi tam bu ana denk geliyordu).
+- **Düzeltme:** Satırlar gerçek bir döküm gibi birikir ve sonda kalır; en yeni satır (karşı tarafın sorusu) görünür kalır ve "Söyleyebileceğin" notuyla eşleşir.
+- **Test:** tsc + build temiz; tur baştan sona oynadı; son karede dört satır, en yenisi görünür, koyu kaydırma çubuğu.

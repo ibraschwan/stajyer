@@ -129,7 +129,8 @@ export function Meeting({ live }: { live: boolean }) {
   }, [n]);
   useEffect(() => {
     if (!live) return;
-    const id = setInterval(() => setN((v) => (v >= m.lines.length ? 1 : v + 1)), 2600);
+    // Lines accumulate like a real transcript and stay; they don't wrap around and vanish.
+    const id = setInterval(() => setN((v) => Math.min(m.lines.length, v + 1)), 2600);
     return () => clearInterval(id);
   }, [live, m.lines.length]);
   return (
