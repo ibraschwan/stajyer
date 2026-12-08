@@ -2,7 +2,7 @@
 
 ## ☀️ Sabah özeti (8 Aralık: 58 site + 47 uygulama turu; son turlar çoğunlukla kontrol)
 
-**Yayın (9 Aralık):** Site ve indirilebilir uygulama Cloudflare R2'de (`stajyer-app` bucket'ı), `stajyer-site` Worker'ı sunuyor (https://stajyer-site.coban-ibrahim.workers.dev çalışıyor). **stajyer.app henüz bağlı değil:** Cloudflare DNS'te stajyer.app için Vercel'e giden A kaydı (216.198.79.1) silinmeli, sonra `cd deploy && wrangler deploy`. GitHub bağlantısı hâlâ yer tutucu.
+**Yayın (9 Aralık):** https://stajyer.app yayında: site ve indirilebilir uygulama Cloudflare R2'de (`stajyer-app` bucket'ı), `stajyer-site` Worker'ı sunuyor; www → stajyer.app. Güncellemek için: `cd web && npx next build`, `bash scripts/build-dist.sh` (uygulama değiştiyse), `bash deploy/upload.sh`. Kalan: GitHub bağlantısı yer tutucu; uygulama Apple onaylı değil (ilk açılışta "Yine de Aç").
 
 **En önemli düzeltmeler**
 - **Uygulama · Dağıtım:** Paketleme betiği artık doğru sürümü (0.1.0) yazıyor; simge ve kabuğu yeniden üretme sana soruldu (U39).
@@ -608,4 +608,4 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **İmza:** Developer ID / noter onayı yok (bu Mac'te yalnızca "Apple Development" sertifikası var); uygulama ad-hoc imzalı. İndiren kişi ilk açılışta Sistem Ayarları › Gizlilik ve Güvenlik › "Yine de Aç" demek zorunda.
 - **R2 + Worker:** `stajyer-app` bucket'ına site (`web/out`, 34 dosya) ve `download/Stajyer.dmg` yüklendi (`deploy/upload.sh`). `deploy/worker.js` R2'den sunuyor: `/` → index.html, bilinmeyen adres → 404.html (404), `_next/static` bir yıl önbellek, DMG `attachment` + Range (devam ettirilebilir indirme), www → apex yönlendirme. workers.dev üzerinde denendi: sayfa 200, olmayan sayfa 404, DMG 90 240 531 bayt, Range 206.
 - **Site:** "macOS için indir" artık `https://stajyer.app/download/Stajyer.dmg`.
-- **Bekleyen:** stajyer.app'teki Vercel A kaydı silinince `cd deploy && wrangler deploy` alan adını bağlar (Worker'ın Cloudflare oturumunda DNS düzenleme yetkisi yok). GitHub bağlantısı hâlâ yer tutucu.
+- **Alan adı:** `cf` CLI ile stajyer.app'in Vercel'e giden A kaydı (216.198.79.1, yalnızca DNS) silindi (öncesinde tüm kayıtlar yedeklendi: /tmp/stajyer-dns-backup.json; diğer 12 alt alan kaydına dokunulmadı), ardından `wrangler deploy` stajyer.app ve www.stajyer.app'i Worker'a bağladı. Doğrulama: stajyer.app başlığı "Stajyer: ekranını gören stajyer", sunucu Cloudflare; olmayan sayfa 404; DMG indiriliyor; www → 301 stajyer.app. GitHub bağlantısı hâlâ yer tutucu.
