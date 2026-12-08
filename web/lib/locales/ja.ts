@@ -70,7 +70,7 @@ export const ja: Strings = {
 
   download: {
     sub: '画面が見えるインターン。オープンソースで無料。', btn: 'macOS版をダウンロード', source: 'ソースコード',
-    facts: ['Apple Silicon搭載Mac', 'Claude Code、Codex、Antigravity、OpenCodeのいずれかが必要', '初回起動時に1分間のツアー'],
+    facts: ['Apple Silicon搭載Mac', 'Claude Code、Codex、Antigravity、OpenCodeのいずれかが必要', '初回起動時に1分間のツアー', '音声入力には MLX Whisper か whisper.cpp(任意)'],
   },
 
   aboutBox: { version: 'バージョン 0.1.0(デモ)', line: '画面が見えるインターン。', license: 'オープンソース · MIT', site: 'stajyer.app' },

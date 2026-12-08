@@ -70,7 +70,7 @@ export const en: Strings = {
 
   download: {
     sub: 'The intern that sees your screen. Open source, free.', btn: 'Download for macOS', source: 'Source code',
-    facts: ['Apple Silicon Mac', 'Needs Claude Code, Codex, Antigravity or OpenCode installed', 'A one-minute tour on first launch'],
+    facts: ['Apple Silicon Mac', 'Needs Claude Code, Codex, Antigravity or OpenCode installed', 'A one-minute tour on first launch', 'For voice: MLX Whisper or whisper.cpp (optional)'],
   },
 
   aboutBox: { version: 'Version 0.1.0 (demo)', line: 'The intern that sees your screen.', license: 'Open source · MIT', site: 'stajyer.app' },

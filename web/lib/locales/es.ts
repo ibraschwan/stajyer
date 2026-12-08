@@ -70,7 +70,7 @@ export const es: Strings = {
 
   download: {
     sub: 'El becario que ve tu pantalla. De código abierto y gratis.', btn: 'Descargar para macOS', source: 'Código fuente',
-    facts: ['Mac con Apple Silicon', 'Necesita Claude Code, Codex, Antigravity u OpenCode instalado', 'Un recorrido de un minuto la primera vez que lo abres'],
+    facts: ['Mac con Apple Silicon', 'Necesita Claude Code, Codex, Antigravity u OpenCode instalado', 'Un recorrido de un minuto la primera vez que lo abres', 'Para la voz: MLX Whisper o whisper.cpp (opcional)'],
   },
 
   aboutBox: { version: 'Versión 0.1.0 (demo)', line: 'El becario que ve tu pantalla.', license: 'Código abierto · MIT', site: 'stajyer.app' },

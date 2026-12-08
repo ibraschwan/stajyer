@@ -70,7 +70,7 @@ export const pt: Strings = {
 
   download: {
     sub: 'O estagiário que vê sua tela. Código aberto e grátis.', btn: 'Baixar para macOS', source: 'Código-fonte',
-    facts: ['Mac com Apple Silicon', 'Requer Claude Code, Codex, Antigravity ou OpenCode instalado', 'Um tour de um minuto ao abrir pela primeira vez'],
+    facts: ['Mac com Apple Silicon', 'Requer Claude Code, Codex, Antigravity ou OpenCode instalado', 'Um tour de um minuto ao abrir pela primeira vez', 'Para voz: MLX Whisper ou whisper.cpp (opcional)'],
   },
 
   aboutBox: { version: 'Versão 0.1.0 (demo)', line: 'O estagiário que vê sua tela.', license: 'Código aberto · MIT', site: 'stajyer.app' },

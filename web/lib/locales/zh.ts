@@ -70,7 +70,7 @@ export const zh: Strings = {
 
   download: {
     sub: '能看到你屏幕的实习生。开源,免费。', btn: '下载 macOS 版', source: '源代码',
-    facts: ['搭载 Apple Silicon 的 Mac', '需要已安装 Claude Code、Codex、Antigravity 或 OpenCode', '首次打开时有一分钟导览'],
+    facts: ['搭载 Apple Silicon 的 Mac', '需要已安装 Claude Code、Codex、Antigravity 或 OpenCode', '首次打开时有一分钟导览', '语音需要 MLX Whisper 或 whisper.cpp(可选)'],
   },
 
   aboutBox: { version: '版本 0.1.0(演示)', line: '能看到你屏幕的实习生。', license: '开源 · MIT', site: 'stajyer.app' },

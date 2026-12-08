@@ -70,7 +70,7 @@ export const fr: Strings = {
 
   download: {
     sub: 'Le stagiaire qui voit ton écran. Open source et gratuit.', btn: 'Télécharger pour macOS', source: 'Code source',
-    facts: ['Mac avec Apple Silicon', 'Nécessite Claude Code, Codex, Antigravity ou OpenCode installé', 'Une visite d’une minute au premier lancement'],
+    facts: ['Mac avec Apple Silicon', 'Nécessite Claude Code, Codex, Antigravity ou OpenCode installé', 'Une visite d’une minute au premier lancement', 'Pour la voix : MLX Whisper ou whisper.cpp (facultatif)'],
   },
 
   aboutBox: { version: 'Version 0.1.0 (démo)', line: 'Le stagiaire qui voit ton écran.', license: 'Open source · MIT', site: 'stajyer.app' },

@@ -70,7 +70,7 @@ export const de: Strings = {
 
   download: {
     sub: 'Der Praktikant, der deinen Bildschirm sieht. Open Source und kostenlos.', btn: 'Für macOS herunterladen', source: 'Quellcode',
-    facts: ['Mac mit Apple Silicon', 'Claude Code, Codex, Antigravity oder OpenCode muss installiert sein', 'Eine einminütige Tour beim ersten Start'],
+    facts: ['Mac mit Apple Silicon', 'Claude Code, Codex, Antigravity oder OpenCode muss installiert sein', 'Eine einminütige Tour beim ersten Start', 'Für Sprache: MLX Whisper oder whisper.cpp (optional)'],
   },
 
   aboutBox: { version: 'Version 0.1.0 (Demo)', line: 'Der Praktikant, der deinen Bildschirm sieht.', license: 'Open Source · MIT', site: 'stajyer.app' },

@@ -9,6 +9,7 @@
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
 - **Uygulama · Ayarlar:** Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
@@ -419,3 +420,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** "Benimle konuş" adımındaki satır iki durumu ayırmıyordu: arama sürerken (`scanning`) de, arama bitip Whisper bulunamayınca da "Ses tanıma aranıyor…" yazıyordu. Whisper'ı olmayan kullanıcı (çoğu yeni kullanıcı) boşuna bekliyor, mikrofona basınca ancak hata görüyordu. (U29'un ses tarafındaki karşılığı.)
 - **Düzeltme:** Üç durum: aranıyor / "Yerel ses tanıma: MLX · …" / bulunamadı → sarı not: "Bu Mac'te yerel ses tanıma (Whisper) bulunamadı; yazarak kullanabilirsin. Kurulum: Ayarlar › Toplantı & transkript."
 - **Test:** `node --check` ✓; sahte API ile iki durum çekildi (Whisper yok → sarı not; var → model adı) ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 41. Site, ses özellikleri için Whisper gerektiğini hiç söylemiyordu (doğruluk / pazarlama)
+- **Sorun:** Site "sesin bu Mac'te yazıya dökülür", "sağ ⌥ basılı tut, konuş" diyor; ama uygulama Whisper'ı kendisi kurmuyor (`stt-discovery.js` yalnızca kurulu MLX Whisper / whisper.cpp'yi arıyor). İndirme penceresindeki gereksinimler yalnızca Apple Silicon ve kodlama ajanını sayıyordu; indiren kişi sesin kutudan çıktığı gibi çalışacağını sanıyordu (U30'un sitedeki karşılığı).
+- **Düzeltme:** İndirme penceresine 9 dilde dördüncü satır: "Ses için: MLX Whisper ya da whisper.cpp (isteğe bağlı)". Yazarak kullanım için gerekmediği "isteğe bağlı" ile belli.
+- **Test:** tsc + build temiz; en küçük ekranda (1280×720, Almanca en uzun) satır pencereye sığıyor, kaydırma yok ✓, görüntü; `npm run test:site` 11/11.

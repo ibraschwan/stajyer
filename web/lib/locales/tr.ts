@@ -70,7 +70,7 @@ export const tr = {
 
   download: {
     sub: 'Ekranını gören stajyer. Açık kaynak, ücretsiz.', btn: 'macOS için indir', source: 'Kaynak kod',
-    facts: ['Apple Silicon Mac', 'Claude Code, Codex, Antigravity ya da OpenCode kurulu olmalı', 'İlk açılışta bir dakikalık tanıtım'],
+    facts: ['Apple Silicon Mac', 'Claude Code, Codex, Antigravity ya da OpenCode kurulu olmalı', 'İlk açılışta bir dakikalık tanıtım', 'Ses için: MLX Whisper ya da whisper.cpp (isteğe bağlı)'],
   },
 
   aboutBox: { version: 'Sürüm 0.1.0 (demo)', line: 'Ekranını gören stajyer.', license: 'Açık kaynak · MIT', site: 'stajyer.app' },
