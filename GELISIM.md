@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 53 site + 42 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 53 site + 43 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -9,7 +9,7 @@
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
-- **Uygulama · Ayarlar:** Özel ACP ajanı eklerken her satır için "hazır / bulunamadı / anlaşılmadı" (U42); Aynı kısayol ya da tek tuş iki işe atanamıyor (U40–U41); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Ayarlar:** Mod silme iki adımlı (U43); Özel ACP ajanı eklerken her satır için "hazır / bulunamadı / anlaşılmadı" (U42); Aynı kısayol ya da tek tuş iki işe atanamıyor (U40–U41); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -554,3 +554,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Uzun bir soru (özellikle boşluksuz bir bağlantı içeren) yazılınca soru balonu metni sığdıramıyor, satırlar balonun sağından kesiliyordu ("möch…", ".../umbrechen/"); `border-radius: 999px` çok satırlı balonun köşelerini de kırpıyordu.
 - **Düzeltme:** Soru balonu ve cevap `overflow-wrap: anywhere`; balonun köşesi 16 px (tek satırda yine hap görünümü).
 - **Test:** build temiz; 1280×720 Almanca: uzun soru + bağlantı balona sarılıyor (taşma yok, 92 px), kısa soru tek satır hap (28 px) ✓; görüntü. `npm run test:site` 15/15.
+
+### U43. Talimatlar'da bir mod tek tıkla, onaysız siliniyordu (UX)
+- **Kontrol:** 53. turun uygulamadaki karşılığı gerekmedi: adanın soru/cevap balonlarında zaten `word-break: break-word`, çok satırda köşe 14 px, kod blokları yatay kaydırılıyor.
+- **Sorun:** Talimatlar → bir mod → "Sil" tek tıkla, onaysız ve geri alınamaz şekilde siliyordu. Bir mod uzun, elle yazılmış bir sistem talimatı taşıyabilir; "Talimatları varsayılana döndür" yalnızca hazır modları geri getirir, kullanıcınınkileri değil.
+- **Düzeltme:** İki adım: ilk tıklama düğmeyi kırmızı "Emin misin? Sil" yapar (3 sn); ikinci tıklama siler, 3 sn içinde tıklanmazsa "Sil"e döner.
+- **Test:** `node --check` ✓; sahte API'li Ayarlar: 1. tıklama → "Emin misin? Sil", mod sayısı 5; 3 sn sonra "Sil", 5; iki tıklama → 4 ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.

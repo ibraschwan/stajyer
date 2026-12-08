@@ -981,3 +981,9 @@ html.opaque .sidebar {
 .area-note.warn {
   color: #ff9f0a;
 }
+
+/* Delete, second step: the click that actually deletes. */
+.btn.danger.armed {
+  background: #ff453a;
+  color: #fff;
+}

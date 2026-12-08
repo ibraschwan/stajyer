@@ -746,13 +746,30 @@
                 title: prof.id === s.activeProfileId ? 'Bu mod etkin' : 'Bu modu kullan',
                 ctrl: [
                   s.profiles.length > 1
-                    ? btn('Sil', () => {
-                        const profiles = S.settings.profiles.filter((p) => p.id !== S.editing);
-                        const patch = { profiles };
-                        if (S.settings.activeProfileId === S.editing) patch.activeProfileId = profiles[0].id;
-                        S.editing = null;
-                        save(patch);
-                      }, 'danger')
+                    ? (() => {
+                        // Two steps: a mode can hold a long hand-written prompt and "reset to defaults" only
+                        // brings back the built-in ones, so one stray click used to lose it for good.
+                        let armed = null;
+                        const b = btn('Sil', () => {
+                          if (!armed) {
+                            b.textContent = 'Emin misin? Sil';
+                            b.classList.add('armed');
+                            armed = setTimeout(() => {
+                              armed = null;
+                              b.textContent = 'Sil';
+                              b.classList.remove('armed');
+                            }, 3000);
+                            return;
+                          }
+                          clearTimeout(armed);
+                          const profiles = S.settings.profiles.filter((p) => p.id !== S.editing);
+                          const patch = { profiles };
+                          if (S.settings.activeProfileId === S.editing) patch.activeProfileId = profiles[0].id;
+                          S.editing = null;
+                          save(patch);
+                        }, 'danger');
+                        return b;
+                      })()
                     : null,
                   prof.id === s.activeProfileId ? statusText('ok', 'Etkin') : btn('Etkin yap', () => save({ activeProfileId: prof.id }), 'primary'),
                 ],
