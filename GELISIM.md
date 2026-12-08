@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 52 site + 42 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 53 site + 42 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -14,7 +14,7 @@
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
-- **Site · Gerçekçilik:** Demo Ayarlar aynı kısayolu iki işe vermiyor (51); Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
+- **Site · Gerçekçilik:** Uzun sorular balona sarılıyor (53); Demo Ayarlar aynı kısayolu iki işe vermiyor (51); Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Ana indirme düğmesi ve tüm küçük yazılar AA kontrastında, testi var (46–48); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
 **Test komutları:** `npm run test:site` (15 kontrol: 9 dilde metin, site verisi engelli tarayıcı, kontrast ve 404 dahil; tur 50’de 15/15), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
@@ -548,3 +548,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Ajanlar → "Özel ACP ajanları" kutusunda `=` içermeyen satır (ör. "Kimi kimi-acp") sessizce atılıyor, sayfaya dönünce yok oluyordu. Kayıt sessiz olduğu için eklenen ajanın tanınıp tanınmadığı (komut bu Mac'te var mı) hiçbir yerde görünmüyordu. Kimlik yalnızca a–z0–9'dan üretildiği için "Çağrı" gibi adlar `custom--a-r-` olur; Latin harfi olmayan iki ad aynı kimliğe düşer, adı boş satır `custom-` kimliğiyle kaydedilirdi.
 - **Düzeltme:** Kutunun altında canlı durum satırı: her ajan için "hazır ✓" ya da "komut bulunamadı"; anlaşılmayan satırlar için turuncu "2. satır anlaşılmadı (Ad = komut)". Kimlik: Türkçe/aksanlı harfler sadeleştirilir (Çağrı → `custom-cagri`), Latin harfi yoksa satır numarası, çakışmada `-2`; adı ya da komutu boş satır kaydedilmez. ASCII adların kimliği eskisiyle aynı (seçili özel ajan geçerli kalır).
 - **Test:** `node --check` ✓; sahte API'li Ayarlar: 4 satır → kimlikler `custom-gemini`, `custom-cagri`, `custom-cagri-2`; durum satırı ve uyarı ✓; görüntü. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı; kullanıcının kayıtlı özel ajanlarına dokunulmadı.
+
+### 53. Adaya yapıştırılan uzun soru balondan taşıyordu (UI)
+- **Kontrol:** "Bu demoyu sıfırla" ziyaretçinin değiştirdiği demo ayarlarını da (ajan, gösterme…) varsayılana döndürüyor ✓.
+- **Sorun:** Uzun bir soru (özellikle boşluksuz bir bağlantı içeren) yazılınca soru balonu metni sığdıramıyor, satırlar balonun sağından kesiliyordu ("möch…", ".../umbrechen/"); `border-radius: 999px` çok satırlı balonun köşelerini de kırpıyordu.
+- **Düzeltme:** Soru balonu ve cevap `overflow-wrap: anywhere`; balonun köşesi 16 px (tek satırda yine hap görünümü).
+- **Test:** build temiz; 1280×720 Almanca: uzun soru + bağlantı balona sarılıyor (taşma yok, 92 px), kısa soru tek satır hap (28 px) ✓; görüntü. `npm run test:site` 15/15.

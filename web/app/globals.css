@@ -239,7 +239,9 @@ kbd {
   max-width: 80%;
   margin: 0 0 10px;
   padding: 6px 12px;
-  border-radius: 999px;
+  /* 16 px still reads as a pill on one line; 999 px clipped the corners of a wrapped question. */
+  border-radius: 16px;
+  overflow-wrap: anywhere; /* a pasted URL used to run out of the bubble */
   background: rgba(255, 255, 255, 0.14);
   font-size: 13px;
   display: inline-flex;
@@ -251,6 +253,7 @@ kbd {
 }
 .isl-a {
   clear: both;
+  overflow-wrap: anywhere;
   font-size: 14.5px;
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.93);
