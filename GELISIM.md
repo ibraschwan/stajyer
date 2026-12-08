@@ -590,3 +590,6 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** U41'de devre dışı seçeneklere eklenen "(bas-konuş kullanıyor)" / "(gizleme kullanıyor)" etiketleri, `<select>` en uzun seçeneğe göre genişlediği için Kısayollar → Tek tuş'taki iki açılır listeyi ~160 px'ten ~255 / 225 px'e çıkarmıştı; "Basılı tutup konuş; bırakınca ekranınla birlikte gönderilir." iki satıra düşüyordu. Ekran görüntüsüyle yakalandı.
 - **Düzeltme:** Bu iki liste kapalıyken sabit 164 px; açılınca macOS menüsü uzun etiketleri yine tam gösterir.
 - **Test:** `node --check` ✓; `scripts/shot-app.js` Kısayollar: iki liste eski genişlikte, açıklama tek satır ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 57. Kontrol turu: son site değişikliklerinin yan etkisi yok (site)
+- U46'daki dersten sonra yakın tarihli site değişiklikleri masaüstünde ekran görüntüsüyle kontrol edildi: 56'daki `text-wrap: balance` "Nasıl çalışır" penceresinde Almanca başlığı iki dengeli satıra bölüyor, Japonca tek satır ✓; 51'deki "⚠ <ad>" kısayol uyarısı Almanca (en uzun) 150 px düğmeye sığıyor, satır açıklaması tek satır kalıyor ✓.
