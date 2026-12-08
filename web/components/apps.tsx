@@ -248,6 +248,15 @@ export function About() {
         <span className="ab-pill">{a.pill}</span>
         <h1>{a.h1}</h1>
         <p>{a.lead}</p>
+        {/* The actions up front too: on a phone the footer is ~2000 px away. */}
+        <div className="ab-cta top">
+          <a className="dl-btn" href={RELEASES_URL} target="_blank" rel="noopener">
+            <Arrow size={16} /> {t.download.btn}
+          </a>
+          <a className="dl-gh" href={GITHUB_URL} target="_blank" rel="noopener">
+            <GitHub size={14} /> GitHub
+          </a>
+        </div>
       </header>
 
       <section id="hareketler">

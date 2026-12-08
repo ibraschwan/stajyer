@@ -163,3 +163,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Test:** Canlı uygulamada (CDP) `colorScheme` = dark, Geçmiş görünümünde kaydırma çubuğu koyu. Paketlendi, normal açılışla yeniden başlatıldı, günlükte hata yok, port kapalı.
 - **Ayrıca ölçüldü, sorun yok:** Boşta işlemci ~%0 (ana süreç, yardımcılar, tuş/izleme yardımcıları); hızlı cevap için önceden ısıtılan Claude süreci ~240 MB bellek tutuyor (bilinçli).
 - **Not:** Canlı sayfada `location.reload()` bazen eski dosyayı kullanıyor; doğrulama için uygulamayı yeniden başlatmak gerekiyor.
+
+### 19. Telefonda ilk ekranda hiçbir eylem yoktu (UX)
+- **Sorun:** Telefon sayfasında (ve "Nasıl çalışır" penceresinde) "macOS için indir" ve "GitHub" yalnızca en altta, ~2000 px aşağıdaydı; telefondan gelen ziyaretçi ilk ekranda ne yapacağını görmüyordu.
+- **Düzeltme:** Aynı iki düğme tanıtım paragrafının hemen altında da var (yeni metin yok; alttaki de duruyor).
+- **Test:** tsc + build temiz; 360 px EN telefon: yatay taşma yok, düğmeler ilk ekranda; masaüstünde "Nasıl çalışır" penceresi görüntüsü.

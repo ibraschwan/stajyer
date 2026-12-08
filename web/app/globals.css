@@ -1043,6 +1043,9 @@ kbd {
   gap: 16px;
   margin-top: 26px;
 }
+.ab-cta.top {
+  margin-top: 18px;
+}
 
 /* ---------------------------------------------------------------- pointer */
 .pointer-layer {
