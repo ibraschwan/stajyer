@@ -560,3 +560,7 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Talimatlar → bir mod → "Sil" tek tıkla, onaysız ve geri alınamaz şekilde siliyordu. Bir mod uzun, elle yazılmış bir sistem talimatı taşıyabilir; "Talimatları varsayılana döndür" yalnızca hazır modları geri getirir, kullanıcınınkileri değil.
 - **Düzeltme:** İki adım: ilk tıklama düğmeyi kırmızı "Emin misin? Sil" yapar (3 sn); ikinci tıklama siler, 3 sn içinde tıklanmazsa "Sil"e döner.
 - **Test:** `node --check` ✓; sahte API'li Ayarlar: 1. tıklama → "Emin misin? Sil", mod sayısı 5; 3 sn sonra "Sil", 5; iki tıklama → 4 ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 54. Kontrol turu: düzeltilecek sorun bulunmadı (site)
+- U43'ün sitedeki karşılığı gerekmiyor: demo Talimatlar'da mod silme yok (yalnızca seçim).
+- İlk açılış bildirimi ("Stajyer çalışıyor · İzle / Dene") 1280×720'de 6 dilde (de, fr, pt, es, it, ja) 360 px kutuya sığıyor; düğmeler kırpılmıyor (Almanca en uzun: 116 px yükseklik).
