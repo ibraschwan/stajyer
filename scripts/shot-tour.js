@@ -65,6 +65,41 @@ app.whenReady().then(async () => {
     key('keyUp');
     await sleep(900);
     console.log('control+click → still shown:', (await op()) > 0.9);
+  } else if (mode === 'about') {
+    // The readable page inside the Mac: open it from the desktop icon and scroll through.
+    for (let i = 0; i < 40 && !(await js(`!!document.querySelector('.tourbar button')`)); i++) await sleep(100);
+    await js(`document.querySelector('.tourbar button')?.click()`);
+    await js(`document.querySelector('[data-target="icon-about"]').click()`);
+    await sleep(800);
+    await shot('about-0');
+    for (let k = 1; k <= 3; k++) {
+      await js(`document.querySelector('.win-about .win-body').scrollBy(0, 480)`);
+      await sleep(300);
+      await shot(`about-${k}`);
+    }
+  } else if (mode === 'keys') {
+    // Real keystrokes: ⌘⏎ looks at the screen, typing + Enter asks, Esc closes.
+    for (let i = 0; i < 40 && !(await js(`!!document.querySelector('.tourbar button')`)); i++) await sleep(100);
+    await js(`document.querySelector('.tourbar button')?.click()`);
+    await sleep(500);
+    const send = (keyCode, modifiers = []) => {
+      win.webContents.sendInputEvent({ type: 'keyDown', keyCode, modifiers });
+      if (keyCode.length === 1 || keyCode === 'Enter') win.webContents.sendInputEvent({ type: 'char', keyCode: keyCode === 'Enter' ? '\r' : keyCode, modifiers });
+      win.webContents.sendInputEvent({ type: 'keyUp', keyCode, modifiers });
+    };
+    send('Enter', ['meta']);
+    await sleep(2500);
+    console.log('⌘⏎ → look answer:', await js(`document.querySelector('.isl-q.auto') ? document.querySelector('.isl-a').textContent.slice(0, 60) : 'NONE'`));
+    for (const ch of (process.env.TYPE || 'merhaba')) send(ch);
+    await sleep(200);
+    console.log('typed into island:', await js(`document.querySelector('.isl-input input')?.value`));
+    send('Enter');
+    await sleep(3500);
+    console.log('Enter → answer:', await js(`(document.querySelector('.isl-q')?.textContent || '') + ' :: ' + document.querySelector('.isl-a')?.textContent.slice(0, 60) + ' :: input=' + document.querySelector('.isl-input input')?.value`));
+    await shot('keys-asked');
+    send('Escape');
+    await sleep(600);
+    console.log('Esc → island closed:', await js(`!document.querySelector('.island.open')`));
   } else if (mode === 'chips') {
     // A visitor's own path: each suggestion chip from a clean desktop; does the pointer find its target?
     for (let i = 0; i < 40 && !(await js(`!!document.querySelector('.tourbar button')`)); i++) await sleep(100);

@@ -60,3 +60,9 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Sorun:** 1440×900'de ada açıkken (~260 px aşağı iner) Tablolar, Toplantı ve İndir pencerelerinin başlık çubuğu adanın altında kalıyordu; turun neredeyse her karesinde (pazarlama ekran görüntülerinde) dağınık görünüyordu.
 - **Düzeltme:** Bu üç pencere yeterince yüksek ekranlarda adanın altından (y ≥ 270) başlar, yüksekliği 460 px. Kısa ekranlarda 7. turdaki sığdırma kuralı geçerli.
 - **Test:** tsc + build temiz; tur baştan sona oynadı (toplantı karesinde başlık açık); `chips` senaryosunda dört hedef de ekranda.
+
+### 11. "Nasıl çalışır" penceresi açık adanın altında açılıyordu
+- **Sorun:** Adaya "merhaba / kimsin" denince açılan "Nasıl çalışır" penceresinin başlığı ve büyük başlığı ("Ekranını gören stajyer.") açık adanın altında kalıyordu (10. turun bu pencerede kalan hali). "Stajyer hakkında" kutusu da öyleydi.
+- **Düzeltme:** İkisi de y ≥ 270'ten açılır; "Nasıl çalışır" varsayılan yüksekliği 455 px (içerik zaten kayıyor). Ada öneri düğmeleriyle uzadığında pencerenin sağ üst köşesi hâlâ adanın altında kalabiliyor; içerik okunuyor.
+- **Test:** tsc + build temiz. Yeni `shot-tour.js … keys` senaryosu gerçek tuşlarla: ⌘⏎ → ekrana bakış cevabı ✓, "merhaba" yaz + Enter → Stajyer'in tanıtımı ✓, Esc → ada kapandı ✓. Tur baştan sona oynadı.
+- **Ayrıca kontrol edildi:** 1440×900'de animasyonlar akıcı (tur ve boş masaüstünde kare süresi medyan 8,3 ms, uzun kare yok); "Nasıl çalışır" İngilizce baştan sona okunaklı.
