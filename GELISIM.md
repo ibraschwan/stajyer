@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 50 site + 40 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 51 site + 40 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -14,7 +14,7 @@
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
-- **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
+- **Site · Gerçekçilik:** Demo Ayarlar aynı kısayolu iki işe vermiyor (51); Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Ana indirme düğmesi ve tüm küçük yazılar AA kontrastında, testi var (46–48); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
 **Test komutları:** `npm run test:site` (15 kontrol: 9 dilde metin, site verisi engelli tarayıcı, kontrast ve 404 dahil; tur 50’de 15/15), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
@@ -529,3 +529,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Kısayollar'da "Göster / gizle"ye "Ekrana bak"ın birleşimi (ör. ⌘⏎) verilebiliyordu. İkinci kayıt `globalShortcut.register` ile başarısız oluyor, uyarı ("Kısayol kaydedilemedi") Ayarlar'da değil adada çıkıyor ve kısayollardan biri çalışmıyordu.
 - **Düzeltme:** Kaydedici diğer kısayolun birleşimini kaydetmiyor; düğmede turuncu "“Ekrana bak” bunu kullanıyor" yazar, 1,6 sn sonra "Kısayola basın…"ya döner, kayıt sürer.
 - **Test:** `node --check` ✓; sahte API'li Ayarlar: Göster/gizle'ye ⌘⏎ → uyarı, ayar `Alt+Space` olarak kaldı ✓; ardından ⌥K → `Alt+K` kaydedildi ✓; görüntü. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 51. Sitedeki demo Ayarlar'da da aynı kısayol iki işe atanabiliyordu (UX)
+- **Sorun:** U40'ın sitedeki karşılığı: demo Ayarlar → Kısayollar'da "Show / hide"a "Look at screen"in birleşimi (⌘ ⏎) verilebiliyordu; masaüstünün klavye işleyicisi ilk eşleşmeyi çalıştırdığı için ikinci kısayol ölü kalıyordu.
+- **Düzeltme:** Kaydedici diğer kısayolun birleşimini kaydetmiyor; turuncu "⚠ <diğer kısayolun adı>" gösterip 1,6 sn sonra yeniden kısayol istiyor. Ad, zaten 9 dilde çevrili kısayol adından geliyor (yeni metin yok).
+- **Test:** tsc + build temiz; gerçek tuşlarla: ⌘⏎ → "⚠ Look at screen", 1,8 sn sonra "Press shortcut…"; ⌥K → "⌥ K" kaydedildi, diğeri "⌘ ⏎" kaldı ✓. `npm run test:site` 15/15.

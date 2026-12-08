@@ -2391,3 +2391,9 @@ kbd {
 html[data-lang-pending] body {
   visibility: hidden;
 }
+
+/* Shortcut recorder: these keys belong to the other shortcut (not saved). */
+.sys-key.clash {
+  color: #ff9f0a;
+  border-color: rgba(255, 159, 10, 0.6);
+}

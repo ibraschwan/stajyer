@@ -223,10 +223,10 @@ function PageBody({ page, go }: { page: PageId; go: (p: PageId) => void }) {
       return (
         <Card>
           <Row icon={<Monitor size={14} />} color="#0a84ff" title={r.look[0]} desc={r.look[1]}>
-            <Recorder value={p.keys.look} onChange={(v) => set({ keys: { ...p.keys, look: v } })} />
+            <Recorder value={p.keys.look} onChange={(v) => set({ keys: { ...p.keys, look: v } })} taken={{ value: p.keys.toggle, name: t.keys.toggle }} />
           </Row>
           <Row icon={<Island size={14} />} color="#5e5ce6" title={r.toggle[0]} desc={r.toggle[1]}>
-            <Recorder value={p.keys.toggle} onChange={(v) => set({ keys: { ...p.keys, toggle: v } })} />
+            <Recorder value={p.keys.toggle} onChange={(v) => set({ keys: { ...p.keys, toggle: v } })} taken={{ value: p.keys.look, name: t.keys.look }} />
           </Row>
           <Row icon={<Mic size={14} />} color="#ff453a" title={r.ptt[0]} desc={r.ptt[1]}>
             <Popup value={p.ptt} label={r.ptt[0]} options={['right-option', 'right-command', 'fn', 'off'].map((k) => [k, r.keyNames[k]])} onChange={(v) => set({ ptt: v })} />
@@ -483,9 +483,12 @@ function Sessions() {
 }
 
 // Click, then press the new combination.
-function Recorder({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+// `taken`: the other shortcut. Giving both the same keys made the second one dead (the first match
+// wins); refuse it and name the shortcut that already has it.
+function Recorder({ value, onChange, taken }: { value: string; onChange: (v: string) => void; taken?: { value: string; name: string } }) {
   const { t } = useLang();
   const [rec, setRec] = useState(false);
+  const [clash, setClash] = useState<string | null>(null);
   useEffect(() => {
     if (!rec) return;
     recording.on = true;
@@ -497,7 +500,13 @@ function Recorder({ value, onChange }: { value: string; onChange: (v: string) =>
       const mods = [e.ctrlKey && '⌃', e.altKey && '⌥', e.shiftKey && '⇧', e.metaKey && '⌘'].filter(Boolean);
       if (!mods.length) return;
       const key = e.code === 'Space' ? 'Space' : e.key === 'Enter' ? '⏎' : e.code.replace(/^Key|^Digit/, '');
-      onChange([...mods, key].join(' '));
+      const combo = [...mods, key].join(' ');
+      if (taken && combo === taken.value) {
+        setClash(taken.name);
+        setTimeout(() => setClash(null), 1600);
+        return; // still recording: press another
+      }
+      onChange(combo);
       setRec(false);
     };
     const off = () => setRec(false);
@@ -510,8 +519,8 @@ function Recorder({ value, onChange }: { value: string; onChange: (v: string) =>
     };
   }, [rec, onChange]);
   return (
-    <button className={`sys-key${rec ? ' rec' : ''}`} onClick={() => setRec(true)} onPointerDown={(e) => e.stopPropagation()}>
-      {rec ? t.set.rows.record : value}
+    <button className={`sys-key${rec ? ' rec' : ''}${clash ? ' clash' : ''}`} onClick={() => setRec(true)} onPointerDown={(e) => e.stopPropagation()}>
+      {rec ? (clash ? `⚠ ${clash}` : t.set.rows.record) : value}
     </button>
   );
 }
