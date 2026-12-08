@@ -556,8 +556,17 @@ function onModifierKey({ ev, key, side }) {
     clearTimeout(ptt.timer);
     // Held, not tapped: start listening after a short beat.
     ptt.timer = setTimeout(() => {
+      const overlay = target === (win && win.webContents);
+      // No local Whisper (search finished, nothing found): say so before the user speaks a whole
+      // sentence into nothing. The onboarding shows its own note, so this is only for the island.
+      const stt = transcriber ? transcriber.status() : { scanning: true };
+      if (overlay && !stt.available && !stt.scanning) {
+        if (!win.isVisible()) showOverlay(false);
+        send('ui:notice', { kind: 'warn', text: 'Bas-konuş için yerel Whisper gerekli (MLX Whisper ya da whisper.cpp). Şimdilik yazarak sorabilirsin.', action: 'stt-settings' });
+        return;
+      }
       ptt.active = true;
-      if (target === (win && win.webContents) && !win.isVisible()) showOverlay(false);
+      if (overlay && !win.isVisible()) showOverlay(false);
       target.send('ptt', 'start');
     }, 220);
   } else if (ev === 'dirty') {
@@ -1034,7 +1043,7 @@ function registerIpc() {
       await transcriber.warmup();
       return { ok: true, text: await transcriber.transcribe(new Float32Array(buffer), 'mic') };
     } catch (err) {
-      return { ok: false, error: err.message };
+      return { ok: false, error: err.message, code: transcriber.status().available ? undefined : 'NO_WHISPER' };
     }
   });
   // onboarding

@@ -1,13 +1,13 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 40 site + 30 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 41 site + 31 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
 **En önemli düzeltmeler**
 - **Uygulama · Hata ve gizlilik:** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
-- **Uygulama · Ada ve panel:** Cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
+- **Uygulama · Ada ve panel:** Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
 - **Uygulama · Ayarlar:** Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -425,3 +425,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Site "sesin bu Mac'te yazıya dökülür", "sağ ⌥ basılı tut, konuş" diyor; ama uygulama Whisper'ı kendisi kurmuyor (`stt-discovery.js` yalnızca kurulu MLX Whisper / whisper.cpp'yi arıyor). İndirme penceresindeki gereksinimler yalnızca Apple Silicon ve kodlama ajanını sayıyordu; indiren kişi sesin kutudan çıktığı gibi çalışacağını sanıyordu (U30'un sitedeki karşılığı).
 - **Düzeltme:** İndirme penceresine 9 dilde dördüncü satır: "Ses için: MLX Whisper ya da whisper.cpp (isteğe bağlı)". Yazarak kullanım için gerekmediği "isteğe bağlı" ile belli.
 - **Test:** tsc + build temiz; en küçük ekranda (1280×720, Almanca en uzun) satır pencereye sığıyor, kaydırma yok ✓, görüntü; `npm run test:site` 11/11.
+
+### U31. Whisper yokken bas-konuş, cümleyi dinleyip sonra yalın bir hata veriyordu (UX)
+- **Sorun:** Whisper kurulu değilse kullanıcı sağ ⌥'yi basılı tutup cümlesini söylüyor, bırakınca "Yerel Whisper bulunamadı." uyarısı geliyordu; söylediği boşa gidiyor, uyarıda ne yapacağı yoktu. (Toplantı başlatırken aynı durumda zaten "Ayarlar" düğmesi vardı.)
+- **Düzeltme:** Whisper araması bitmiş ve bulunamamışsa, tuş basılı tutulunca kayıt başlamadan ada uyarı verir: "Bas-konuş için yerel Whisper gerekli (MLX Whisper ya da whisper.cpp). Şimdilik yazarak sorabilirsin." + "Ayarlar" (Toplantı & transkript sayfası). Arama sürüyorsa eskisi gibi kaydeder; o yoldaki hata da artık `NO_WHISPER` kodu ve "Ayarlar" düğmesiyle gelir. Tanıtım penceresi kendi notunu (U30) gösterdiği için ona dokunulmadı.
+- **Test:** `node --check` ✓ (main, app); `Transcriber.status()` üç durumda: arama öncesi engellemez, bulunamadı engeller, bulundu engellemez ✓; `npm run test:stt` ✓ (Whisper'lı yol). Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı. (Bu Mac'te Whisper kurulu olduğu için uyarı canlı tetiklenemedi.)

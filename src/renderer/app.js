@@ -951,6 +951,7 @@
     'screen-permission': { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('screen') },
     'input-permission': { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('input') },
     'ax-permission': { label: 'İzin ver', run: () => stajyer.ui.openPrivacy('accessibility') },
+    'stt-settings': { label: 'Ayarlar', run: () => openSettings('meeting') },
   };
   stajyer.ui.onNotice((n) => notice(n.text, n.kind, NOTICE_ACTIONS[n.action] || null));
   stajyer.ui.onHideKeyState((state) => {
@@ -999,7 +1000,7 @@
       pttUi('transcribing');
       const r = await stajyer.voice.transcribe(pcm.buffer);
       pttUi(null);
-      if (!r.ok || !r.text) return notice(r.ok ? 'Bir şey duyamadım, tekrar dener misin?' : r.error, 'warn');
+      if (!r.ok || !r.text) return notice(r.ok ? 'Bir şey duyamadım, tekrar dener misin?' : r.error, 'warn', r.code === 'NO_WHISPER' ? { label: 'Ayarlar', run: () => openSettings('meeting') } : null);
       el.input.value = el.input.value.trim() ? `${el.input.value.trim()} ${r.text}` : r.text;
       send({ withScreen: true, voice: true });
     }
