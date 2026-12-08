@@ -506,3 +506,7 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Sitedeki 48. turun karşılığı: uygulama da aynı gradyanı kullanıyordu (`--grad-primary` #5b8efb→#2f6bf5); tanıtımın "Başlayalım / Devam / Bitir", "İzin ver" ve adadaki birincil düğmelerde beyaz yazı 3,1–3,8:1.
 - **Düzeltme:** `--grad-primary` #3570ee→#2563e6, sitedekiyle aynı (yazının ortasında 4,84:1). Site ve uygulama artık aynı mavi. Ayarlar'daki macOS sistem mavisine (#0a84ff) dokunulmadı.
 - **Test:** Tanıtımda hesaplanan arka plan yeni gradyan ✓, "İzin ver" düğmesi görüntüsü ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 49. Kontrol turu: düzeltilecek sorun bulunmadı (site)
+- Kontrast: kalan açık mavi kullanımları tarandı; yazı taşıyanların hepsi ≥4,5:1 (menü vurgusu ve seçili panel çipi #2f6bf5 üstünde beyaz 4,62); `--blue-400` yalnızca yazısız noktalar/çerçeveler.
+- Boyut: ilk yükleme 11 JS + 1 CSS, 254 KB gzip (HTML 7 KB); 21. turdaki ~248 KB JS seviyesinde, bu gecenin eklemeleri gerileme yaratmamış.
