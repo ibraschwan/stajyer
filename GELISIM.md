@@ -1,10 +1,11 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 48 site + 38 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 49 site + 39 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
 **En önemli düzeltmeler**
+- **Uygulama · Dağıtım:** Paketleme betiği artık doğru sürümü (0.1.0) yazıyor; simge ve kabuğu yeniden üretme sana soruldu (U39).
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
@@ -29,6 +30,7 @@ Yeni özellik yok; yalnızca düzeltme (37 sınırda: mevcut SSS cevaplarını a
 - **Telefonda dil seçimi:** Telefon sayfası tarayıcı diline göre açılıyor ama dili değiştirecek bir menü yok. Eklensin mi?
 - **Stajyer sohbetleri Claude Code geçmişine karışıyor:** Uygulama varsayılan çalışma klasörü `~` olduğu için her Stajyer sohbeti `~/.claude/projects/-Users-<ad>/` altında bir Claude Code oturumu açıyor; kullanıcının kendi `claude --resume` listesinde Stajyer'in kısa sohbetleri de görünüyor. Seçenek: Stajyer sohbetleri için ayrı bir klasör (ör. `~/.stajyer/chats`) varsayılan olsun, kod sorularında kullanıcı klasörü seçsin. Değiştirilsin mi?
 - **Uygulama yalnızca Türkçe:** Site 9 dilde, ama uygulamanın arayüzü (ada, Ayarlar, panel, tanıtım) yalnızca Türkçe. Yurt dışı pazarlamada indiren kullanıcı Türkçe bir uygulamayla karşılaşır. Uygulamaya da dil desteği (en azından İngilizce) eklensin mi?
+- **Uygulama simgesi ve kabuğu yeniden üretmek:** Kurulu Stajyer.app hâlâ Electron'un atom simgesini ve "45.6.1" sürümünü taşıyor (betik artık doğru sürümü yazıyor, U39). Dağıtılacak sürüm için (1) halka logodan bir `.icns` simgesi eklensin mi, (2) kabuk `npm run package -- --rebuild` ile yeniden üretilsin mi? Yeniden üretmek bu Mac'teki ekran/mikrofon/giriş izleme izinlerini bir kez sıfırlar.
 - **Telefonda ürün görseli:** Telefon sayfası yalnızca metin; adanın/masaüstünün bir görseli eklensin mi?
 
 ## 2026-12-08
@@ -510,3 +512,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 ### 49. Kontrol turu: düzeltilecek sorun bulunmadı (site)
 - Kontrast: kalan açık mavi kullanımları tarandı; yazı taşıyanların hepsi ≥4,5:1 (menü vurgusu ve seçili panel çipi #2f6bf5 üstünde beyaz 4,62); `--blue-400` yalnızca yazısız noktalar/çerçeveler.
 - Boyut: ilk yükleme 11 JS + 1 CSS, 254 KB gzip (HTML 7 KB); 21. turdaki ~248 KB JS seviyesinde, bu gecenin eklemeleri gerileme yaratmamış.
+
+### U39. Paketlenmiş uygulama macOS'a "Stajyer 45.6.1" olarak görünüyordu (dağıtım)
+- **Kontrol:** Boşta işlemci 0 (3 örnek, 12 sn); bellek ~690 MB, bunun 237 MB'ı ilk soruyu hızlandırmak için önceden açılan Claude Code süreci.
+- **Sorun:** Kabuk Electron.app kopyalanarak üretiliyor ve `Info.plist`'teki sürüm (CFBundleShortVersionString / CFBundleVersion) Electron'unki kalıyordu: Finder'da "Bilgi Al", macOS izin pencereleri ve sistem listelerinde "45.6.1". (Uygulama içindeki "Hakkında" doğru: 0.1.0.)
+- **Düzeltme:** `scripts/package-mac.sh` sürümü `package.json`'dan okuyup `Info.plist`'e ve kabuğun `package.json`'ına yazıyor.
+- **Test:** `bash -n` ✓; kurulum adımı çıkarılmış bir deneme kopyasıyla `dist/` içinde kabuk üretildi: CFBundleShortVersionString/CFBundleVersion 0.1.0, imza geçerli ✓. **Kurulu kabuk yeniden üretilmedi**: imza değişince macOS ekran/mikrofon/giriş izleme izinlerini sıfırlar; bu karar sende ("Sana sorulacaklar").

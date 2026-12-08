@@ -29,9 +29,7 @@ rm -rf dist && mkdir -p dist
 cp -R node_modules/electron/dist/Electron.app "$OUT"
 APP="$OUT/Contents/Resources/app"
 mkdir -p "$APP"
-cat > "$APP/package.json" <<'JSON'
-{ "name": "stajyer", "productName": "Stajyer", "version": "0.1.0", "main": "loader.js" }
-JSON
+echo "{ \"name\": \"stajyer\", \"productName\": \"Stajyer\", \"version\": \"$(node -p "require('./package.json').version")\", \"main\": \"loader.js\" }" > "$APP/package.json"
 cat > "$APP/loader.js" <<'JS'
 // Stajyer shell: start the installed code (kept outside the signed bundle so updates keep permissions).
 const path = require('node:path');
@@ -51,6 +49,11 @@ JS
 rm -f "$OUT/Contents/Resources/default_app.asar"
 
 PL="$OUT/Contents/Info.plist"
+# The copied Electron.app carries Electron's own version (Finder "Get Info", permission prompts
+# showed "Stajyer 45.x"); stamp Stajyer's.
+VER=$(node -p "require('./package.json').version")
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VER" "$PL"
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VER" "$PL"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName Stajyer" "$PL"
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Stajyer" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Stajyer" "$PL"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier app.stajyer.desktop" "$PL"
