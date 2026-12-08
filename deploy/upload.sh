@@ -8,7 +8,7 @@ type_of() {
   case "$1" in
     *.html) echo 'text/html; charset=utf-8' ;; *.js) echo 'text/javascript; charset=utf-8' ;;
     *.css) echo 'text/css; charset=utf-8' ;; *.json) echo 'application/json' ;; *.txt) echo 'text/plain; charset=utf-8' ;;
-    *.svg) echo 'image/svg+xml' ;; *.png) echo 'image/png' ;; *.ico) echo 'image/x-icon' ;; *.woff2) echo 'font/woff2' ;;
+    *.svg) echo 'image/svg+xml' ;; *.jpg|*.jpeg) echo 'image/jpeg' ;; *.xml) echo 'application/xml; charset=utf-8' ;; *.png) echo 'image/png' ;; *.ico) echo 'image/x-icon' ;; *.woff2) echo 'font/woff2' ;;
     *.dmg) echo 'application/x-apple-diskimage' ;; *) echo 'application/octet-stream' ;;
   esac
 }

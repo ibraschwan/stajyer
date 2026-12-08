@@ -614,3 +614,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - `asc` (App Store Connect CLI, `rundeck` profili) ile Developer ID sertifikası oluşturma denendi: Apple bunu API anahtarına kapatmış ("This operation can only be performed by the Account Holder"). Sertifikayı hesap sahibinin bir kez Xcode'dan oluşturması gerekiyor.
 - Notarization kimliği hazır: aynı API anahtarıyla `notarytool` profili `stajyer` anahtarlığa kaydedildi ve Apple doğruladı (geçici .p8 dosyası silindi).
 - `scripts/build-dist.sh`: anahtarlıkta "Developer ID Application" varsa uygulamayı içten dışa hardened runtime ile imzalar (`assets/entitlements.mac.plist`: JIT, mikrofon), DMG'yi imzalar, Apple'a gönderir, onayı DMG'ye zımbalar (staple) ve Gatekeeper ile doğrular. Yoksa eskisi gibi ad hoc.
+
+### Yayın 3 · Apple onaylı DMG, SEO/GEO ve paylaşım görseli
+- Developer ID Application sertifikası (G6584K8F34) web formundan alındı (Xcode ve API "yalnızca Account Holder" diye reddetti); CSR ve özel anahtar bu Mac'te üretildi.
+- İlk gönderim "Invalid": Squirrel.framework içindeki `ShipIt` imzasızdı. `build-dist.sh` artık çatılardaki tüm Mach-O dosyalarını imzalıyor; onay "Accepted" değilse Apple günlüğünü basıp duruyor. İkinci gönderim kabul edildi, onay DMG'ye zımbalandı; indirilen DMG `spctl`: "Notarized Developer ID".
+- Site: başlık/açıklama/anahtar kelimeler, canonical, Open Graph ve Twitter kartı (`og.jpg`, 1200×630, `assets/og.html` → `scripts/render-og.js`), apple-touch-icon, `robots.txt`, `sitemap.xml`, JSON-LD (SoftwareApplication + WebSite + FAQPage) ve yapay zekâ arama motorları için `llms.txt`. Hepsi stajyer.app'te canlı; test:site 15/15.

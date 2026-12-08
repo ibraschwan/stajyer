@@ -1,0 +1,31 @@
+# Stajyer
+
+> Stajyer ("intern" in Turkish) is a free, open-source AI assistant for macOS that sits on top of your screen. It looks at the screen when you ask, listens to meetings and transcribes them on-device, knows your project, and points at the exact button you need. It has no model of its own: it thinks with the coding agent already on your Mac (Claude Code, Codex, Antigravity, OpenCode or any ACP agent), so no API key is needed.
+
+- Website: https://stajyer.app (interactive demo of the app, in 9 languages: Turkish, English, Portuguese, Spanish, German, French, Italian, Japanese, Chinese)
+- Download: https://stajyer.app/download/Stajyer.dmg (macOS 13+, Apple Silicon, signed and notarized by Apple)
+- License: MIT. Price: free (the user's own agent subscription applies)
+- Platform: macOS only. Windows and Linux are not supported, because pointing and tracking rely on the macOS Accessibility APIs.
+
+## What it does
+
+- **Look at the screen (⌘ Enter):** takes a screenshot only when asked and replies with the most useful thing right now; points at the place if needed.
+- **Points, doesn't guess:** the AI names a rough spot; Stajyer snaps it to the real control found in the macOS Accessibility tree, draws a frame around it and flies the cursor there. When the user clicks it, Stajyer detects that deterministically, shows a check mark and moves to the next step.
+- **Push-to-talk (hold right Option):** speech is transcribed on the Mac with Whisper (MLX Whisper or whisper.cpp) and sent together with the screen.
+- **Meetings:** live transcript of Teams, Zoom and Meet (microphone plus system audio), grouped by topic, with numbers and decisions collected; suggests the sentence to say when the user is asked something.
+- **Knows what you did:** reads app switches, window titles, browser URLs and clicked controls from macOS (not from screenshots). Typed text and password fields are never recorded; activity is kept in memory for 15 minutes.
+- **Your agent, your context:** can attach to an earlier Claude Code or Codex session and answer with everything said there; agents run read-only.
+- **Hide (Control):** one tap hides it, one tap brings it back.
+
+## Privacy
+
+- No API key and no Stajyer server in between: requests go from the user's Mac to the user's own agent.
+- Audio is transcribed locally and never uploaded.
+- Screenshots are taken only when the user asks, and go only to the user's agent.
+
+## FAQ
+
+- Is it paid? No. Stajyer is free and open source; the chosen agent's own pricing applies.
+- Which permissions does it ask for? Screen recording, microphone, input monitoring and accessibility. It also works by typing with none of them.
+- Does it need an OpenAI or Anthropic API key? No. It uses the login of an agent CLI that is already installed (Claude Code, Codex, Antigravity, OpenCode).
+- Why "Stajyer"? It doesn't do the job for you. Like an intern, it sits next to you and shows you where you're stuck.

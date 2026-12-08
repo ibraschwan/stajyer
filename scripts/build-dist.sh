@@ -55,7 +55,10 @@ if [[ -n "$IDENTITY" ]]; then
   # inside-out: loose binaries, frameworks, helper apps, then the app itself
   find "$APP/Contents" -type f \( -name '*.dylib' -o -name '*.so' -o -name '*.node' \) -print0 | while IFS= read -r -d '' f; do sig "$f"; done
   for f in "$R/app/src/native/prebuilt/"*; do sig "$f"; done
-  for f in "$APP/Contents/Frameworks/"*.framework/Versions/A/Helpers/* ; do [[ -f "$f" ]] && sig "$f"; done
+  # every other Mach-O executable inside the frameworks (Helpers/*, Squirrel's Resources/ShipIt, ...)
+  find "$APP/Contents/Frameworks" -type f -perm +111 -print0 | while IFS= read -r -d '' f; do
+    file -b "$f" | grep -q Mach-O && sig "$f"
+  done
   for f in "$APP/Contents/Frameworks/"*.framework; do sig "$f"; done
   for f in "$APP/Contents/Frameworks/"*.app; do sig "$f"; done
   sig "$APP"
@@ -72,7 +75,12 @@ rm -rf "$STAGE/Stajyer.iconset" "$STAGE/icon-1024.png" "$STAGE/Stajyer.icns"
 hdiutil create -volname Stajyer -srcfolder "$STAGE" -fs HFS+ -format ULMO -ov "$OUT/Stajyer-$VER-arm64.dmg" >/dev/null
 if [[ -n "$IDENTITY" ]]; then
   codesign --force --timestamp --sign "$IDENTITY" "$OUT/Stajyer-$VER-arm64.dmg"
-  xcrun notarytool submit "$OUT/Stajyer-$VER-arm64.dmg" --keychain-profile stajyer --wait
+  SUB=$(xcrun notarytool submit "$OUT/Stajyer-$VER-arm64.dmg" --keychain-profile stajyer --wait --output-format json)
+  echo "$SUB"
+  if ! grep -q '"status":"Accepted"' <<<"$SUB"; then
+    xcrun notarytool log "$(sed -n 's/.*"id":"\([^"]*\)".*/\1/p' <<<"$SUB")" --keychain-profile stajyer
+    echo "notarization failed" >&2; exit 1
+  fi
   xcrun stapler staple "$OUT/Stajyer-$VER-arm64.dmg"
   spctl -a -t open --context context:primary-signature -v "$OUT/Stajyer-$VER-arm64.dmg"
 fi
