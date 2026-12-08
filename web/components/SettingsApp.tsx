@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from '@/lib/i18n';
 import { LANGS, type Lang } from '@/lib/strings';
 import { AGENTS, agentOf, recording, useDemo } from './ctx';
-import { Activity, Arrow, Check, Chevron, Command, Cpu, Cursor, Doc, Gear, GitHub, Hand, Info, Lock, Mic, Monitor, Ring, Search } from './icons';
+import { Activity, Arrow, Check, Chevron, Command, Cpu, Cursor, Doc, EyeOff, Gear, GitHub, Globe, Hand, Info, Island, Lock, Mic, Monitor, Ring, Search } from './icons';
 import { GITHUB_URL, RELEASES_URL } from './links';
 import { Card, Popup, Row, Segmented, Toggle } from './ui';
 
@@ -206,13 +206,13 @@ function PageBody({ page, go }: { page: PageId; go: (p: PageId) => void }) {
             </div>
           </Card>
           <Card>
-            <Row title={r.language[0]} desc={r.language[1]}>
+            <Row icon={<Globe size={14} />} color="#0a84ff" title={r.language[0]} desc={r.language[1]}>
               <Popup value={lang} label={r.language[0]} options={LANGS.map((l) => [l.id, `${l.flag}  ${l.name}`])} onChange={(v) => setLang(v as Lang)} />
             </Row>
-            <Row title={r.cwd[0]} desc={r.cwd[1]}>
+            <Row icon={<Doc size={14} />} color="#8e8e93" title={r.cwd[0]} desc={r.cwd[1]}>
               <span className="sys-path">{p.cwd}</span>
             </Row>
-            <Row title={r.tools[0]} desc={r.tools[1]}>
+            <Row icon={<Command size={14} />} color="#ff9f0a" title={r.tools[0]} desc={r.tools[1]}>
               <Toggle on={p.allowTools} onChange={(v) => set({ allowTools: v })} label={r.tools[0]} />
             </Row>
           </Card>
@@ -222,19 +222,19 @@ function PageBody({ page, go }: { page: PageId; go: (p: PageId) => void }) {
     case 'shortcuts':
       return (
         <Card>
-          <Row title={r.look[0]} desc={r.look[1]}>
+          <Row icon={<Monitor size={14} />} color="#0a84ff" title={r.look[0]} desc={r.look[1]}>
             <Recorder value={p.keys.look} onChange={(v) => set({ keys: { ...p.keys, look: v } })} />
           </Row>
-          <Row title={r.toggle[0]} desc={r.toggle[1]}>
+          <Row icon={<Island size={14} />} color="#5e5ce6" title={r.toggle[0]} desc={r.toggle[1]}>
             <Recorder value={p.keys.toggle} onChange={(v) => set({ keys: { ...p.keys, toggle: v } })} />
           </Row>
-          <Row title={r.ptt[0]} desc={r.ptt[1]}>
+          <Row icon={<Mic size={14} />} color="#ff453a" title={r.ptt[0]} desc={r.ptt[1]}>
             <Popup value={p.ptt} label={r.ptt[0]} options={['right-option', 'right-command', 'fn', 'off'].map((k) => [k, r.keyNames[k]])} onChange={(v) => set({ ptt: v })} />
           </Row>
-          <Row title={r.hideKey[0]} desc={r.hideKey[1]}>
+          <Row icon={<EyeOff size={14} />} color="#636366" title={r.hideKey[0]} desc={r.hideKey[1]}>
             <Popup value={p.hideKey} label={r.hideKey[0]} options={['control', 'fn', 'off'].map((k) => [k, r.keyNames[k]])} onChange={(v) => set({ hideKey: v })} />
           </Row>
-          <Row title={r.tapMode[0]} desc={r.tapMode[1]}>
+          <Row icon={<Hand size={14} />} color="#8e8e93" title={r.tapMode[0]} desc={r.tapMode[1]}>
             <Segmented value={p.tapMode} options={r.tapOpts} onChange={(i) => set({ tapMode: i })} label={r.tapMode[0]} />
           </Row>
         </Card>

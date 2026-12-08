@@ -173,3 +173,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Seçili ajan Mac'te yoksa (yeni kullanıcıda Claude Code kurulu değilse ilk soruda olacak şey) ada yalnızca "… bulunamadı. Ajanı değiştirin ya da kurun." yazıyordu; nereden değiştirileceği yoktu.
 - **Düzeltme:** Ana süreç bu hatayı `NO_AGENT` koduyla döndürür; ada mesajın altına **Ajanı seç** düğmesi koyar, Ayarlar › Ajanlar & modeller sayfasını açar. Metin: "… bulunamadı. Başka bir ajan seçin ya da kurun."
 - **Test:** Canlı uygulamada (CDP) ajan geçici olarak kurulu olmayan Gemini CLI'ye çevrildi: mesaj + "Ajanı seç" düğmesi göründü, tıklayınca Ayarlar Ajanlar sayfasında açıldı. Ayarlar eski haline döndürüldü (Claude Code · Haiku, ekran görüntüsü açık); başarısız gönderim geçmişe yazılmıyor. `node --check` ✓, paketlendi, normal açılış, günlükte hata yok, port kapalı.
+
+### 20. Site Ayarlar'ında Genel ve Kısayollar satırları simgesizdi (UI tutarlılığı)
+- **Önce:** Önbelleği temizlenmiş araçlarla tüm site senaryoları baştan koşuldu (önceki doğrulamalar önbellekten etkilenmiş olabilirdi): tur 12/12, öneriler 4/4 ekranda, klavye ✓, arama ✓, durdurma ✓, Control ✓. Hepsi geçti.
+- **Sorun:** Gerçek uygulamanın Ayarlar'ında her satırın başında renkli bir simge var; sitedeki demo Ayarlar'ın Genel ve Kısayollar sayfalarında yoktu. Site ürünün vitrini; iki yüz birbirine benzemiyordu.
+- **Düzeltme:** Genel (Dil, Çalışma klasörü, Ajan araçları) ve Kısayollar (Ekrana bak, Göster/gizle, Bas-konuş, Tek tuşla gizle, Gizleme dokunuşu) satırlarına uygulamadakine benzer renkli simgeler.
+- **Test:** tsc + build temiz; `ui` senaryosu ekran görüntüleri.
