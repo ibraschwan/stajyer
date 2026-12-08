@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 45 site + 35 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 46 site + 35 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -14,7 +14,7 @@
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
-- **Site · Erişilebilirlik:** Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
+- **Site · Erişilebilirlik:** Açık pencerelerdeki küçük yazılar AA kontrastında (46); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
 **Test komutları:** `npm run test:site` (13 kontrol: 9 dilde metin denetimi ve site verisi engelli tarayıcı dahil), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
 
@@ -475,3 +475,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Claude Code'a ya da Codex'e giriş yapılmamışsa (yeni kurulum, süresi dolmuş oturum) adada yalnızca CLI'nin ham satırı görünüyordu: "Invalid API key · Please run /login", "Not logged in"… Kullanıcı bunun ne demek olduğunu ve nereye "/login" yazacağını bilmiyor. Metinler, kullanıcının oturumuna dokunmadan CLI dosyalarından çıkarıldı.
 - **Düzeltme:** Oturum hataları (`/login`, "not logged in/signed in", `codex login`, "invalid api key", 401, "unauthorized", süresi dolmuş OAuth) Türkçe ve yapılacak işi söyleyen bir mesaja çevriliyor: "Claude Code oturumu açık değil. Terminal'de `claude` yazıp `/login` ile giriş yap, sonra soruyu tekrar gönder." (Codex: `codex login`; ACP ajanları: kendi uygulamalarında giriş). Ham satır parantez içinde altta kalıyor. Diğer hatalar (hız sınırı, 500…) değişmedi; ağ/oturum sonrası yeniden başlatma kuralı aynı şekilde çalışıyor.
 - **Test:** `node --check` ✓; dönüştürücü 5 örnekle denendi (Claude/Codex/ACP oturum hataları çevriliyor, hız sınırı ve 500 aynı kalıyor) ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı. (Kullanıcının oturumu kapatılmadığı için canlı tetiklenmedi.)
+
+### 46. İndirme penceresinin küçük yazıları okunabilirlik sınırının altındaydı (erişilebilirlik)
+- **Kontrol:** Sonradan yüklenen dil dosyası gelmezse (Almanca parçası engellendi): gizleme hemen kalkıyor, sayfa İngilizceye düşüyor, hata yok ✓.
+- **Sorun:** Kontrast ölçümü (WCAG): indirme penceresindeki gereksinimler (12,5 px) ve alt başlık beyaz zeminde 3,94:1, küçük metin için AA eşiği 4,5:1'in altında. Aynı renk (`--muted`, #7b8090) Tablolar penceresinin yan menüsünde, grafik başlığında, SSS oklarında ve "Hakkında" kutusunda da kullanılıyor (hepsi açık zemin).
+- **Düzeltme:** `--muted` #6b7080: beyaz zeminde 4,94:1; görünüm aynı tonda, biraz daha koyu.
+- **Test:** build temiz; taze önbellekle ölçüm: `.dl-facts` ve `.dl-sub` 4,94:1 ✓; `npm run test:site` 13/13. (Adanın alt satırındaki ⌘⏎ / esc ipuçları 3,95:1 ikincil yardımcı metin olarak bırakıldı.)

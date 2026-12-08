@@ -11,7 +11,7 @@
   --glow: 0 8px 24px rgba(47, 107, 245, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   --ink: #111318;
   --ink-2: #3b3f4a;
-  --muted: #7b8090;
+  --muted: #6b7080; /* 4.9:1 on white (was #7b8090, 3.9:1: below AA for the small print) */
   --line: #e5e7ec;
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
