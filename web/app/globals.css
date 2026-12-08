@@ -512,10 +512,13 @@ kbd {
 .toast {
   position: absolute;
   z-index: 970;
-  bottom: 156px;
+  /* In the 34 px between the tour bar (top 141 px from the bottom) and the windows (end at 175). */
+  bottom: 142px;
   left: 50%;
-  transform: translateX(-50%);
-  padding: 9px 16px;
+  /* \`translate\`, not \`transform\`: motion's y animation owns transform and would drop the centring. */
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 7px 14px;
   border-radius: 12px;
   font-size: 13.5px;
   color: #0b2914;
