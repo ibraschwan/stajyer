@@ -72,7 +72,14 @@
     $('ptt-key').textContent = status.pttKey;
     $('ptt-key-2').textContent = status.pttKey;
     $('hide-key').textContent = status.hideKey;
-    $('stt-label').textContent = status.stt && status.stt.available ? `Yerel ses tanıma: ${status.stt.label}` : 'Ses tanıma aranıyor…';
+    // Three states: still looking, found, or looked and found nothing (it used to say "aranıyor…" forever).
+    const stt = status.stt || { scanning: true };
+    $('stt-label').textContent = stt.available
+      ? `Yerel ses tanıma: ${stt.label}`
+      : stt.scanning
+        ? 'Ses tanıma aranıyor…'
+        : 'Bu Mac’te yerel ses tanıma (Whisper) bulunamadı; yazarak kullanabilirsin. Kurulum: Ayarlar › Toplantı & transkript.';
+    $('stt-label').classList.toggle('warn', !stt.available && !stt.scanning);
     updateNext();
   }
 

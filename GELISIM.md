@@ -1,12 +1,12 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 40 site + 29 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 40 site + 30 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
 **En önemli düzeltmeler**
 - **Uygulama · Hata ve gizlilik:** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
-- **Uygulama · İlk açılış (tanıtım):** Hiç ajan yoksa bunu açıkça söylüyor (U29); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
+- **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
 - **Uygulama · Ayarlar:** Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Diller:** İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -414,3 +414,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - "Uygulama · Akış" maddesi 20 turda tek bir uzun satıra dönüşmüştü; özet konu başlıklarına ayrıldı (uygulama: hata/gizlilik, ilk açılış, ada ve panel, Ayarlar; site: diller, ilk izlenim, gerçekçilik, erişilebilirlik). İçerik aynı, U19 eklendi.
 - Test durumu satırı gerçeğe göre düzeltildi: "hepsi şu an geçiyor" yerine her testin en son ne zaman geçtiği (`test:interrupt` U16'da; Durdur akışıyla ilgili dosyalar o commit'ten beri değişmedi, `git log 343e356..HEAD` boş).
 - 37. turun yeni davranış eklediği (SSS cevaplarını adaya bağlama) özette açıkça belirtildi.
+
+### U30. Whisper kurulu değilse tanıtım "Ses tanıma aranıyor…" diye sonsuza dek bekliyordu (UX)
+- **Sorun:** "Benimle konuş" adımındaki satır iki durumu ayırmıyordu: arama sürerken (`scanning`) de, arama bitip Whisper bulunamayınca da "Ses tanıma aranıyor…" yazıyordu. Whisper'ı olmayan kullanıcı (çoğu yeni kullanıcı) boşuna bekliyor, mikrofona basınca ancak hata görüyordu. (U29'un ses tarafındaki karşılığı.)
+- **Düzeltme:** Üç durum: aranıyor / "Yerel ses tanıma: MLX · …" / bulunamadı → sarı not: "Bu Mac'te yerel ses tanıma (Whisper) bulunamadı; yazarak kullanabilirsin. Kurulum: Ayarlar › Toplantı & transkript."
+- **Test:** `node --check` ✓; sahte API ile iki durum çekildi (Whisper yok → sarı not; var → model adı) ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
