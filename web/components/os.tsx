@@ -194,6 +194,7 @@ export function Window({
   children,
   className = '',
   bare = false,
+  fixed = false,
   focused,
 }: {
   id: AppId;
@@ -207,6 +208,7 @@ export function Window({
   children: React.ReactNode;
   className?: string;
   bare?: boolean; // no title bar: the content draws its own (System Settings style)
+  fixed?: boolean; // fixed-size panel: minimise and zoom are disabled
   focused: boolean;
 }) {
   const drag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
@@ -216,8 +218,9 @@ export function Window({
   const lights = (
     <div className="lights">
       <button className="l-close" onClick={onClose} aria-label="close" data-target={`close-${id}`} />
-      <button className="l-min" onClick={onMin} aria-label="minimize" />
-      <button className="l-max" onClick={onZoom} aria-label="zoom" />
+      {/* Fixed-size panels (the About box) can't be minimised or zoomed on a Mac: those two are grey. */}
+      <button className="l-min" onClick={onMin} aria-label="minimize" disabled={fixed} />
+      <button className="l-max" onClick={onZoom} aria-label="zoom" disabled={fixed} />
     </div>
   );
   return (

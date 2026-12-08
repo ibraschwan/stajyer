@@ -1638,6 +1638,11 @@ kbd {
 .lights > button {
   cursor: pointer;
 }
+.lights > button:disabled,
+.win:not(.focused) .lights > button:disabled {
+  background: #d4d4d8;
+  cursor: default;
+}
 .sys {
   height: 100%;
   display: flex;

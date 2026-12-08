@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 44 site + 34 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 45 site + 34 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -13,7 +13,7 @@
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
-- **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
+- **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
 **Test komutları:** `npm run test:site` (13 kontrol: 9 dilde metin denetimi ve site verisi engelli tarayıcı dahil), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
@@ -463,3 +463,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Store, `settings.json` / `history.json` için yalnızca JSON okuma hatasını yakalıyordu. Geçerli ama beklenmeyen içerikle (yarım yazım, elle düzenleme, eski sürüm) denendi: `settings.json` = `null` → açılışta çökme; `history.json` = `null`, `{}` ya da içinde `null` olan dizi → çökme; `transcript` alanı olmayan bir sohbet → kapanışta (`flush`) ve toplantı başlatınca çökme.
 - **Düzeltme:** `readJson` beklenen tipi denetliyor (ayarlar nesne, geçmiş dizi); okunamayan ya da tipi yanlış dosya üzerine yazılmıyor, `<ad>.corrupt-<zaman>` olarak kenara alınıyor (veri kaybolmuyor) ve uygulama varsayılanlarla açılıyor. Geçmişte sohbet olmayan kayıtlar ayıklanıyor, eksik `transcript` boş diziyle tamamlanıyor; `flush` da eksik alana dayanıklı.
 - **Test:** `node --check` ✓; 6 bozuk dosya durumu (bozuk JSON, `null`, yanlış tip, bozuk kayıtlar, boş, yok) Store ile denendi: hepsi açılıyor, kapanıyor (`flush`), bozuk dosya yedekleniyor ✓. Gerçek verinin kopyası: 36 sohbet, 6 mod sorunsuz. Paketlendi, yeniden başlatıldı; gerçek dosyalar kenara alınmadı (0 `.corrupt`), günlükte hata yok, port kapalı.
+
+### 45. "Stajyer hakkında" kutusu büyütülebiliyordu (gerçekçilik)
+- **Kontrol:** `npm run test:site` 13 kontrolün hepsi birlikte geçti (44'te eklenen dahil). "Bu demoyu sıfırla" rehber adımı sürerken bile temiz: pencereler kapanıyor, ada ve işaretçi sıfırlanıyor, "Demo reset" bildirimi.
+- **Sorun:** Apple menüsünden açılan "Hakkında" kutusunda üç trafik ışığı da renkli ve çalışıyordu; yeşile basınca 300×260'lık kutu tüm ekranı kaplıyordu. macOS'ta "Hakkında" panellerinde küçült ve büyüt devre dışıdır (gri).
+- **Düzeltme:** Pencereye `fixed` seçeneği; "Hakkında" kutusunda sarı/yeşil gri ve devre dışı. Diğer pencereler değişmedi.
+- **Test:** tsc + build temiz; yeşile tıklama sonrası kutu aynı boyutta (300×260), düğmeler `false,true,true`; Ayarlar penceresinde üçü de etkin ✓; görüntü; `npm run test:site` 13/13.

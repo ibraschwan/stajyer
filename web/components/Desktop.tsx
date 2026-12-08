@@ -585,6 +585,7 @@ export function Desktop() {
               onMin={() => patchWin(a, { min: true })}
               onZoom={() => patchWin(a, { zoom: !wins[a].zoom })}
               className={`win-${a}`}
+              fixed={a === 'info'}
             >
               {a === 'sheets' && <Sheets />}
               {a === 'meeting' && <Meeting live={meetingLive} />}
