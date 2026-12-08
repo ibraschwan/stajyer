@@ -6,6 +6,7 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 ## Sana sorulacaklar (yeni özellik/içerik, onay bekliyor)
 - **Bağlantı önizlemesi (OG görseli):** stajyer.app bir yerde paylaşıldığında kartta görsel yok; başlık/açıklama da yalnızca Türkçe. Bir paylaşım görseli (1200×630) ve dil bazlı başlık eklensin mi?
 - **Telefonda dil seçimi:** Telefon sayfası tarayıcı diline göre açılıyor ama dili değiştirecek bir menü yok. Eklensin mi?
+- **Stajyer sohbetleri Claude Code geçmişine karışıyor:** Uygulama varsayılan çalışma klasörü `~` olduğu için her Stajyer sohbeti `~/.claude/projects/-Users-<ad>/` altında bir Claude Code oturumu açıyor; kullanıcının kendi `claude --resume` listesinde Stajyer'in kısa sohbetleri de görünüyor. Seçenek: Stajyer sohbetleri için ayrı bir klasör (ör. `~/.stajyer/chats`) varsayılan olsun, kod sorularında kullanıcı klasörü seçsin. Değiştirilsin mi?
 - **Telefonda ürün görseli:** Telefon sayfası yalnızca metin; adanın/masaüstünün bir görseli eklensin mi?
 
 ## 2026-12-08
@@ -189,3 +190,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Açılışta ~290 KB (gzip) JavaScript iniyordu; bunun ~53 KB'ı ziyaretçinin kullanmayacağı yedi dilin (pt, es, de, fr, it, ja, zh) metinleriydi. Telefondan gelen pazarlama trafiğinde ilk açılışı yavaşlatıyordu.
 - **Düzeltme:** Türkçe ve İngilizce sayfayla gelir; diğer yedi dil yalnızca seçildiğinde (tarayıcı dili ya da 🌐 menüsü) ayrı bir dosya olarak yüklenir. Dil, metinleri gelince değişir (yarım çeviri görünmez); yükleme başarısız olursa İngilizce.
 - **Test:** tsc + build temiz. İlk JS ~290 → ~248 KB gzip (−%15). JA tur ilk açıklamadan itibaren Japonca; DE öneriler 4/4; menüden 简体中文 seçimi: başlık, `lang`, menü çubuğu ve kayıt Çince. TR tur baştan sona.
+
+### U11. Testlerden kalan oturumlar Claude Code / Codex depolarında duruyordu (temizlik)
+- **Bulgu:** "Önceki oturuma bağlan" listesinde (153 ms'de 50 oturum, hızlı) benim canlı testlerimden kalan iki Claude Code oturumu ("Excel'de pivot tablo", "Asistanın kimliği") görünüyordu. Test sohbetlerini Stajyer geçmişinden silmiştim ama ajanların kendi depolarında kalmışlardı; Codex testi de bir oturum dosyası bırakmıştı.
+- **Yapılan:** Yalnızca test mesajlarımla başlayan ve zamanı testlerle örtüşen 3 dosya silindi (`~/.claude/projects/-Users-ibrahim/` altında 2, `~/.codex/sessions/2026/12/08/` altında 1). Kod değişikliği yok.
+- **Süreç düzeltmesi:** Canlı uygulama testlerinden sonra ajanın oturum deposu da temizlenecek.
+- **Ürün sorusu:** Gerçek kullanıcılarda da Stajyer sohbetleri Claude Code geçmişine karışıyor; "Sana sorulacaklar"a eklendi.
