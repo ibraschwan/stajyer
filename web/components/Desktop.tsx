@@ -33,7 +33,7 @@ function frames(W: number, H: number): Record<AppId, Pick<WinState, 'x' | 'y' | 
     sheets: fit({ w: Math.min(760, W - 40), h: 460, x: cx(Math.min(760, W - 40)) - 60, y: Math.max(270, Math.round(H * 0.27)) }),
     meeting: fit({ w: Math.min(820, W - 40), h: 460, x: cx(Math.min(820, W - 40)) + 40, y: Math.max(266, Math.round(H * 0.27)) }),
     about: fit({ w: Math.min(640, W - 40), h: 455, x: Math.max(24, Math.round(W * 0.1)), y: Math.max(270, Math.round(H * 0.27)) }),
-    download: fit({ w: 380, h: 430, x: cx(380) + 120, y: Math.max(270, Math.round(H * 0.27)) }),
+    download: fit({ w: 380, h: 470, x: cx(380) + 120, y: Math.max(250, Math.round(H * 0.25)) }),
     settings: fit({ w: sw, h: 600, x: cx(sw) - 20, y: Math.max(110, Math.round(H * 0.13)) }),
     info: fit({ w: 300, h: 260, x: cx(300), y: Math.max(270, Math.round(H * 0.27)) }),
   };

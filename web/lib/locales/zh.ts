@@ -68,6 +68,7 @@ export const zh: Strings = {
     say: '“如果 Elif 的时间允许,我们就以 3 月 28 日为目标,把结账测试提前。”',
   },
 
+  star: { cta: '在 GitHub 上加星', short: '加星', title: '有帮助的话，请在 GitHub 上加星，这样更多人能发现它。' },
   download: {
     sub: '能看到你屏幕的实习生。开源,免费。', btn: '下载 macOS 版', source: '源代码',
     facts: ['搭载 Apple Silicon 的 Mac', '需要已安装 Claude Code、Codex、Antigravity 或 OpenCode', '首次打开时有一分钟导览', '语音需要 MLX Whisper 或 whisper.cpp(可选)'],

@@ -68,6 +68,7 @@ export const pt: Strings = {
     say: '“Se a agenda da Elif permitir, vamos mirar em 28 de março e adiantar os testes do checkout.”',
   },
 
+  star: { cta: 'Dar estrela no GitHub', short: 'Estrela', title: 'Se ajudar, dê uma estrela no GitHub. É assim que outros o encontram.' },
   download: {
     sub: 'O estagiário que vê sua tela. Código aberto e grátis.', btn: 'Baixar para macOS', source: 'Código-fonte',
     facts: ['Mac com Apple Silicon', 'Requer Claude Code, Codex, Antigravity ou OpenCode instalado', 'Um tour de um minuto ao abrir pela primeira vez', 'Para voz: MLX Whisper ou whisper.cpp (opcional)'],

@@ -68,6 +68,7 @@ export const fr: Strings = {
     say: '« Si l’agenda d’Elif le permet, visons le 28 mars et avançons les tests du paiement. »',
   },
 
+  star: { cta: 'Une étoile sur GitHub', short: 'Étoile', title: 'S’il vous aide, mettez une étoile sur GitHub. C’est ainsi que d’autres le trouvent.' },
   download: {
     sub: 'Le stagiaire qui voit ton écran. Open source et gratuit.', btn: 'Télécharger pour macOS', source: 'Code source',
     facts: ['Mac avec Apple Silicon', 'Nécessite Claude Code, Codex, Antigravity ou OpenCode installé', 'Une visite d’une minute au premier lancement', 'Pour la voix : MLX Whisper ou whisper.cpp (facultatif)'],

@@ -68,6 +68,7 @@ export const tr = {
     say: '“Elif’in takvimi uyarsa 28 Mart’ı hedefleyelim; ödeme testlerini öne alalım.”',
   },
 
+  star: { cta: 'GitHub’da yıldız ver', short: 'Yıldızla', title: 'İşine yaradıysa GitHub’da yıldız ver: başkalarının bulmasını sağlayan bu.' },
   download: {
     sub: 'Ekranını gören stajyer. Açık kaynak, ücretsiz.', btn: 'macOS için indir', source: 'Kaynak kod',
     facts: ['Apple Silicon Mac', 'Claude Code, Codex, Antigravity ya da OpenCode kurulu olmalı', 'İlk açılışta bir dakikalık tanıtım', 'Ses için: MLX Whisper ya da whisper.cpp (isteğe bağlı)'],

@@ -68,6 +68,7 @@ export const ja: Strings = {
     say: '「Elifのスケジュールが合えば、3月28日を目標にして、決済テストを前倒ししましょう。」',
   },
 
+  star: { cta: 'GitHub でスター', short: 'スター', title: '役に立ったら GitHub でスターを。ほかの人が見つけるきっかけになります。' },
   download: {
     sub: '画面が見えるインターン。オープンソースで無料。', btn: 'macOS版をダウンロード', source: 'ソースコード',
     facts: ['Apple Silicon搭載Mac', 'Claude Code、Codex、Antigravity、OpenCodeのいずれかが必要', '初回起動時に1分間のツアー', '音声入力には MLX Whisper か whisper.cpp(任意)'],

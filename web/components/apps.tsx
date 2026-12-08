@@ -3,8 +3,10 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Rich, useLang } from '@/lib/i18n';
-import { Arrow, Chevron, GitHub, Ring } from './icons';
-import { GITHUB_URL, RELEASES_URL } from './links';
+import { Arrow, Chevron, Ring } from './icons';
+import { RELEASES_URL } from './links';
+import { StarButton } from './Star';
+import { track } from '@/lib/track';
 
 // ---------------------------------------------------------------- Tablolar (the guided-steps demo)
 
@@ -203,12 +205,10 @@ export function Download() {
       </div>
       <h2>Stajyer</h2>
       <p className="dl-sub">{t.download.sub}</p>
-      <a className="dl-btn" href={RELEASES_URL} target="_blank" rel="noopener" data-target="indir-btn">
+      <a className="dl-btn" href={RELEASES_URL} target="_blank" rel="noopener" data-target="indir-btn" onClick={() => track('download', 'window')}>
         <Arrow size={16} /> {t.download.btn}
       </a>
-      <a className="dl-gh" href={GITHUB_URL} target="_blank" rel="noopener">
-        <GitHub size={14} /> {t.download.source}
-      </a>
+      <StarButton variant="pill" where="download" />
       <ul className="dl-facts">
         {t.download.facts.map((f) => (
           <li key={f}>{f}</li>
@@ -250,12 +250,10 @@ export function About() {
         <p>{a.lead}</p>
         {/* The actions up front too: on a phone the footer is ~2000 px away. */}
         <div className="ab-cta top">
-          <a className="dl-btn" href={RELEASES_URL} target="_blank" rel="noopener">
+          <a className="dl-btn" href={RELEASES_URL} target="_blank" rel="noopener" onClick={() => track('download', 'about')}>
             <Arrow size={16} /> {t.download.btn}
           </a>
-          <a className="dl-gh" href={GITHUB_URL} target="_blank" rel="noopener">
-            <GitHub size={14} /> GitHub
-          </a>
+          <StarButton variant="pill" where="about-top" />
         </div>
       </header>
 
@@ -305,12 +303,10 @@ export function About() {
       </section>
 
       <footer className="ab-cta">
-        <a className="dl-btn" href={RELEASES_URL} target="_blank" rel="noopener">
+        <a className="dl-btn" href={RELEASES_URL} target="_blank" rel="noopener" onClick={() => track('download', 'about')}>
           <Arrow size={16} /> {t.download.btn}
         </a>
-        <a className="dl-gh" href={GITHUB_URL} target="_blank" rel="noopener">
-          <GitHub size={14} /> GitHub
-        </a>
+        <StarButton variant="pill" where="about-bottom" />
       </footer>
     </article>
   );

@@ -619,3 +619,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - Developer ID Application sertifikası (G6584K8F34) web formundan alındı (Xcode ve API "yalnızca Account Holder" diye reddetti); CSR ve özel anahtar bu Mac'te üretildi.
 - İlk gönderim "Invalid": Squirrel.framework içindeki `ShipIt` imzasızdı. `build-dist.sh` artık çatılardaki tüm Mach-O dosyalarını imzalıyor; onay "Accepted" değilse Apple günlüğünü basıp duruyor. İkinci gönderim kabul edildi, onay DMG'ye zımbalandı; indirilen DMG `spctl`: "Notarized Developer ID".
 - Site: başlık/açıklama/anahtar kelimeler, canonical, Open Graph ve Twitter kartı (`og.jpg`, 1200×630, `assets/og.html` → `scripts/render-og.js`), apple-touch-icon, `robots.txt`, `sitemap.xml`, JSON-LD (SoftwareApplication + WebSite + FAQPage) ve yapay zekâ arama motorları için `llms.txt`. Hepsi stajyer.app'te canlı; test:site 15/15.
+
+### Yayın 4 · GitHub, yıldız çağrısı ve D1 analitiği
+- Kaynak kod herkese açık: github.com/ibraschwan/stajyer (MIT). Aynı adlı eski depo (ajan orkestrasyonu, Mart 2026) silinmedi, `stajyer-orchestrator` adıyla duruyor. README İngilizce + Türkçe, yıldız çağrısı en üstte; eski Türkçe teknik README `docs/DEVELOPMENT.tr.md`.
+- Sitede yıldız: menü çubuğunda "★ Yıldızla", İndir penceresinde ve Nasıl çalışır'da İndir'in altında "GitHub'da yıldız ver" düğmesi (9 dil). Yıldız sayısı 10'u geçince görünür; worker `/api/stars` GitHub'dan 10 dakikada bir alır.
+- Analitik: Cloudflare D1 `stajyer-analytics`. Çerez yok, IP saklanmaz; ziyaretçi, günlük değişen tuzlu bir özetle sayılır. Sayfa görüntüleme ve DMG indirmeleri worker'da, İndir/Yıldız tıklamaları `/api/e` ile kaydedilir; botlar ve önizleme istekleri (WhatsApp, Telegram vb.) sayılmaz. Okumak için: `bash scripts/stats.sh [gün]`. Gruplara atılan linke `?ref=grupadi` eklenirse kaynak olarak görünür.
+- test:site 15/15 (ilk çalıştırmada bir test bir kez düştü, iki tekrarda geçti).

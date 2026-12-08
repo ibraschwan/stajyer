@@ -68,6 +68,7 @@ export const es: Strings = {
     say: '«Si a Elif le cuadra la agenda, apuntemos al 28 de marzo y adelantemos las pruebas del pago».',
   },
 
+  star: { cta: 'Dale una estrella en GitHub', short: 'Estrella', title: 'Si te sirve, dale una estrella en GitHub. Así otros lo encuentran.' },
   download: {
     sub: 'El becario que ve tu pantalla. De código abierto y gratis.', btn: 'Descargar para macOS', source: 'Código fuente',
     facts: ['Mac con Apple Silicon', 'Necesita Claude Code, Codex, Antigravity u OpenCode instalado', 'Un recorrido de un minuto la primera vez que lo abres', 'Para la voz: MLX Whisper o whisper.cpp (opcional)'],

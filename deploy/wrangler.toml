@@ -12,3 +12,9 @@ routes = [
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "stajyer-app"
+
+# Cookieless analytics (schema.sql). Salt for the daily visitor hash: `wrangler secret put SALT`.
+[[d1_databases]]
+binding = "DB"
+database_name = "stajyer-analytics"
+database_id = "460268cc-a49d-4d22-ac01-07f54ee85f05"

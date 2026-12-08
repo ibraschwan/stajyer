@@ -68,6 +68,7 @@ export const en: Strings = {
     say: '“If Elif’s schedule allows, let’s aim for March 28 and pull the checkout tests forward.”',
   },
 
+  star: { cta: 'Star on GitHub', short: 'Star', title: 'If it helps, star it on GitHub. That’s how others find it.' },
   download: {
     sub: 'The intern that sees your screen. Open source, free.', btn: 'Download for macOS', source: 'Source code',
     facts: ['Apple Silicon Mac', 'Needs Claude Code, Codex, Antigravity or OpenCode installed', 'A one-minute tour on first launch', 'For voice: MLX Whisper or whisper.cpp (optional)'],

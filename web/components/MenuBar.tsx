@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLang } from '@/lib/i18n';
 import { LANGS } from '@/lib/strings';
 import { Apple, Battery, Check, Chevron, Globe, Ring, Wifi } from './icons';
+import { StarButton } from './Star';
 import { Panel } from './Panel';
 
 export type MenuItem = { label: string; kbd?: string; act?: () => void; disabled?: boolean; checked?: boolean; sub?: MenuItem[] } | 'sep';
@@ -137,6 +138,7 @@ export function MenuBar({
       </div>
 
       <div className="mb-right">
+        <StarButton variant="menubar" where="menubar" />
         <div className="mb-slot">
           <button {...title('stajyer')} aria-label="Stajyer" data-target="menubar-stajyer">
             <Ring size={15} />

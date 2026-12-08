@@ -68,6 +68,7 @@ export const de: Strings = {
     say: '„Wenn Elifs Kalender es zulässt, peilen wir den 28. März an und ziehen die Checkout-Tests vor.“',
   },
 
+  star: { cta: 'Stern auf GitHub geben', short: 'Stern', title: 'Wenn es hilft, gib ihm einen Stern auf GitHub. So finden es andere.' },
   download: {
     sub: 'Der Praktikant, der deinen Bildschirm sieht. Open Source und kostenlos.', btn: 'Für macOS herunterladen', source: 'Quellcode',
     facts: ['Mac mit Apple Silicon', 'Claude Code, Codex, Antigravity oder OpenCode muss installiert sein', 'Eine einminütige Tour beim ersten Start', 'Für Sprache: MLX Whisper oder whisper.cpp (optional)'],
