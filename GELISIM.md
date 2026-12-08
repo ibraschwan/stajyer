@@ -8,7 +8,7 @@
 - **Uygulama · Durdur hatası (U15):** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu (yedek zamanlayıcı yeni turu öldürüyordu). Düzeltildi, test artık hatayı yakalıyor.
 - **Uygulama · Gizlilik (U4):** Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar temizlendi.
 - **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
-- **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
+- **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları artık Türkçe gelmiyor (30); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı örtmüyor (6), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün (16–17).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
 
@@ -297,3 +297,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Etiket her zaman noktanın 22 px sağına / 18 px altına konuyordu. Stajyer gerçek bir düğmeye yapıştığında (çerçeve) nokta düğmenin ortası olduğundan, 44 px'ten geniş her düğmede etiket düğmenin sağ alt kısmını örtüyordu (sitede 6. turda düzeltilen kusurun uygulamadaki karşılığı).
 - **Düzeltme:** Çerçeve varsa etiket düğmenin yanına, dikey ortalı konur: sağda 330 px yer varsa sağa, yoksa sola. Çerçevesiz (yalnız halka) noktalarda eski yer korunur. Giriş animasyonu yeni konuma uyarlandı.
 - **Test:** `node --check` ✓. Sahte API'li imleç sayfasıyla: ortadaki 140 px düğme → etiket sağda, çakışma yok; ekran kenarındaki düğme → etiket solda, çakışma yok; ekran görüntüsü. Paketlendi, yeniden başlatıldı, günlükte hata yok.
+
+### 30. İngilizce turda ada Türkçe cevap veriyordu (hata / ilk izlenim)
+- **Sorun:** Tur, dil yüklenmeden önce başlarsa elindeki `ask()` ilk dili (TR) hatırlıyordu: İngilizce ziyaretçi, İngilizce alt yazıların altında "Göster" düğmesi ve Türkçe toplantı cevabı görüyordu (1280×680 İngilizce turda yakalandı). Diğer 7 dilde de aynısı olabiliyordu.
+- **Düzeltme:** `ask()` dili çağrıldığı anda bir ref'ten okur (`langRef`), tur hangi anda başlamış olursa olsun cevaplar seçili dilde.
+- **Test:** tsc + build temiz; İngilizce tur yeniden çekildi: "Show me" düğmesi ve İngilizce toplantı cevabı ✓; `npm run test:site` 11/11.

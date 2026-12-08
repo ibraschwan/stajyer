@@ -77,6 +77,10 @@ export function Desktop() {
 
   const tRef = useRef(t);
   tRef.current = t;
+  // The tour keeps the ask() it started with; read the language at call time, or a tour that
+  // began before the visitor's language loaded answers in Turkish under English captions.
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
   const guideRef = useRef(guide);
@@ -147,7 +151,7 @@ export function Desktop() {
       setNotif(null);
       setToast(null);
       addLog(tRef.current.act.asked(text.trim()));
-      const reply: Reply = think(text, openAppsRef.current, lang);
+      const reply: Reply = think(text, openAppsRef.current, langRef.current);
       if (reply.settingsPage) setSettingsPage(reply.settingsPage);
       reply.open?.forEach(open);
       setGuide(null);
@@ -169,7 +173,7 @@ export function Desktop() {
       };
       streamTimer.current = setTimeout(step, 280);
     },
-    [open, lang, addLog],
+    [open, addLog],
   );
 
   const hiddenRef = useRef(hidden);
