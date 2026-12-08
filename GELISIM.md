@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 55 site + 45 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 56 site + 45 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -12,7 +12,7 @@
 - **Uygulama · Ayarlar:** Mod ve sohbet silme iki adımlı (U43–U44); Özel ACP ajanı eklerken her satır için "hazır / bulunamadı / anlaşılmadı" (U42); Aynı kısayol ya da tek tuş iki işe atanamıyor (U40–U41); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
-- **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
+- **Site · Diller:** Japonca/Çince başlık telefonda kelime ortasından kırılmıyor (56); Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Uzun sorular balona sarılıyor (53); Demo Ayarlar aynı kısayolu iki işe vermiyor (51); Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Ana indirme düğmesi ve tüm küçük yazılar AA kontrastında, testi var (46–48); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
@@ -579,3 +579,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Ada → oturumlar görünümünde ajan CLI'sinin hata metni (`res.error`) kaçışsız `innerHTML`'e yazılıyordu; `<…>` içeren bir yol ya da yer tutucu görüntüyü bozar, metnin bir kısmı kaybolurdu.
 - **Düzeltme:** `escapeHtml(res.error)`.
 - **Test:** `node --check` ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 56. Telefonda Japonca/Çince ana başlık kelimenin ortasından kırılıyordu (tipografi / ilk izlenim)
+- **Sorun:** Telefon sayfasının ilk satırı olan ana başlıkta CJK metin her karakter arasında kırılabildiği için kelime bölünüyordu: Japonca "画面が見えるイン / ターン。" ("インターン" = stajyer ikiye), Çince "能看到你屏幕的实 / 习生。" ("实习生" ikiye).
+- **Düzeltme:** "Nasıl çalışır" başlıklarına (h1, h2) `text-wrap: balance`: satırlar eşit uzunlukta dağılıyor, CJK başlık kelime sınırında kırılıyor; Latin dillerde de son satırda tek kelime kalmıyor.
+- **Test:** build temiz; 375 px'de başlık satırları ölçüldü: ja "画面が見える / インターン。", zh "能看到你屏幕 / 的实习生。", tr "Ekranını / gören stajyer.", en "The intern that / sees your screen.", de 3 dengeli satır ✓. `npm run test:site` 15/15.

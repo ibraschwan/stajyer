@@ -997,6 +997,12 @@ kbd {
   color: #2560e0; /* 4.9:1 on the pale tint (blue-600 was 4.2:1) */
   background: #eef3ff;
 }
+.about h1,
+.about h2 {
+  /* Even lines: CJK may break between any two characters, and the headline split
+     インターン / 实习生 ("intern") across lines on a phone. Balanced, it breaks at the word. */
+  text-wrap: balance;
+}
 .about h1 {
   margin: 10px 0 8px;
   font-family: var(--display);
