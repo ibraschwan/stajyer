@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 51 site + 41 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 52 site + 42 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -9,7 +9,7 @@
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
-- **Uygulama · Ayarlar:** Aynı kısayol ya da tek tuş iki işe atanamıyor (U40–U41); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Ayarlar:** Özel ACP ajanı eklerken her satır için "hazır / bulunamadı / anlaşılmadı" (U42); Aynı kısayol ya da tek tuş iki işe atanamıyor (U40–U41); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -543,3 +543,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 ### 52. Kontrol turu: düzeltilecek sorun bulunmadı (site)
 - U41'in sitedeki karşılığı: demo Ayarlar'da gizleme ve bas-konuş listelerinin tek ortak seçeneği "Fn"; demo Fn tuşunu dinlemediği için işlevsel çakışma yok, değişiklik gerekmedi.
 - En yaygın Mac görünümü (M2/M3 MacBook Air, Chrome'da ~1470×830) İngilizce tur: açılış, ⌘⏎ cevabı, toplantı, ajan paneli, adım takibi, gizleme kareleri düzgün. Gizleme karesindeki soluk satırlar kapanan Ayarlar penceresinin solma animasyonu (geçici).
+
+### U42. Özel ACP ajanı eklerken hiçbir geri bildirim yoktu; hatalı satır sessizce kayboluyordu (UX)
+- **Sorun:** Ajanlar → "Özel ACP ajanları" kutusunda `=` içermeyen satır (ör. "Kimi kimi-acp") sessizce atılıyor, sayfaya dönünce yok oluyordu. Kayıt sessiz olduğu için eklenen ajanın tanınıp tanınmadığı (komut bu Mac'te var mı) hiçbir yerde görünmüyordu. Kimlik yalnızca a–z0–9'dan üretildiği için "Çağrı" gibi adlar `custom--a-r-` olur; Latin harfi olmayan iki ad aynı kimliğe düşer, adı boş satır `custom-` kimliğiyle kaydedilirdi.
+- **Düzeltme:** Kutunun altında canlı durum satırı: her ajan için "hazır ✓" ya da "komut bulunamadı"; anlaşılmayan satırlar için turuncu "2. satır anlaşılmadı (Ad = komut)". Kimlik: Türkçe/aksanlı harfler sadeleştirilir (Çağrı → `custom-cagri`), Latin harfi yoksa satır numarası, çakışmada `-2`; adı ya da komutu boş satır kaydedilmez. ASCII adların kimliği eskisiyle aynı (seçili özel ajan geçerli kalır).
+- **Test:** `node --check` ✓; sahte API'li Ayarlar: 4 satır → kimlikler `custom-gemini`, `custom-cagri`, `custom-cagri-2`; durum satırı ve uyarı ✓; görüntü. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı; kullanıcının kayıtlı özel ajanlarına dokunulmadı.

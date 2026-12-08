@@ -968,3 +968,16 @@ html.opaque .sidebar {
   color: #ff9f0a;
   border-color: rgba(255, 159, 10, 0.6);
 }
+
+/* Custom ACP agents: what each line became (found / not found / not understood). */
+.area-note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--p-text-2);
+}
+.area-note:empty {
+  display: none;
+}
+.area-note.warn {
+  color: #ff9f0a;
+}

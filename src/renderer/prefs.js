@@ -581,21 +581,49 @@
           group(
             'Özel ACP ajanları',
             [
-              block(
-                'özel acp ajan komut gemini',
-                area(customText, 'Her satıra bir ajan: Ad = komut\nör. Gemini = gemini --experimental-acp', (v) => {
-                  const customAgents = v
-                    .split('\n')
-                    .map((l) => l.trim())
-                    .filter((l) => l.includes('='))
-                    .map((l) => {
-                      const [name, ...rest] = l.split('=');
-                      const n = name.trim();
-                      return { id: `custom-${n.toLocaleLowerCase('tr').replace(/[^a-z0-9]+/g, '-')}`, name: n, command: rest.join('=').trim() };
-                    });
-                  save({ customAgents }, { silent: true }).then(loadAgents);
-                }),
-              ),
+              (() => {
+                // Live feedback under the box: each line is either understood (and then found or not on this
+                // Mac) or not understood. Before, a line without "=" was dropped silently and nothing said
+                // whether an added agent was picked up.
+                const note = h('div', { class: 'area-note' });
+                const parse = (v) => {
+                  const seen = new Set();
+                  const agents = [];
+                  const bad = [];
+                  v.split('\n').forEach((raw, i) => {
+                    const l = raw.trim();
+                    if (!l) return;
+                    const at = l.indexOf('=');
+                    const name = at > 0 ? l.slice(0, at).trim() : '';
+                    const command = at > 0 ? l.slice(at + 1).trim() : '';
+                    if (!name || !command) return bad.push(i + 1);
+                    // ASCII slug (Turkish/accented letters folded); names with no Latin letters get their line number.
+                    const slug = name.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `agent-${i + 1}`;
+                    let id = `custom-${slug}`;
+                    for (let n = 2; seen.has(id); n++) id = `custom-${slug}-${n}`;
+                    seen.add(id);
+                    agents.push({ id, name, command });
+                  });
+                  return { agents, bad };
+                };
+                const show = ({ agents, bad }) => {
+                  const parts = agents.map((a) => {
+                    const found = S.agents.find((x) => x.id === a.id);
+                    return `${a.name}: ${found && found.available ? 'hazır ✓' : 'komut bulunamadı'}`;
+                  });
+                  if (bad.length) parts.push(`${bad.join(', ')}. satır anlaşılmadı (Ad = komut)`);
+                  note.textContent = parts.join(' · ');
+                  note.classList.toggle('warn', bad.length > 0);
+                };
+                const box = area(customText, 'Her satıra bir ajan: Ad = komut\nör. Gemini = gemini --experimental-acp', async (v) => {
+                  const parsed = parse(v);
+                  await save({ customAgents: parsed.agents }, { silent: true });
+                  await loadAgents();
+                  show(parsed);
+                });
+                show(parse(customText));
+                return block('özel acp ajan komut gemini', box, note);
+              })(),
             ],
             'ACP konuşan başka bir ajan (ör. Gemini CLI) ekleyebilirsin.',
           ),
