@@ -1033,6 +1033,28 @@ kbd {
   cursor: pointer;
   font-weight: 600;
   color: var(--ink);
+  list-style: none; /* no browser ▶ triangle: a thin chevron on the right instead */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.about summary::-webkit-details-marker {
+  display: none;
+}
+.about summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-right: 4px;
+  border-right: 1.8px solid var(--muted);
+  border-bottom: 1.8px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.2s var(--spring);
+}
+.about details[open] summary::after {
+  transform: rotate(225deg) translateY(-2px);
 }
 .about details p {
   padding-top: 6px;

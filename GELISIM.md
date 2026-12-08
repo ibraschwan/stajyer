@@ -4,6 +4,7 @@ Her tur: tek bir hata ya da deneyim sorunu → düzeltme → test (tsc, next bui
 Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 
 ## Sana sorulacaklar (yeni özellik/içerik, onay bekliyor)
+- **⚠️ Pazarlamadan önce şart: GitHub ve indirme bağlantıları hâlâ yer tutucu.** Sitedeki tüm "macOS için indir" ve "GitHub" düğmeleri `https://github.com/` ana sayfasına gidiyor (`web/components/links.ts`). Repo ve sürüm (release/DMG) adreslerini verirsen tek satırda düzeltilir.
 - **Bağlantı önizlemesi (OG görseli):** stajyer.app bir yerde paylaşıldığında kartta görsel yok; başlık/açıklama da yalnızca Türkçe. Bir paylaşım görseli (1200×630) ve dil bazlı başlık eklensin mi?
 - **Telefonda dil seçimi:** Telefon sayfası tarayıcı diline göre açılıyor ama dili değiştirecek bir menü yok. Eklensin mi?
 - **Stajyer sohbetleri Claude Code geçmişine karışıyor:** Uygulama varsayılan çalışma klasörü `~` olduğu için her Stajyer sohbeti `~/.claude/projects/-Users-<ad>/` altında bir Claude Code oturumu açıyor; kullanıcının kendi `claude --resume` listesinde Stajyer'in kısa sohbetleri de görünüyor. Seçenek: Stajyer sohbetleri için ayrı bir klasör (ör. `~/.stajyer/chats`) varsayılan olsun, kod sorularında kullanıcı klasörü seçsin. Değiştirilsin mi?
@@ -252,3 +253,10 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Cevap akarken kullanıcı ek bir soru yazıp Enter'a basınca Enter yalnızca mevcut cevabı durduruyordu; yazılan soru gönderilmeden kutuda kalıyordu. Kullanıcı hem cevabı kaybediyor hem sorusu gitmiyordu.
 - **Düzeltme:** Kutuda yazı varken Enter: mevcut cevabı durdurur, tur kapanır kapanmaz ek soruyu gönderir (⌘⏎ ise ekranla). Kutu boşken Enter ve Durdur düğmesi eskisi gibi yalnızca durdurur.
 - **Test:** Canlı uygulamada (CDP): uzun hikâye akarken ek soru + Enter → ilk cevap `interrupted`, ek soru gönderildi, cevap "Tamam", kutu boş. U15 düzeltmesi sayesinde ek soru güvenilir. Ayar (ekran görüntüsü) geri açıldı; test sohbeti Stajyer geçmişinden ve `~/.claude/projects`'ten silindi. Paketlendi, normal açılış, günlükte hata yok, port kapalı.
+
+### 27. SSS'de tarayıcının ▶ üçgenleri (UI) + sıfırlama kontrolü
+- **Kontrol:** Apple menüsü › "Bu demoyu sıfırla" hâlâ tam çalışıyor: 2 pencere + açık ada + Codex + Gösterme kapalı → sıfırlamadan sonra pencere yok, ada kapalı, Gösterme açık, kayıt temiz, "Demo sıfırlandı" bildirimi.
+- **Sorun:** "Nasıl çalışır" penceresindeki SSS soruları tarayıcının varsayılan siyah ▶ üçgenleriyle açılıyordu; sayfanın macOS görünümüyle uyumsuz.
+- **Düzeltme:** Üçgen kaldırıldı; sağda ince bir aşağı ok, açılınca yumuşakça yukarı döner.
+- **Test:** tsc + build temiz; SSS görüntüsü (açık/kapalı); `npm run test:site` 11/11.
+- **Sorulacaklar'ın en üstüne:** GitHub ve indirme bağlantıları hâlâ yer tutucu (pazarlamadan önce şart).
