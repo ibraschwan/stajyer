@@ -41,11 +41,16 @@
   function updateNext() {
     const next = $('next');
     next.textContent = NEXT_LABELS[step];
+    let skip = false;
     if (step === 2 && status) {
       const p = status.perms;
       const all = p.screen === 'granted' && p.mic === 'granted' && p.input === 'ready' && p.ax === 'granted';
       next.textContent = all ? 'Devam' : 'Sonra hallederim';
+      skip = !all;
     }
+    // While a permission is missing, "İzin ver" is the action to take; skipping is the quiet choice.
+    next.classList.toggle('primary', !skip);
+    next.classList.toggle('ghost', skip);
   }
 
   $('next').addEventListener('click', () => (step === LAST ? onb.finish() : go(step + 1)));

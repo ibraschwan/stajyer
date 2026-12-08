@@ -497,6 +497,10 @@ h1 {
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
 }
+#next.ghost {
+  min-width: 132px;
+  justify-content: center;
+}
 .btn.ghost:hover {
   background: var(--surface-raised-strong);
 }
