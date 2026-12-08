@@ -942,7 +942,8 @@
                 icon: [meta[p.id][0], meta[p.id][1]],
                 title: p.label,
                 desc: meta[p.id][2],
-                ctrl: [permStatus(p), btn('Aç', () => api.ui.openPrivacy(p.id))],
+                // Like the other pages: "Aç" only where something is still missing (granted rows read cleanly).
+                ctrl: [permStatus(p), p.ok ? null : btn('Aç', () => api.ui.openPrivacy(p.id))],
               }),
             ),
             'İzin verdikten sonra bu pencereye dönünce durum yenilenir. Bazı izinler uygulamanın yeniden açılmasını gerektirebilir.',
