@@ -292,3 +292,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** stajyer.app/yanlis gibi bir adres (paylaşılan linklerde olur) Next.js'in varsayılan, stilsiz "404: This page could not be found." sayfasını gösteriyordu.
 - **Düzeltme:** Markaya uygun 404 (`app/not-found.tsx`): ada hapı, "Bu sayfa yok." + İngilizce satır, ana sayfaya düğme. Statik çıktıda `404.html` olarak üretilir (barındırma servisleri bunu otomatik kullanır).
 - **Test:** tsc + build temiz; 404 sayfası masaüstü (1280) ve telefon (375) görüntüleri; `npm run test:site` 11/11.
+
+### U19. Gösterme imlecinin etiketi gösterdiği düğmenin üstüne biniyordu (UI)
+- **Sorun:** Etiket her zaman noktanın 22 px sağına / 18 px altına konuyordu. Stajyer gerçek bir düğmeye yapıştığında (çerçeve) nokta düğmenin ortası olduğundan, 44 px'ten geniş her düğmede etiket düğmenin sağ alt kısmını örtüyordu (sitede 6. turda düzeltilen kusurun uygulamadaki karşılığı).
+- **Düzeltme:** Çerçeve varsa etiket düğmenin yanına, dikey ortalı konur: sağda 330 px yer varsa sağa, yoksa sola. Çerçevesiz (yalnız halka) noktalarda eski yer korunur. Giriş animasyonu yeni konuma uyarlandı.
+- **Test:** `node --check` ✓. Sahte API'li imleç sayfasıyla: ortadaki 140 px düğme → etiket sağda, çakışma yok; ekran kenarındaki düğme → etiket solda, çakışma yok; ekran görüntüsü. Paketlendi, yeniden başlatıldı, günlükte hata yok.

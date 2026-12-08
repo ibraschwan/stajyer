@@ -30,6 +30,10 @@
         animation: pop 260ms var(--ease-out) both;
       }
       .bubble b { color: var(--blue-300); font-weight: 600; margin-right: 6px; }
+      .bubble.beside-r { top: 0; transform: translate(0, -50%); animation-name: pop-r; }
+      .bubble.beside-l { top: 0; transform: translate(-100%, -50%); animation-name: pop-l; }
+      @keyframes pop-r { from { opacity: 0; transform: translate(-6px, -50%) scale(0.96); } to { opacity: 1; transform: translate(0, -50%); } }
+      @keyframes pop-l { from { opacity: 0; transform: translate(calc(-100% + 6px), -50%) scale(0.96); } to { opacity: 1; transform: translate(-100%, -50%); } }
       @keyframes ring { 0% { transform: scale(0.55); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
       @keyframes pop { from { opacity: 0; transform: translate(22px, 26px) scale(0.92); } to { opacity: 1; transform: translate(22px, 18px) scale(1); } }
       .fade { transition: opacity 400ms ease; opacity: 0 !important; }

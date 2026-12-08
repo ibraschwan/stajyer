@@ -55,6 +55,12 @@
         b.append(n);
       }
       b.append(document.createTextNode(p.label || ''));
+      if (wrap.querySelector('.box')) {
+        // Beside the outlined control, not on top of it (right if there's room, else left).
+        const right = window.innerWidth - (p.x + p.w / 2) > 330;
+        b.classList.add(right ? 'beside-r' : 'beside-l');
+        b.style.left = `${right ? p.w / 2 + 14 : -(p.w / 2 + 14)}px`;
+      }
       wrap.append(b);
     }
     marks.append(wrap);
