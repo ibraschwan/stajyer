@@ -128,3 +128,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** "Tanıtımı göster" ve "Adayı aç" hem üstteki hazırlık kartında hem hemen alttaki "Başlangıç" bölümünde duruyordu; ilk açılan ayar sayfası kalabalık ve tekrarlı görünüyordu (İzinler sayfasındaki kartta da aynısı).
 - **Düzeltme:** Hazırlık kartında yalnızca kartın kendi eylemi kalır: eksik varsa "Eksikleri tamamla", hepsi hazırsa hiç düğme yok. Tanıtım ve ada düğmeleri yalnızca "Başlangıç" bölümünde.
 - **Test:** `node --check` ✓; `shot-app.js` ile 23 ekran görüntüsü (Genel ve İzinler temiz); paketlendi, normal açılışla yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 16. Koyu pencerelerde beyaz kaydırma çubukları, kesik "Stajyer notları" düğmesi (UI)
+- **Sorun:** Toplantı penceresinde döküm taşınca koyu pencerede beyaz bir kaydırma çubuğu çıkıyor, "Stajyer notları" düğmesi döküme dahil olduğu için alttan kesiliyordu. Aynı beyaz kaydırma izi koyu Ayarlar penceresinde (1280×800) de vardı.
+- **Düzeltme:** Toplantı: konuşma satırları ayrı kayan bir alanda, en yeni satır her zaman görünür (yumuşak kaydırma); notlar düğmesi altta sabit; video kutuları kısa ekranda küçülür (96–150 px). Koyu Toplantı, Ayarlar ve menü çubuğu paneli `color-scheme: dark` ile koyu kaydırma çubuğu/form denetimleri kullanır.
+- **Test:** tsc + build temiz; tur TR 1440×900 ve EN 1280×800 baştan sona oynadı; Toplantı karesinde düğme tam, beyaz çubuk yok; Ayarlar karesinde kaydırma çubuğu koyu.

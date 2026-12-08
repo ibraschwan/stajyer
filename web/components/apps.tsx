@@ -122,6 +122,11 @@ export function Meeting({ live }: { live: boolean }) {
   const m = t.meeting;
   const [n, setN] = useState(1);
   const [notes, setNotes] = useState(false);
+  const linesRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = linesRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [n]);
   useEffect(() => {
     if (!live) return;
     const id = setInterval(() => setN((v) => (v >= m.lines.length ? 1 : v + 1)), 2600);
@@ -147,18 +152,23 @@ export function Meeting({ live }: { live: boolean }) {
               <i /> {live ? m.live : t.panel.meetingOff}
             </span>
           </div>
-          {m.lines.slice(0, n).map(([time, who, text], i) => (
-            <motion.div key={i} className="mt-line" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-              <span className="mt-t">{time}</span>
-              <div>
-                <span className={`mt-who${who === 'me' ? ' me' : ''}`}>{who === 'me' ? m.me : m.them}</span>
-                {text}
-              </div>
-            </motion.div>
-          ))}
-          <button className={`mt-notes-btn${notes ? ' on' : ''}`} data-target="notlar" onClick={() => setNotes((v) => !v)}>
-            <Ring size={13} /> {m.notes}
-          </button>
+          {/* Lines scroll (newest kept in view); the notes button stays put below them. */}
+          <div className="mt-lines" ref={linesRef}>
+            {m.lines.slice(0, n).map(([time, who, text], i) => (
+              <motion.div key={i} className="mt-line" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+                <span className="mt-t">{time}</span>
+                <div>
+                  <span className={`mt-who${who === 'me' ? ' me' : ''}`}>{who === 'me' ? m.me : m.them}</span>
+                  {text}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+          <div className="mt-foot">
+            <button className={`mt-notes-btn${notes ? ' on' : ''}`} data-target="notlar" onClick={() => setNotes((v) => !v)}>
+              <Ring size={13} /> {m.notes}
+            </button>
+          </div>
         </div>
       </div>
       <AnimatePresence>
