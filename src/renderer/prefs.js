@@ -620,6 +620,15 @@
         const prof = s.profiles.find((p) => p.id === S.editing);
         const updateProfile = (patch, opts) => save({ profiles: S.settings.profiles.map((p) => (p.id === S.editing ? { ...p, ...patch } : p)) }, opts);
         // Most built-in prompts share the same opening rules; their "Mode:" line is what tells them apart.
+        // Built-in modes get a Turkish line about what they do (their prompts are English, and the first
+        // line read "You are Stajyer, a real-time…" / "Coding help."); custom modes show their own prompt.
+        const MODE_DESC = {
+          general: 'Ekranına bakar; kısa ve işe yarar cevaplar verir.',
+          meeting: 'Sana soru sorulunca söyleyebileceğin cümleyi verir; sıradaki adımı önerir.',
+          'meeting-notes': 'Toplantı boyunca not tutar: konular, kararlar, rakamlar, yapılacaklar.',
+          teach: 'Adım adım öğretir; her adımda düğmeyi gösterir, sonra denemeni bekler.',
+          coding: 'Ekrandaki kodu ve hatayı okur; önce düzeltmeyi verir.',
+        };
         const snippet = (t) => {
           const text = String(t || '');
           const mode = text.match(/^Mode:\s*(.+)$/m);
@@ -635,7 +644,7 @@
                 row({
                   icon: ['doc', p.id === s.activeProfileId ? C.blue : C.graphite],
                   title: p.name || 'Adsız',
-                  desc: snippet(p.prompt),
+                  desc: MODE_DESC[p.id] || snippet(p.prompt),
                   ctrl: p.id === s.activeProfileId ? badge('Etkin', 'on') : chev(),
                   cls: p.id === S.editing ? 'sel' : '',
                   onclick: () => {
