@@ -122,9 +122,9 @@
       h(
         'div',
         { class: 'hints' },
-        T.keys.toggle ? h('span', {}, h('b', {}, T.keys.toggle), ' göster/gizle') : null,
-        T.keys.assist ? h('span', {}, h('b', {}, T.keys.assist), ' ekrana bak') : null,
+        // Only the keys the tiles don't already show (⌥Space and ⌘⏎ are under Sor / Ekrana bak).
         T.keys.ptt ? h('span', {}, h('b', {}, T.keys.ptt), ' basılı: konuş') : null,
+        T.keys.hide ? h('span', {}, h('b', {}, T.keys.hide), s.hideTapMode === 'double' ? ' iki kez dokun: gizle' : ' dokun: gizle') : null,
       ),
       h(
         'div',
