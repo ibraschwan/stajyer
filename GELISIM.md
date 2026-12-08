@@ -3,6 +3,11 @@
 Her tur: tek bir hata ya da deneyim sorunu → düzeltme → test (tsc, next build, `scripts/shot-tour.js` tur/ui senaryoları) → küçük commit.
 Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 
+## Sana sorulacaklar (yeni özellik/içerik, onay bekliyor)
+- **Bağlantı önizlemesi (OG görseli):** stajyer.app bir yerde paylaşıldığında kartta görsel yok; başlık/açıklama da yalnızca Türkçe. Bir paylaşım görseli (1200×630) ve dil bazlı başlık eklensin mi?
+- **Telefonda dil seçimi:** Telefon sayfası tarayıcı diline göre açılıyor ama dili değiştirecek bir menü yok. Eklensin mi?
+- **Telefonda ürün görseli:** Telefon sayfası yalnızca metin; adanın/masaüstünün bir görseli eklensin mi?
+
 ## 2026-12-08
 
 ### 1. Demo şeridinde açıklama kayboluyordu
@@ -87,3 +92,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** İlk açılış tanıtımının 3. adımında ("Birkaç izin lazım") dört izin kartı pencereye sığmıyordu: "Giriş izleme" kartı Geri/Devam düğmelerinin altında kalıyor, altındaki not ("macOS izninden sonra…") düğmelerle çakışıyordu. Pazarlamadan gelen her yeni kullanıcının ilk dakikada gördüğü ekran.
 - **Düzeltme:** Yalnızca bu adım için daha sıkı düzen (başlık/alt metin boşlukları, kart iç boşluğu, simge 30 px, açıklama 11,5 px). Metinler aynı.
 - **Test:** Canlı uygulamada (CDP) ölçüm: son kart 417 px, not 442 px'te bitiyor, düğmeler 475 px'te başlıyor (önce kart düğmelerin altına giriyordu). Diğer 5 adımın ekran görüntüleri temiz. `npm run test:stt` ✓ (MLX Whisper, cümle 354 ms'de doğru). Paketlendi; tanıtım adımı eski haline (0) döndürüldü, uygulama normal açılışla yeniden başlatıldı, günlükte hata yok, hata ayıklama portu kapalı.
+
+### 13. Telefonda "Stajyer'e sor" hapı düğme gibi görünüp hiçbir şey yapmıyordu
+- **Sorun:** Telefon sayfasının en üstündeki siyah ada hapı "Stajyer'e sor" yazıyordu; dokunulabilir görünüyor ama telefonda soru sorulacak bir ada yok, dokununca hiçbir şey olmuyordu.
+- **Düzeltme:** Hap yalnızca marka adını gösterir ("Stajyer"), ekran okuyuculardan gizli.
+- **Test:** tsc + build temiz; 390 px tam sayfa görüntüsü. Masaüstü değişmedi.

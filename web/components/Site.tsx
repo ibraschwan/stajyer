@@ -1,16 +1,16 @@
 'use client';
 
-import { LangProvider, useLang } from '@/lib/i18n';
+import { LangProvider } from '@/lib/i18n';
 import { About } from './apps';
 import { Desktop } from './Desktop';
 import { Ring } from './icons';
 
 function Mobile() {
-  const { t } = useLang();
   return (
     <main className="mobile-root">
-      <div className="m-island">
-        <Ring size={14} /> {t.mobile.ask}
+      {/* Just the brand: there is no island to ask on a phone, so it must not look like a button. */}
+      <div className="m-island" aria-hidden>
+        <Ring size={14} /> Stajyer
       </div>
       <About />
     </main>
