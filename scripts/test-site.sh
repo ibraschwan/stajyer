@@ -20,4 +20,5 @@ check "reduced motion: no autoplay" "$(REDUCE=1 t 30 $E scripts/check-reduced-mo
 check "phone page: no horizontal overflow (360 px)" "$(t 30 $E scripts/check-mobile.js | grep -c '"overflow":\[\]')" 1
 check "text: no null/undefined, no Turkish in the other 8 languages" "$(t 200 $E scripts/check-text.js | grep -c ' clean$')" 9
 check "loads when the browser blocks site data (storage throws)" "$(t 30 $E scripts/check-nostorage.js | grep -c '"island":true,"errors":0')" 1
+check "text contrast (AA) on desktop, island, panel, settings" "$(t 60 $E scripts/check-contrast.js | grep -c '^all pass$')" 4
 exit $fail

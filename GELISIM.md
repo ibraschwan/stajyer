@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 46 site + 36 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 47 site + 36 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -14,9 +14,9 @@
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
-- **Site · Erişilebilirlik:** Açık pencerelerdeki küçük yazılar AA kontrastında (46); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
+- **Site · Erişilebilirlik:** Açık ve koyu yüzeylerdeki küçük yazılar AA kontrastında, testi var (46–47); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
-**Test komutları:** `npm run test:site` (13 kontrol: 9 dilde metin denetimi ve site verisi engelli tarayıcı dahil), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
+**Test komutları:** `npm run test:site` (14 kontrol: 9 dilde metin, site verisi engelli tarayıcı ve kontrast dahil; tur 47’de 14/14), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
 
 **Temizlik:** Testlerden kalan sohbetler Stajyer geçmişinden ve Claude Code/Codex/Antigravity depolarından silindi (OpenCode'da 1 kısa test oturumu kaldı). Uygulama normal açılışla çalışıyor, hata ayıklama portu kapalı.
 
@@ -486,3 +486,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Koyu arayüzde kontrast ölçüldü (stub'lı Ayarlar + panel, her metin öğesi): kenar çubuğu bölüm başlıkları ("Temel", "Yapay zekâ"…, 11 px) 2,8:1; paneldeki "Son sohbetler" ve süreler ("4 dk") 2,9:1. Küçük metin için AA eşiği 4,5:1.
 - **Düzeltme:** Üçüncül metin: Ayarlar %32 → %50, panel %35 → %56 beyaz. Hiyerarşi bozulmasın diye ikincil metin de bir adım yukarı (Ayarlar %52 → %60, panel %55 → %64).
 - **Test:** Yeniden ölçüm: bölüm başlıkları ve panel metinleri ≥4,5:1 ✓ (mavi zemin üstündeki seçili satır/düğme 3,65 macOS'un kendi vurgu davranışı, bırakıldı). Ekran görüntüsünde başlık › açıklama › bölüm başlığı ayrımı korunuyor. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 47. Sitenin koyu yüzeylerinde de kontrast denetimi; ada alt satırı ve Ayarlar başlıkları düzeldi (erişilebilirlik)
+- **Sorun:** Kontrast ölçümü sitenin koyu yüzeylerine yayıldı (masaüstü + demo şeridi, ada, Stajyer paneli, Ayarlar). Masaüstü, şerit ve panel temiz. Takılanlar: adanın alt satırı (⌘⏎ / esc ipuçları ve "On this page Stajyer is a rule-based demo", 11,5 px) 3,95:1; Ayarlar kenar çubuğu bölüm başlıkları ("Basics"…, 11 px) 3,52:1 (U36'nın sitedeki karşılığı).
+- **Düzeltme:** Ada alt satırı %42 → %56, Ayarlar bölüm başlıkları %40 → %52 beyaz.
+- **Test:** build temiz; dört yüzeyde de "all pass". Kalıcı: `scripts/check-contrast.js` → `npm run test:site` 14. kontrol (düzeltmeden önce aynı ölçüm 3,95 ve 3,52'yi yakalıyordu). `npm run test:site` 14/14.
