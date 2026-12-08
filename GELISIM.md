@@ -1,23 +1,25 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi, ~40 tur)
+## ☀️ Sabah özeti (8 Aralık gecesi: 40 site + 29 uygulama turu)
 
-**Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu (aşağıda "Sana sorulacaklar"ın ilk maddesi).
+**Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
 **En önemli düzeltmeler**
-- **Uygulama · Durdur hatası (U15):** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu (yedek zamanlayıcı yeni turu öldürüyordu). Düzeltildi, test artık hatayı yakalıyor.
-- **Uygulama · Gizlilik (U4):** Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar temizlendi.
-- **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); ajan listesi sitedeki gibi renkli rozetli (U21); Whisper satırı sade: tek satır yol (U22), "Hazır · MLX" (U26); tanıtımda ajanlar 2×2, kurulu olanlar önde (U23), izin adımında tek birincil düğme (U24); mod açıklamaları Türkçe (U25); İzinler sayfasında "Aç" yalnızca eksik izinde (U27); tanıtım artık "konuşur" demiyor (U28) ve ajan yoksa bunu açıkça söylüyor (U29); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
-- **Site · İlk izlenim:** Demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37); İngilizce/diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor, Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
-- **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35), "Tamam ✓" ortada ve pencereye binmiyor (32), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün, eski satırlar solarak kayıyor (16–17, 33).
-- **Site · Erişilebilirlik:** Klavyeyle ada (22), adsız düğme kalmadı (34), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
+- **Uygulama · Hata ve gizlilik:** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
+- **Uygulama · İlk açılış (tanıtım):** Hiç ajan yoksa bunu açıkça söylüyor (U29); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
+- **Uygulama · Ada ve panel:** Cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
+- **Uygulama · Ayarlar:** Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Site · Diller:** İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
+- **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
+- **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
+- **Site · Erişilebilirlik:** Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
-**Test komutları:** `npm run test:site` (11 kontrol), `npm run test:bridge`, `npm run test:interrupt`, `npm run test:stt`. Hepsi şu an geçiyor.
+**Test komutları:** `npm run test:site` (11 kontrol; son tur 37'de 11/11), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
 
 **Temizlik:** Testlerden kalan sohbetler Stajyer geçmişinden ve Claude Code/Codex/Antigravity depolarından silindi (OpenCode'da 1 kısa test oturumu kaldı). Uygulama normal açılışla çalışıyor, hata ayıklama portu kapalı.
 
 Her tur: tek bir hata ya da deneyim sorunu → düzeltme → test (tsc, next build, `scripts/shot-tour.js` tur/ui senaryoları) → küçük commit.
-Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
+Yeni özellik yok; yalnızca düzeltme (37 sınırda: mevcut SSS cevaplarını adaya bağladı). Geri alınanlar da burada.
 
 ## Sana sorulacaklar (yeni özellik/içerik, onay bekliyor)
 - **⚠️ Pazarlamadan önce şart: GitHub ve indirme bağlantıları hâlâ yer tutucu.** Sitedeki tüm "macOS için indir" ve "GitHub" düğmeleri `https://github.com/` ana sayfasına gidiyor (`web/components/links.ts`). Repo ve sürüm (release/DMG) adreslerini verirsen tek satırda düzeltilir.
@@ -407,3 +409,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Claude Code/Codex/Antigravity/OpenCode'dan hiçbiri yoksa "Beynimi seç" adımında dört soluk kart, mavi "Devam" ve "istediğin zaman değiştirebilirsin" ipucu vardı; kurulu olmayan Claude Code kartı bir de "seçili" çerçeveyle görünüyordu. Pazarlamadan gelip bu ajanlardan hiçbiri olmayan kullanıcı, Stajyer'in neden cevap vermeyeceğini öğrenmeden geçiyordu.
 - **Düzeltme:** Hiç ajan yoksa ipucunun yerine sarı, açık bir not: "Bu Mac'te bir kodlama ajanı bulamadım… birini kurup giriş yap; kurduğunda burada kendiliğinden belirir. Şimdilik devam edebilirsin." (Tanıtım durumu 1,2 sn'de bir yeniliyor; ajan kurulunca kart ve eski ipucu geri gelir.) Seçili çerçeve yalnızca kurulu ajanda.
 - **Test:** `node --check` ✓; sahte API ile iki durum çekildi: ajan yok → not görünür, ipucu gizli; ajan var → tersi ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 40. Sabah özeti yeniden düzenlendi (belge)
+- "Uygulama · Akış" maddesi 20 turda tek bir uzun satıra dönüşmüştü; özet konu başlıklarına ayrıldı (uygulama: hata/gizlilik, ilk açılış, ada ve panel, Ayarlar; site: diller, ilk izlenim, gerçekçilik, erişilebilirlik). İçerik aynı, U19 eklendi.
+- Test durumu satırı gerçeğe göre düzeltildi: "hepsi şu an geçiyor" yerine her testin en son ne zaman geçtiği (`test:interrupt` U16'da; Durdur akışıyla ilgili dosyalar o commit'ten beri değişmedi, `git log 343e356..HEAD` boş).
+- 37. turun yeni davranış eklediği (SSS cevaplarını adaya bağlama) özette açıkça belirtildi.
