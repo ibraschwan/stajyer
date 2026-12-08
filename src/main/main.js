@@ -697,7 +697,7 @@ function ensureClaude() {
   const agent = agents.getAgent(s, currentAgentId());
   if (!agent || !agent.available) {
     const name = agent ? agent.name : currentAgentId();
-    throw new Error(`${name} bu bilgisayarda bulunamadı. Ajanı değiştirin ya da kurun.`);
+    throw Object.assign(new Error(`${name} bu bilgisayarda bulunamadı. Başka bir ajan seçin ya da kurun.`), { code: 'NO_AGENT' });
   }
   const c = agents.createSession(agent, sessionOptions(agent));
   c.agentId = agent.id;
@@ -791,7 +791,7 @@ async function handleSend({ text = '', withScreen = false, voice = false }) {
   try {
     c = ensureClaude();
   } catch (err) {
-    return { ok: false, error: err.message };
+    return { ok: false, error: err.message, code: err.code };
   }
   if (c.busy) return { ok: false, error: 'Önceki yanıt hâlâ sürüyor.' };
   const current = ensureChat();

@@ -1120,3 +1120,8 @@ svg {
     opacity: 0;
   }
 }
+
+/* the way out of an error, inside the message (e.g. "Ajanı seç" when the agent isn't installed) */
+.msg-ai.error .err-action {
+  margin-top: 8px;
+}

@@ -168,3 +168,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Telefon sayfasında (ve "Nasıl çalışır" penceresinde) "macOS için indir" ve "GitHub" yalnızca en altta, ~2000 px aşağıdaydı; telefondan gelen ziyaretçi ilk ekranda ne yapacağını görmüyordu.
 - **Düzeltme:** Aynı iki düğme tanıtım paragrafının hemen altında da var (yeni metin yok; alttaki de duruyor).
 - **Test:** tsc + build temiz; 360 px EN telefon: yatay taşma yok, düğmeler ilk ekranda; masaüstünde "Nasıl çalışır" penceresi görüntüsü.
+
+### U9. Ajan kurulu değilse hata mesajı çıkmaz sokaktı (UX)
+- **Sorun:** Seçili ajan Mac'te yoksa (yeni kullanıcıda Claude Code kurulu değilse ilk soruda olacak şey) ada yalnızca "… bulunamadı. Ajanı değiştirin ya da kurun." yazıyordu; nereden değiştirileceği yoktu.
+- **Düzeltme:** Ana süreç bu hatayı `NO_AGENT` koduyla döndürür; ada mesajın altına **Ajanı seç** düğmesi koyar, Ayarlar › Ajanlar & modeller sayfasını açar. Metin: "… bulunamadı. Başka bir ajan seçin ya da kurun."
+- **Test:** Canlı uygulamada (CDP) ajan geçici olarak kurulu olmayan Gemini CLI'ye çevrildi: mesaj + "Ajanı seç" düğmesi göründü, tıklayınca Ayarlar Ajanlar sayfasında açıldı. Ayarlar eski haline döndürüldü (Claude Code · Haiku, ekran görüntüsü açık); başarısız gönderim geçmişe yazılmıyor. `node --check` ✓, paketlendi, normal açılış, günlükte hata yok, port kapalı.

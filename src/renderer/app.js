@@ -260,6 +260,13 @@
     n.classList.toggle('interrupted', !!m.interrupted);
     if (!m.text && m.error) {
       n.textContent = m.error;
+      if (m.errorAction) {
+        const b = document.createElement('button');
+        b.className = 'pill-btn err-action';
+        b.textContent = m.errorAction.label;
+        b.addEventListener('click', m.errorAction.run);
+        n.append(document.createElement('br'), b);
+      }
       return;
     }
     if (!m.text && m.streaming) {
@@ -396,6 +403,8 @@
       const last = S.messages[S.messages.length - 1];
       last.streaming = false;
       last.error = (res && res.error) || 'Gönderilemedi.';
+      // A dead end otherwise: offer the way out right in the message.
+      if (res && res.code === 'NO_AGENT') last.errorAction = { label: 'Ajanı seç', run: () => openSettings('agents') };
       S.busy = false;
       renderMessages();
     }
