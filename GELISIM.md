@@ -156,3 +156,10 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** "Bu sayfadaki Stajyer, kurallarla cevap veren bir demo" / "kurallarla cevap veren küçük bir demoyum". Hakkında kutusunun başlığı gövdeyle bütünleşik (beyaz, çizgisiz).
 - **Test:** tsc + build temiz; `keys` senaryosu ✓; hakkında kutusu görüntüsü; tur baştan sona.
 - **Test aracı:** Electron'un HTTP önbelleği bir kez eski CSS'i verdi (değişiklik görünmüyordu). `shot-tour.js` ve `shot-site.js` artık her açılışta önbelleği temizliyor; doğrulama hep son derlemeye karşı.
+
+### U8. Uygulamanın koyu yüzeylerinde beyaz kaydırma çubukları (UI)
+- **Sorun:** Adanın Geçmiş listesinde (ve uzun cevaplarda) koyu panelin içinde beyaz bir kaydırma çubuğu çıkıyordu; sitede 16. turda düzeltilen kusurun uygulamadaki karşılığı.
+- **Düzeltme:** Ortak `tokens.css` içinde `:root { color-scheme: dark }`: ada, Ayarlar, menü çubuğu paneli, tanıtım ve imleç penceresi koyu kaydırma çubuğu ve form denetimleri kullanır.
+- **Test:** Canlı uygulamada (CDP) `colorScheme` = dark, Geçmiş görünümünde kaydırma çubuğu koyu. Paketlendi, normal açılışla yeniden başlatıldı, günlükte hata yok, port kapalı.
+- **Ayrıca ölçüldü, sorun yok:** Boşta işlemci ~%0 (ana süreç, yardımcılar, tuş/izleme yardımcıları); hızlı cevap için önceden ısıtılan Claude süreci ~240 MB bellek tutuyor (bilinçli).
+- **Not:** Canlı sayfada `location.reload()` bazen eski dosyayı kullanıyor; doğrulama için uygulamayı yeniden başlatmak gerekiyor.
