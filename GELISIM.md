@@ -1,8 +1,8 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 56 site + 46 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık: 58 site + 47 uygulama turu; son turlar çoğunlukla kontrol)
 
-**Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
+**Senden önce gereken (pazarlamadan önce):** (1) GitHub ve indirme bağlantıları hâlâ yer tutucu; (2) paylaşım önizlemesi (OG görseli) ve dil başına başlık yok; (3) uygulama simgesi Electron'un atomu ve kurulu kabuk "45.6.1" sürümünde, yeniden üretilmesi izinleri bir kez sıfırlar. Üçü de aşağıda "Sana sorulacaklar"da.
 
 **En önemli düzeltmeler**
 - **Uygulama · Dağıtım:** Paketleme betiği artık doğru sürümü (0.1.0) yazıyor; simge ve kabuğu yeniden üretme sana soruldu (U39).
@@ -17,7 +17,7 @@
 - **Site · Gerçekçilik:** Uzun sorular balona sarılıyor (53); Demo Ayarlar aynı kısayolu iki işe vermiyor (51); Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Ana indirme düğmesi ve tüm küçük yazılar AA kontrastında, testi var (46–48); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
-**Test komutları:** `npm run test:site` (15 kontrol: 9 dilde metin, site verisi engelli tarayıcı, kontrast ve 404 dahil; tur 50’de 15/15), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
+**Test komutları:** `npm run test:site` (15 kontrol: tur, çipler, klavye, arama, durdurma, Control, hareketi azalt, telefon, 9 dilde metin, site verisi engelli tarayıcı, kontrast, 404) — tur 58'de 15/15; `npm run test:bridge` ve `npm run test:stt` tur 58'de geçti; `npm run test:interrupt` U16'da 8/8 + 3/3 (Durdur akışının dosyaları o zamandan beri değişmedi).
 
 **Temizlik:** Testlerden kalan sohbetler Stajyer geçmişinden ve Claude Code/Codex/Antigravity depolarından silindi (OpenCode'da 1 kısa test oturumu kaldı). Uygulama normal açılışla çalışıyor, hata ayıklama portu kapalı.
 
@@ -596,3 +596,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 
 ### U47. Kontrol turu: son uygulama değişikliklerinin görsel yan etkisi yok (uygulama)
 - U46'dan sonra yakın tarihli Ayarlar değişiklikleri ekran görüntüsüyle kontrol edildi: U43'ün ikinci adımı (kırmızı "Emin misin? Sil") "Etkin yap" ile yan yana sığıyor, karışmıyor ✓; U42'nin özel ajan durum satırı ("Gemini: komut bulunamadı") kutunun altında, kartın içinde ✓. U44 (geçmişte iki adımlı silme) U44'te canlı doğrulanmıştı.
+
+### 58. Sağlık kontrolü ve özet güncellemesi (site + uygulama)
+- `npm run test:site` 15/15, `test:bridge` ✓, `test:stt` ✓; çalışma ağacı temiz.
+- Sabah özetinin başı güncellendi: tur sayıları, pazarlamadan önce senin kararını bekleyen üç madde (bağlantılar, paylaşım önizlemesi, uygulama simgesi/kabuk) ve her testin en son ne zaman geçtiği.
+- Son turlarda (49, 52, 54, 55, 57, U47) yeni sorun çıkmadı; bundan sonra turlar daha seyrek.
