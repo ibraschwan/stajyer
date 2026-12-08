@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 49 site + 39 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 50 site + 39 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -12,12 +12,12 @@
 - **Uygulama · Ayarlar:** Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
-- **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
+- **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); "Hakkında" kutusu büyütülmüyor (45); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Ana indirme düğmesi ve tüm küçük yazılar AA kontrastında, testi var (46–48); Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
-**Test komutları:** `npm run test:site` (14 kontrol: 9 dilde metin, site verisi engelli tarayıcı ve kontrast dahil; tur 47’de 14/14), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
+**Test komutları:** `npm run test:site` (15 kontrol: 9 dilde metin, site verisi engelli tarayıcı, kontrast ve 404 dahil; tur 50’de 15/15), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
 
 **Temizlik:** Testlerden kalan sohbetler Stajyer geçmişinden ve Claude Code/Codex/Antigravity depolarından silindi (OpenCode'da 1 kısa test oturumu kaldı). Uygulama normal açılışla çalışıyor, hata ayıklama portu kapalı.
 
@@ -518,3 +518,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Kabuk Electron.app kopyalanarak üretiliyor ve `Info.plist`'teki sürüm (CFBundleShortVersionString / CFBundleVersion) Electron'unki kalıyordu: Finder'da "Bilgi Al", macOS izin pencereleri ve sistem listelerinde "45.6.1". (Uygulama içindeki "Hakkında" doğru: 0.1.0.)
 - **Düzeltme:** `scripts/package-mac.sh` sürümü `package.json`'dan okuyup `Info.plist`'e ve kabuğun `package.json`'ına yazıyor.
 - **Test:** `bash -n` ✓; kurulum adımı çıkarılmış bir deneme kopyasıyla `dist/` içinde kabuk üretildi: CFBundleShortVersionString/CFBundleVersion 0.1.0, imza geçerli ✓. **Kurulu kabuk yeniden üretilmedi**: imza değişince macOS ekran/mikrofon/giriş izleme izinlerini sıfırlar; bu karar sende ("Sana sorulacaklar").
+
+### 50. 404 sayfası Türkçe olmayan ziyaretçiye 1,5 sn boş görünüyordu (42. turun yan etkisi, düzeltildi)
+- **Sorun:** 42. turda eklenen "dil yüklenene kadar sayfayı gizle" betiği ortak sayfa düzeninde olduğu için 404 sayfasında da çalışıyordu. 404 sayfasında gizlemeyi kaldıracak dil sağlayıcısı yok; dili Türkçe olmayan ziyaretçi, yanlış yazılmış/eski bir paylaşım bağlantısıyla geldiğinde 1,5 sn'lik güvenlik süresi dolana kadar boş bir sayfa görüyordu (1,2 sn'deki ekran görüntüsü bomboştu). Kontrast denetimi gizli öğeleri atladığı için "all pass" demişti; yakalayan ekran görüntüsü oldu. (Yerel `python http.server` bilinmeyen adreslerde kendi "Error response" sayfasını döndürdüğü için ölçüm `/404.html` üzerinden yapıldı; gerçek barındırıcılar `404.html`'i kullanır.)
+- **Düzeltme:** Betik yalnızca ana sayfada (`/` ya da `/index.html`) çalışıyor.
+- **Test:** build temiz; Almanca kayıtlı ziyaretçi: 404 sayfası 300 ms'de görünür, başlık yerinde ✓; ana sayfa yine doğrudan Almanca açılıyor (69 ms) ✓. Kalıcı: `scripts/check-404.js` → `npm run test:site` 15. kontrol. `npm run test:site` 15/15.

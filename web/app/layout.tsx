@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#060a1c', width: 'device-width', initialScale: 1 };
 
-const PENDING = `try{var d=document.documentElement,s=localStorage.getItem('stajyer.lang'),k=['tr','en','pt','es','de','fr','it','ja','zh'],l=s&&k.indexOf(s)>=0?s:null;if(!l){var n=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<n.length&&!l;i++)for(var j=0;j<k.length;j++)if(String(n[i]).toLowerCase().indexOf(k[j])===0){l=k[j];break}}if((l||'en')!=='tr'){d.setAttribute('data-lang-pending','');setTimeout(function(){d.removeAttribute('data-lang-pending')},1500)}}catch(e){}`;
+const PENDING = `try{if(!/^\\/(index\\.html)?$/.test(location.pathname))throw 0;var d=document.documentElement,s=localStorage.getItem('stajyer.lang'),k=['tr','en','pt','es','de','fr','it','ja','zh'],l=s&&k.indexOf(s)>=0?s:null;if(!l){var n=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<n.length&&!l;i++)for(var j=0;j<k.length;j++)if(String(n[i]).toLowerCase().indexOf(k[j])===0){l=k[j];break}}if((l||'en')!=='tr'){d.setAttribute('data-lang-pending','');setTimeout(function(){d.removeAttribute('data-lang-pending')},1500)}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -29,7 +29,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* The page is pre-rendered in Turkish. A visitor who'll get another language would see it
             for ~50–250 ms before their strings load; keep the page hidden until then (the same
-            choice LangProvider makes; 1.5 s safety net; without JS nothing is hidden). */}
+            choice LangProvider makes; 1.5 s safety net; without JS nothing is hidden). Home page only: the
+            404 page has no LangProvider to reveal it, and stayed blank for 1.5 s. */}
         <script dangerouslySetInnerHTML={{ __html: PENDING }} />
       </head>
       <body>{children}</body>
