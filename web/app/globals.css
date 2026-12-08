@@ -805,6 +805,11 @@ kbd {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* Older lines scroll away under a soft fade instead of being sliced in half under the header;
+     the padding keeps the first line clear of the fade before anything has scrolled. */
+  padding-top: 12px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12px);
 }
 .mt-foot {
   flex: none;
@@ -814,7 +819,7 @@ kbd {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 0 10px;
+  padding: 6px 0 2px; /* the lines below add their own 12 px (under the fade) */
   font-size: 15px;
 }
 .mt-live {
