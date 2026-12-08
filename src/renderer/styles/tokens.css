@@ -31,7 +31,7 @@
   --blue-500: #3d7bf7;
   --blue-600: #2f6bf5;
   --blue-700: #2459d6;
-  --grad-primary: linear-gradient(180deg, #5b8efb 0%, #2f6bf5 100%);
+  --grad-primary: linear-gradient(180deg, #3570ee 0%, #2563e6 100%); /* white text 4.8:1 mid-button, same as stajyer.app (was 3.1–3.8:1) */
   --grad-listening: linear-gradient(180deg, #7fa6fb 0%, #5a86f3 100%);
   --grad-session: radial-gradient(120% 90% at 20% 0%, rgba(76, 86, 98, 0.55) 0%, rgba(14, 24, 44, 0) 60%),
     linear-gradient(180deg, #1b2a3a 0%, #0f1a33 100%);

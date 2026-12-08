@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 48 site + 37 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 48 site + 38 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -8,7 +8,7 @@
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
-- **Uygulama · Ayarlar:** Bölüm başlıkları, panelin ve adanın küçük yazıları AA kontrastında (U36–U37); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Ayarlar:** Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -501,3 +501,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Kontrast ölçümü pencerelere ve telefon sayfasına yayıldı. Gerçek düşükler: **mavi gradyan düğmelerde beyaz yazı** (ana "Download for macOS", Tablolar'daki "Share"; gradyan #5b8efb→#2f6bf5): üstte 3,1, ortada 3,8:1 (14,5 px yazı için 4,5 gerekir). Ayrıca "Open source · macOS" hapı ve Tablolar'daki seçili satır (açık mavi zeminde mavi yazı) 4,16; toplantı dökümündeki saatler 3,82; toplantı notlarındaki küçük başlıklar ("You could say") 4,32. (Ölçüm aracı gradyan zemini görmediği için düğmeler önce yanıltıcı 1,0 çıktı; gradyan uçları ayrıca hesaplandı.)
 - **Düzeltme:** `--grad` #3570ee→#2563e6 (ortada 4,84, en açık uçta 4,46; aynı mavi ton). Açık mavi zemin üstündeki mavi yazı #2560e0 (4,94); döküm saatleri %40 → %55, not başlıkları %45 → %58 beyaz.
 - **Test:** build temiz; yeniden ölçüm: Toplantı "all pass", hap ve seçili satır geçiyor; düğme görüntüsü (hâlâ canlı mavi). `npm run test:site` 14/14.
+
+### U38. Uygulamanın mavi birincil düğmeleri de AA kontrastının altındaydı (erişilebilirlik)
+- **Sorun:** Sitedeki 48. turun karşılığı: uygulama da aynı gradyanı kullanıyordu (`--grad-primary` #5b8efb→#2f6bf5); tanıtımın "Başlayalım / Devam / Bitir", "İzin ver" ve adadaki birincil düğmelerde beyaz yazı 3,1–3,8:1.
+- **Düzeltme:** `--grad-primary` #3570ee→#2563e6, sitedekiyle aynı (yazının ortasında 4,84:1). Site ve uygulama artık aynı mavi. Ayarlar'daki macOS sistem mavisine (#0a84ff) dokunulmadı.
+- **Test:** Tanıtımda hesaplanan arka plan yeni gradyan ✓, "İzin ver" düğmesi görüntüsü ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
