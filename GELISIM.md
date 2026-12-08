@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 43 site + 32 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 43 site + 33 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -8,7 +8,7 @@
 - **Uygulama · Hata ve gizlilik:** Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
-- **Uygulama · Ayarlar:** Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Ayarlar:** Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
@@ -446,3 +446,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Kontrol:** U32'deki "null" hatasının sitedeki karşılığı arandı: 9 dilde masaüstü, tüm pencereler, Ayarlar'ın 11 sayfası, panelin 6 sekmesi, Apple menüsü ve ada açıkken görünen bütün metin (title/aria-label/placeholder dahil) tarandı. "undefined/null/NaN/[object" yok; Türkçe olmayan 8 dilde Türkçe kalıntı (ğ/ş/ı/İ) yok.
 - **Ekleme:** `scripts/check-text.js` ve `npm run test:site`'a 12. kontrol: "text: no null/undefined, no Turkish in the other 8 languages". Yeni bir çeviri ya da arayüz değişikliği Türkçe metin sızdırırsa ya da boş değer yazdırırsa test düşer.
 - **Test:** `npm run test:site` 12/12. Ters deneme: Türkçe denetimi Türkçe sayfaya da uygulanınca ("Yardım", "Stajyer Ayarları", "İndir"…) yakalıyor, yani test gerçekten bakıyor.
+
+### U33. Ajan kurulu değilken Ayarlar "Claude Code · Haiku" gösteriyordu (UX)
+- **Kontrol:** "Yeni Mac" senaryosu (U32) Ayarlar'a da uygulandı: `scripts/shot-app.js` artık Genel / Ajanlar / Gizlilik sayfalarını ajan ve sohbet yokken de çekiyor (`app-settings-*-noagent.png`). Ajanlar sayfası ("Claude Code (kurulu değil)", hepsi "Yok") ve hazırlık kartı ("Eksik: … Claude Code") doğru; Gizlilik "0 sohbet kayıtlı" diyor.
+- **Sorun:** Kenar çubuğundaki "Stajyer" satırı ve Genel → "Ajan ve model" kurulu olmayan ajan için de "Claude Code · Haiku" yazıyordu; her şey hazırmış gibi görünüyordu.
+- **Düzeltme:** Seçili ajan kurulu değilse ikisi de "Claude Code bulunamadı" der; kuruluysa eskisi gibi "Claude Code · Haiku".
+- **Test:** `node --check` ✓; iki durum çekildi (yeni Mac: "bulunamadı"; normal: "Claude Code · Haiku") ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.

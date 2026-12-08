@@ -277,6 +277,8 @@
     const a = currentAgent();
     const m = S.models.find((x) => x.id === currentModelId());
     const model = m ? m.name : currentModelId() || 'varsayılan model';
+    // An agent that isn't installed has no model to speak of: say it's missing (General page, sidebar).
+    if (a && !a.available) return `${a.name} bulunamadı`;
     return `${a ? a.name : 'Ajan yok'} · ${model}`;
   }
 

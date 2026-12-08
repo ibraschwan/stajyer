@@ -53,7 +53,7 @@ window.stajyer = {
   agents: { list: async () => ({ agents, current: 'claude', models }), switch: async () => ({ agents, current: 'claude', models }), onModels: on('models') },
   audio: { rescan: async () => status, onStatus: on('stt') },
   ui: new Proxy({}, { get: (_t, k) => (String(k).startsWith('on') ? on(k) : async () => {}) }),
-  app: { info: async () => ({ version: '0.1.0', electron: process.versions.electron, macos: '26.0', arch: 'arm64', dataDir: '~/Library/Application Support/Stajyer', chats: 42 }) },
+  app: { info: async () => ({ version: '0.1.0', electron: process.versions.electron, macos: '26.0', arch: 'arm64', dataDir: '~/Library/Application Support/Stajyer', chats: scenario === 'noagent' ? 0 : 42 }) },
   tray: {
     state: async () => ({
       settings,

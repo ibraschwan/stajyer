@@ -53,6 +53,16 @@ app.whenReady().then(async () => {
   await wait(250);
   await save(w, 'app-settings-min.png');
 
+  // A fresh Mac (no agent installed, no chats): the pages whose empty states matter.
+  const n = makeWin(900, 640);
+  await n.loadFile(path.join(R, 'prefs.html'), { query: { scenario: 'noagent' } });
+  await wait(600);
+  for (const p of ['general', 'agents', 'privacy']) {
+    await js(n, `window.__prefs.go(${JSON.stringify(p)})`);
+    await wait(200);
+    await save(n, `app-settings-${p}-noagent.png`);
+  }
+
   for (const scenario of ['', 'listening', 'noagent']) {
     const t = makeWin(340, 600);
     await t.loadFile(path.join(R, 'tray.html'), { query: { scenario } });
