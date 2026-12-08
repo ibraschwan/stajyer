@@ -246,3 +246,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Neden:** Gece boyunca 10'dan fazla ayrı senaryo birikti; her turda hepsini elle çalıştırmak yavaş ve atlamaya açık.
 - **Ne:** `scripts/test-site.sh` (+ `check-reduced-motion.js`, `check-mobile.js`): tsc, tur baştan sona (TR), öneri düğmeleri (TR/EN/DE), klavye (⌘⏎ / yaz+Enter / Esc), Ayarlar araması, turu yarıda durdurma, Control dokunuşu, "hareketi azalt", telefon taşması. Her biri PASS/FAIL; bir şey kalırsa çıkış kodu 1.
 - **Sonuç:** 11/11 PASS. Ayrıca öneri düğmeleri 9 dilin hepsinde (es, fr, it, ja, zh dahil) 4/4 hedefi buluyor.
+
+### U16. Cevap akarken yazılan ek soru Enter'la gönderilmiyordu (UX)
+- **Kontrol:** ACP köprüsünde (Antigravity/OpenCode) U15'teki zamanlayıcı yarışı yok: tur `session/prompt` yanıtıyla kapanıyor.
+- **Sorun:** Cevap akarken kullanıcı ek bir soru yazıp Enter'a basınca Enter yalnızca mevcut cevabı durduruyordu; yazılan soru gönderilmeden kutuda kalıyordu. Kullanıcı hem cevabı kaybediyor hem sorusu gitmiyordu.
+- **Düzeltme:** Kutuda yazı varken Enter: mevcut cevabı durdurur, tur kapanır kapanmaz ek soruyu gönderir (⌘⏎ ise ekranla). Kutu boşken Enter ve Durdur düğmesi eskisi gibi yalnızca durdurur.
+- **Test:** Canlı uygulamada (CDP): uzun hikâye akarken ek soru + Enter → ilk cevap `interrupted`, ek soru gönderildi, cevap "Tamam", kutu boş. U15 düzeltmesi sayesinde ek soru güvenilir. Ayar (ekran görüntüsü) geri açıldı; test sohbeti Stajyer geçmişinden ve `~/.claude/projects`'ten silindi. Paketlendi, normal açılış, günlükte hata yok, port kapalı.

@@ -352,11 +352,13 @@
       S.busy = false;
       S.statusLabel = null;
       renderMessages();
+      flushFollowUp();
     } else if (ev.type === 'error') {
       last.streaming = false;
       last.error = ev.message;
       S.busy = false;
       renderMessages();
+      flushFollowUp();
     }
   });
 
@@ -418,12 +420,27 @@
     refresh();
   }
   el.input.addEventListener('input', autosize);
+  // Enter with a follow-up typed while an answer is still coming: stop it, then send the
+  // follow-up as soon as the turn has wound down (it used to stop the answer and drop the question).
+  let pendingFollowUp = null;
   el.input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
-      send({ withScreen: e.metaKey || e.ctrlKey ? true : undefined });
+      const opts = { withScreen: e.metaKey || e.ctrlKey ? true : undefined };
+      if (S.busy && el.input.value.trim()) {
+        pendingFollowUp = opts;
+        stajyer.chat.stop();
+        return;
+      }
+      send(opts);
     }
   });
+  function flushFollowUp() {
+    if (!pendingFollowUp || S.busy) return;
+    const opts = pendingFollowUp;
+    pendingFollowUp = null;
+    if (el.input.value.trim()) setTimeout(() => send(opts), 0);
+  }
   el.send.addEventListener('click', () => send());
 
   document.addEventListener('keydown', (e) => {
