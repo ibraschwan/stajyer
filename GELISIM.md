@@ -287,3 +287,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Tanıtım penceresinde bu koruma yoktu: üstüne bir dosya sürüklenip bırakılırsa (Electron varsayılanı) pencere o dosyaya gidiyor, tanıtım kayboluyordu.
 - **Düzeltme:** Tanıtım penceresi de sayfa değişimini engeller; olası bağlantılar tarayıcıda açılır.
 - **Test:** Canlı uygulamada (CDP) tanıtım sayfasından başka bir dosyaya gitme denemesi → pencere `onboarding.html`'de kaldı. Tanıtım adımı eski haline (0); `node --check` ✓, paketlendi, normal açılış, günlükte hata yok, port kapalı.
+
+### 29. Yanlış yazılmış adres stilsiz İngilizce 404 gösteriyordu (UX / pazarlama)
+- **Sorun:** stajyer.app/yanlis gibi bir adres (paylaşılan linklerde olur) Next.js'in varsayılan, stilsiz "404: This page could not be found." sayfasını gösteriyordu.
+- **Düzeltme:** Markaya uygun 404 (`app/not-found.tsx`): ada hapı, "Bu sayfa yok." + İngilizce satır, ana sayfaya düğme. Statik çıktıda `404.html` olarak üretilir (barındırma servisleri bunu otomatik kullanır).
+- **Test:** tsc + build temiz; 404 sayfası masaüstü (1280) ve telefon (375) görüntüleri; `npm run test:site` 11/11.
