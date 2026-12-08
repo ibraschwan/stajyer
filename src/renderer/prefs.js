@@ -831,7 +831,12 @@
               row({
                 icon: ['wave', C.red],
                 title: 'Whisper',
-                desc: stt.scanning ? 'Taranıyor…' : stt.available ? stt.runtime || stt.label : 'MLX Whisper (pip install mlx-whisper) ya da whisper.cpp (brew install whisper-cpp) ve bir model kuruluysa otomatik bulunur.',
+                desc: stt.scanning
+                  ? 'Taranıyor…'
+                  : stt.available
+                    ? // The runtime path on one line, home as "~" (it used to break mid-word: "stt-" / "env/bin/python").
+                      h('span', { class: 'path', title: stt.runtime || stt.label }, String(stt.runtime || stt.label).replace(/^\/Users\/[^/]+/, '~'))
+                    : 'MLX Whisper (pip install mlx-whisper) ya da whisper.cpp (brew install whisper-cpp) ve bir model kuruluysa otomatik bulunur.',
                 ctrl: [
                   stt.scanning
                     ? statusText('warn', 'Taranıyor')

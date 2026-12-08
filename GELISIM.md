@@ -7,7 +7,7 @@
 **En önemli düzeltmeler**
 - **Uygulama · Durdur hatası (U15):** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu (yedek zamanlayıcı yeni turu öldürüyordu). Düzeltildi, test artık hatayı yakalıyor.
 - **Uygulama · Gizlilik (U4):** Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar temizlendi.
-- **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); ajan listesi sitedeki gibi renkli rozetli (U21); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); ajan listesi sitedeki gibi renkli rozetli (U21); Whisper yolu tek satır, ev klasörü "~" (U22); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları artık Türkçe gelmiyor (30), Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı örtmüyor (6), "Tamam ✓" ortada ve pencereye binmiyor (32), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün (16–17).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
@@ -322,3 +322,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Adımlar bitince çıkan yeşil "Tamam ✓ / Tüm adımlar tamam ✓" hapı yatayda yarım genişliği kadar sağa kaymıştı: motion'ın `y` animasyonu `transform`'u yönettiği için CSS'teki `translateX(-50%)` siliniyordu (1920×1080 ve 1440×900'de ölçüldü: hapın sol kenarı ekranın ortasındaydı). Ayrıca dikeyde pencerelerin alt kenarının üstüne biniyordu.
 - **Düzeltme:** Ortalama `transform` yerine ayrı `translate` özelliğiyle (demo şeridiyle aynı yöntem). Hap, pencerelerin alt sınırı (alttan 175 px) ile demo şeridinin üstü arasına sığacak şekilde konumlandı ve biraz inceltildi.
 - **Test:** tsc + build temiz; turda ölçüm: hap merkezi 720 / 1440 ✓, pencereyle ve şeritle çakışmıyor; ekran görüntüsü. `npm run test:site` 11/11.
+
+### U22. Toplantı ayarlarında Whisper yolu kelimenin ortasından bölünüyordu (UI / okunabilirlik)
+- **Sorun:** "Toplantı & transkript → Whisper" satırında Python yolu tam haliyle ve iki satıra bölünerek gösteriliyordu: "/Users/…/.stajyer/stt-" / "env/bin/python". Hem kullanıcının ev klasörü adını açıkça gösteriyordu (ekran görüntüsü paylaşılırsa), hem de satırı gereksiz yere uzatıyordu.
+- **Düzeltme:** Yol `~/.stajyer/stt-env/bin/python` olarak, tek satırda, eş aralıklı yazıyla; sığmazsa "…" ile kısalır, tamamı imleç üstünde görünür.
+- **Test:** `node --check` ✓; `scripts/shot-app.js` toplantı sayfası görüntüsü: tek satır ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.

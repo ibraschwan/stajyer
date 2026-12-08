@@ -953,3 +953,12 @@ html.opaque .sidebar {
   letter-spacing: 0.04em;
   margin: 0 0 7px 2px;
 }
+
+.row-desc .path {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.95em;
+}
