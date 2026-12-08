@@ -10,7 +10,7 @@ import { GITHUB_URL } from './links';
 export { GITHUB_URL, RELEASES_URL } from './links';
 // ---------------------------------------------------------------- wallpaper (our own: midnight blue, luminous waves)
 
-export function Wallpaper() {
+export function Wallpaper({ onPress }: { onPress?: () => void }) {
   const waves = [
     { d: 'M-100 520 C 300 380, 620 640, 980 500 S 1700 300, 2100 460', w: 2.2, o: 0.55, dur: 28 },
     { d: 'M-100 600 C 360 470, 700 720, 1060 580 S 1720 380, 2100 540', w: 1.4, o: 0.35, dur: 34 },
@@ -19,7 +19,7 @@ export function Wallpaper() {
     { d: 'M-100 430 C 260 320, 640 520, 1000 410 S 1680 230, 2100 360', w: 1, o: 0.22, dur: 52 },
   ];
   return (
-    <div className="wallpaper" aria-hidden>
+    <div className="wallpaper" aria-hidden onPointerDown={onPress}>
       <svg viewBox="0 0 2000 1200" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="wp-a" cx="22%" cy="18%" r="60%">

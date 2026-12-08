@@ -228,3 +228,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** "İstediğin zaman değiştirebilirsin: menü çubuğundaki Stajyer simgesinden, adanın ızgara menüsünden ya da Ayarlar › Ajanlar & modeller'den."
 - **Test:** Canlı uygulamada (CDP) tanıtımın 2. adımı: metin 2 satır, 401 px'te bitiyor, düğmeler 475'te (çakışma yok); ekran görüntüsü. Tanıtım adımı eski haline (0) döndürüldü; normal açılış, günlükte hata yok, port kapalı.
 - **Ayrıca kontrol edildi, sorun yok:** Panel Esc ile kapanıyor; Ayarlar'da genel odak halkası var, ada/panel düğmeleri varsayılan odak halkasını kullanıyor; Ayarlar en küçük boyutta düzgün.
+
+### 25. Açık ada dışarı tıklayınca kapanmıyordu (UX)
+- **Sorun:** Ada açıkken masaüstünün boş yerine tıklamak hiçbir şey yapmıyordu; açık ada menü çubuğundaki bazı menüleri örtmeye devam ediyordu. Web'de ziyaretçi dışarı tıklayınca açılır katmanın kapanmasını bekler.
+- **Düzeltme:** Duvar kâğıdına (boş masaüstüne) tıklamak adayı küçültür. Pencerelere tıklamak küçültmez; rehberli adımlarda cevap metni görünür kalır.
+- **Test:** tsc + build temiz; gerçek fare olaylarıyla: ada açık → boş masaüstüne tık → kapandı ✓; Tablolar penceresine tık → açık kaldı ✓. Tur baştan sona, öneriler 4/4.

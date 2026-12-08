@@ -539,7 +539,8 @@ export function Desktop() {
   return (
     <DemoCtx.Provider value={demo}>
       <div className="desktop-root">
-        <Wallpaper />
+        {/* A click on the empty desktop folds the island, like clicking outside any popover. */}
+        <Wallpaper onPress={() => setIslandOpen(false)} />
         <MenuBar menus={menus} meetingLive={meetingLive} setMeetingLive={setMeetingLive} />
         <Island
           open={islandOpen}
