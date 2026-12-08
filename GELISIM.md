@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 43 site + 33 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 44 site + 33 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -9,13 +9,14 @@
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
 - **Uygulama · Ayarlar:** Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
 - **Site · İlk izlenim:** Tur ürün tanımıyla açılıyor (12) ve dağınık bitmiyor (15); demo ada "ücretsiz mi / Windows?" sorularını SSS cevabıyla yanıtlıyor (37, istemezsen geri alınır); telefonda indirme düğmesi ilk ekranda (19); açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
-**Test komutları:** `npm run test:site` (12 kontrol; tur 43'te 12/12, 9 dilde metin denetimi dahil), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
+**Test komutları:** `npm run test:site` (13 kontrol: 9 dilde metin denetimi ve site verisi engelli tarayıcı dahil), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
 
 **Temizlik:** Testlerden kalan sohbetler Stajyer geçmişinden ve Claude Code/Codex/Antigravity depolarından silindi (OpenCode'da 1 kısa test oturumu kaldı). Uygulama normal açılışla çalışıyor, hata ayıklama portu kapalı.
 
@@ -452,3 +453,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Kenar çubuğundaki "Stajyer" satırı ve Genel → "Ajan ve model" kurulu olmayan ajan için de "Claude Code · Haiku" yazıyordu; her şey hazırmış gibi görünüyordu.
 - **Düzeltme:** Seçili ajan kurulu değilse ikisi de "Claude Code bulunamadı" der; kuruluysa eskisi gibi "Claude Code · Haiku".
 - **Test:** `node --check` ✓; iki durum çekildi (yeni Mac: "bulunamadı"; normal: "Claude Code · Haiku") ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 44. Site verisini engelleyen tarayıcılarda site hiç açılmıyordu (kritik hata)
+- **Sorun:** `localStorage` / `sessionStorage`, tarayıcı site verisini engellediğinde (Firefox'ta "tüm çerezleri engelle", Brave/kurumsal politikalar) erişimde `SecurityError` fırlatır. Dil seçimi ve tur kaydı bunlara korumasız erişiyordu; React ağacı çöküyor, ziyaretçi yalnızca "This page couldn't load · Reload / Back" görüyordu (masaüstünde ölçüldü: ada yok, 1 yakalanmamış hata).
+- **Düzeltme:** `web/lib/storage.ts`: hiç hata fırlatmayan `readStore` / `writeStore`; dil (i18n) ve tur kaydı (Desktop) bunları kullanıyor. Depolama yoksa tercih kaydedilmez, site normal çalışır. (`<head>`'deki dil betiği zaten try/catch içindeydi.)
+- **Test:** tsc + build temiz; depolama engelli simülasyonu (erişimde hata fırlatan preload): masaüstünde ada ve tur var, 0 hata; telefonda sayfa açık, 0 hata ✓. Kalıcı kontrol: `scripts/check-nostorage.js` → `npm run test:site` 13. kontrol. `npm run test:site` 12/12 (ekleme öncesi) + yeni kontrol ✓.

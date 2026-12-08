@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { readStore, writeStore } from './storage';
 import { LANGS, loadLang, strings, TR, type Lang, type Strings } from './strings';
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: Strings };
@@ -15,7 +16,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     loadLang(l).then(() => setLangRaw(l)).catch(() => setLangRaw('en'));
   }, []);
   useEffect(() => {
-    const saved = localStorage.getItem('stajyer.lang');
+    const saved = readStore('local', 'stajyer.lang');
     const known = LANGS.find((l) => l.id === saved);
     if (known) return setLangState(known.id);
     const nav = (navigator.languages?.length ? navigator.languages : [navigator.language]).map((l) => l.toLowerCase());
@@ -39,7 +40,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   const setLang = useCallback(
     (l: Lang) => {
       setLangState(l);
-      localStorage.setItem('stajyer.lang', l);
+      writeStore('local', 'stajyer.lang', l);
     },
     [setLangState],
   );

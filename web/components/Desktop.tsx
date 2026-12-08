@@ -1,5 +1,6 @@
 'use client';
 
+import { readStore, writeStore } from '@/lib/storage';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type AppId, type Reply, type Step, suggestions, think } from '@/lib/brain';
@@ -401,11 +402,11 @@ export function Desktop() {
   useEffect(() => {
     if (!wins || window.innerWidth <= 820) return; // phones get the plain page
     // Returning in this tab, or asked the OS for less motion: offer the tour instead of playing it.
-    if (sessionStorage.getItem('stajyer.toured') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (readStore('session', 'stajyer.toured') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const id = setTimeout(() => setNotif('start'), 900);
       return () => clearTimeout(id);
     }
-    sessionStorage.setItem('stajyer.toured', '1');
+    writeStore('session', 'stajyer.toured', '1');
     const id = setTimeout(playTour, 1400);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -19,4 +19,5 @@ check "Control tap hides/shows, Control+click doesn't" "$(t 60 $E scripts/shot-t
 check "reduced motion: no autoplay" "$(REDUCE=1 t 30 $E scripts/check-reduced-motion.js | grep -c '"tourPlaying":false')" 1
 check "phone page: no horizontal overflow (360 px)" "$(t 30 $E scripts/check-mobile.js | grep -c '"overflow":\[\]')" 1
 check "text: no null/undefined, no Turkish in the other 8 languages" "$(t 200 $E scripts/check-text.js | grep -c ' clean$')" 9
+check "loads when the browser blocks site data (storage throws)" "$(t 30 $E scripts/check-nostorage.js | grep -c '"island":true,"errors":0')" 1
 exit $fail
