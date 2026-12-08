@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 42 site + 32 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 43 site + 32 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -15,7 +15,7 @@
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3); ada hedefi örtünce küçülüyor (5); etiketler bir sonraki adımı ve adanın cevabını örtmüyor (6, 35); "Tamam ✓" ortada (32); pencereler adanın altında açılıyor (10–11); toplantı dökümü düzgün ve eski satırlar solarak kayıyor (16–17, 33).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22); adsız düğme kalmadı (34); "Hareketi azalt"ta otomatik tur yok, animasyonlar sakin (23–24).
 
-**Test komutları:** `npm run test:site` (11 kontrol; son tur 37'de 11/11), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
+**Test komutları:** `npm run test:site` (12 kontrol; tur 43'te 12/12, 9 dilde metin denetimi dahil), `npm run test:bridge` ve `npm run test:stt` (U23'te geçti), `npm run test:interrupt` (U16'da 8/8 + 3/3; sonra ilgili kod değişmedi).
 
 **Temizlik:** Testlerden kalan sohbetler Stajyer geçmişinden ve Claude Code/Codex/Antigravity depolarından silindi (OpenCode'da 1 kısa test oturumu kaldı). Uygulama normal açılışla çalışıyor, hata ayıklama portu kapalı.
 
@@ -441,3 +441,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Panelde "Son sohbetler" kartı, sohbet yokken `null` olarak hesaplanıyordu; `panel.replaceChildren(...)` bunu metin olarak ekleyip mod/ajan kartının altına çıplak bir "null" yazıyordu. Uygulamayı ilk açan herkes (hiç sohbeti yokken) bunu görüyordu; mevcut ekran görüntüleri sahte geçmişle çekildiği için fark edilmemişti.
 - **Düzeltme:** Panel parçaları `filter(Boolean)` ile süzülüp ekleniyor. `scripts/shot-app.js`'e "noagent" senaryosu eklendi (ajan yok, sohbet yok: yeni bir Mac); bundan sonra her çekimde bu durum da görülüyor.
 - **Test:** `node --check` ✓; "noagent" paneli: "null" yok, başlıkta "Claude Code bulunamadı" ✓; normal panel değişmedi (526 px). Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 43. Metin denetimi kalıcı teste dönüştü (site, test)
+- **Kontrol:** U32'deki "null" hatasının sitedeki karşılığı arandı: 9 dilde masaüstü, tüm pencereler, Ayarlar'ın 11 sayfası, panelin 6 sekmesi, Apple menüsü ve ada açıkken görünen bütün metin (title/aria-label/placeholder dahil) tarandı. "undefined/null/NaN/[object" yok; Türkçe olmayan 8 dilde Türkçe kalıntı (ğ/ş/ı/İ) yok.
+- **Ekleme:** `scripts/check-text.js` ve `npm run test:site`'a 12. kontrol: "text: no null/undefined, no Turkish in the other 8 languages". Yeni bir çeviri ya da arayüz değişikliği Türkçe metin sızdırırsa ya da boş değer yazdırırsa test düşer.
+- **Test:** `npm run test:site` 12/12. Ters deneme: Türkçe denetimi Türkçe sayfaya da uygulanınca ("Yardım", "Stajyer Ayarları", "İndir"…) yakalıyor, yani test gerçekten bakıyor.
