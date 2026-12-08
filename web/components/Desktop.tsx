@@ -28,10 +28,11 @@ function frames(W: number, H: number): Record<AppId, Pick<WinState, 'x' | 'y' | 
     return { ...f, h, y: Math.max(40, Math.min(f.y, floor - h)) };
   };
   return {
-    sheets: fit({ w: Math.min(760, W - 40), h: 500, x: cx(Math.min(760, W - 40)) - 60, y: Math.max(230, Math.round(H * 0.26)) }),
-    meeting: fit({ w: Math.min(820, W - 40), h: 470, x: cx(Math.min(820, W - 40)) + 40, y: Math.max(226, Math.round(H * 0.25)) }),
+    // The open island reaches ~260 px down; on tall enough screens these start below it.
+    sheets: fit({ w: Math.min(760, W - 40), h: 460, x: cx(Math.min(760, W - 40)) - 60, y: Math.max(270, Math.round(H * 0.27)) }),
+    meeting: fit({ w: Math.min(820, W - 40), h: 460, x: cx(Math.min(820, W - 40)) + 40, y: Math.max(266, Math.round(H * 0.27)) }),
     about: fit({ w: Math.min(640, W - 40), h: 600, x: Math.max(24, Math.round(W * 0.1)), y: Math.max(130, Math.round(H * 0.15)) }),
-    download: fit({ w: 380, h: 430, x: cx(380) + 120, y: Math.max(220, Math.round(H * 0.24)) }),
+    download: fit({ w: 380, h: 430, x: cx(380) + 120, y: Math.max(270, Math.round(H * 0.27)) }),
     settings: fit({ w: sw, h: 600, x: cx(sw) - 20, y: Math.max(110, Math.round(H * 0.13)) }),
     info: fit({ w: 300, h: 260, x: cx(300), y: Math.max(160, Math.round(H * 0.22)) }),
   };

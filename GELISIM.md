@@ -55,3 +55,8 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Düzeltme:** Control basılıyken bir tıklama, kaydırma ya da pencere odağı kaybı olursa o basış dokunuş sayılmaz.
 - **Test:** tsc + build temiz. Yeni `shot-tour.js … ctrl` senaryosu gerçek klavye/fare olaylarıyla: dokun → gizlendi ✓, tekrar dokun → geldi ✓, Control+tık → görünür kaldı ✓. Tur baştan sona oynadı.
 - **Ayrıca kontrol edildi, sorun yok:** DE ve PT'de dört öneri düğmesi hedefini buluyor, pencerelerde taşan yazı yok.
+
+### 10. Ada, cevap verirken pencerelerin başlık çubuğunu örtüyordu
+- **Sorun:** 1440×900'de ada açıkken (~260 px aşağı iner) Tablolar, Toplantı ve İndir pencerelerinin başlık çubuğu adanın altında kalıyordu; turun neredeyse her karesinde (pazarlama ekran görüntülerinde) dağınık görünüyordu.
+- **Düzeltme:** Bu üç pencere yeterince yüksek ekranlarda adanın altından (y ≥ 270) başlar, yüksekliği 460 px. Kısa ekranlarda 7. turdaki sığdırma kuralı geçerli.
+- **Test:** tsc + build temiz; tur baştan sona oynadı (toplantı karesinde başlık açık); `chips` senaryosunda dört hedef de ekranda.
