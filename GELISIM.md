@@ -109,3 +109,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** Grafik eklenince tablo alanı yumuşakça en alta kayar; grafik tamamen görünür.
 - **Test:** tsc + build temiz. Ölçüm: tablo alanı sona kaydı (33/33 px), grafiğin alt kenarı pencere içinde. Tur ZH ve IT (1280×800) ile TR (1440×900) baştan sona oynadı; CJK ve İtalyanca metinlerde taşma yok.
 - **Ayrıca kontrol edildi:** Menü çubuğu panelinin arkasındaki yazı yalnızca açılış animasyonunun ilk karelerinde görünüyor; açıldıktan sonra panel opak (opaklık 1, arka plan 0,94).
+
+### U4. Klavye günlüğü her Command/Shift/Option basışını diske yazıyordu
+- **Sorun:** `~/Library/Application Support/Stajyer/stajyer-keys.log` tek tuş dinleyicisinin her olayını (ör. `down:command:left`, `up:shift:right`) zaman damgasıyla yazıyordu; dosya sınırsız büyüyordu (507 satır). Harf içeriği değil ama sitede "yazdıkların kaydedilmez, etkinlik yalnızca bellekte" diyoruz; bu kayıt o sözle çelişiyordu.
+- **Düzeltme:** Diske yalnızca dinleyicinin yaşam döngüsü (ready, izin, hata) yazılır; tek tek tuş olayları yalnızca `STAJYER_KEYS_DEBUG=1` ile. Var olan dosyadaki tuş satırları temizlendi (507 → 40 satır, yalnızca ready/izin satırları).
+- **Test:** `node --check` ✓; paketlendi, yeniden başlatıldı: günlüğe yalnızca "ready" eklendi, dinleyici çalışıyor, ana günlükte hata yok, port kapalı. (Tuş olayını betikle göndermek macOS izniyle engelli; filtre tek satırlık ve tuşların uygulamaya iletilmesi değişmedi.)
+- **Ayrıca kontrol edildi, sorun yok:** Canlı uygulamada ajan Codex'e çevrilip soru soruldu: doğru Türkçe cevap 5,6 sn'de (Codex cevabı tek parça veriyor, akış yok; beklenen). Ayarlar eski haline (Claude Code · Haiku, ekran görüntüsü açık) döndürüldü, test sohbeti silindi.

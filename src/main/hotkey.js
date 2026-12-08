@@ -79,7 +79,9 @@ class TapKey extends EventEmitter {
       while ((nl = buf.indexOf('\n')) !== -1) {
         const line = buf.slice(0, nl).trim();
         buf = buf.slice(nl + 1);
-        this.log(line);
+        // Only the helper's lifecycle goes to disk. Individual key presses are not written down
+        // (the site promises nothing you type is recorded); STAJYER_KEYS_DEBUG=1 logs them for debugging.
+        if (process.env.STAJYER_KEYS_DEBUG || !/^(down|up|dirty|tap):/.test(line)) this.log(line);
         if (line === 'ready') this.setState('ready');
         else if (line === 'permission:missing') this.setState('waiting-permission');
         else if (line.startsWith('error:')) this.setState('error', 'Klavye dinleyicisi başlatılamadı.');
