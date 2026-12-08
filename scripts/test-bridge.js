@@ -1,4 +1,4 @@
-// Smoke test for the Claude Code bridge: text turn, image turn, follow-up, interrupt.
+// Smoke test for the Claude Code bridge: text turn, image turn, follow-up. (Stop/interrupt: scripts/test-interrupt.js)
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -19,7 +19,6 @@ const turns = [
   () => s.send([{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: b64 } },
                 { type: 'text', text: 'What color is this image?' }]),
   () => s.send([{ type: 'text', text: 'Which color did the image have? One word.' }]),
-  () => { s.send([{ type: 'text', text: 'Count slowly from 1 to 200, one number per line.' }]); setTimeout(() => s.interrupt(), 2500); },
 ];
 let i = 0;
 let out = '';

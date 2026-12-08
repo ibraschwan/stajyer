@@ -66,3 +66,14 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Düzeltme:** İkisi de y ≥ 270'ten açılır; "Nasıl çalışır" varsayılan yüksekliği 455 px (içerik zaten kayıyor). Ada öneri düğmeleriyle uzadığında pencerenin sağ üst köşesi hâlâ adanın altında kalabiliyor; içerik okunuyor.
 - **Test:** tsc + build temiz. Yeni `shot-tour.js … keys` senaryosu gerçek tuşlarla: ⌘⏎ → ekrana bakış cevabı ✓, "merhaba" yaz + Enter → Stajyer'in tanıtımı ✓, Esc → ada kapandı ✓. Tur baştan sona oynadı.
 - **Ayrıca kontrol edildi:** 1440×900'de animasyonlar akıcı (tur ve boş masaüstünde kare süresi medyan 8,3 ms, uzun kare yok); "Nasıl çalışır" İngilizce baştan sona okunaklı.
+
+## Uygulama (ürün) turları
+
+Kullanıcı isteğiyle döngü artık uygulamayı da kapsıyor; turlar site ve uygulama arasında dönüşümlü.
+Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run test:agents`, `npx electron scripts/shot-app.js .context/app` (sahte veriyle ekran görüntüleri), canlı uygulama için `scripts/cdp.js` (uygulama `--remote-debugging-port=9333` ile açılır; tur sonunda normal açılışa dönülür, port açık bırakılmaz).
+
+### U1. "Durdur" yolu hiç sınanmıyordu
+- **Sorun:** `test-bridge.js` içindeki kesme adımı aslında hiçbir şeyi kesmiyordu: kısa cevap isteyen sistem talimatı yüzünden model kendi bitiriyordu (`interrupted:false`) ama test yine "OK" diyordu. Adadaki Durdur düğmesinin yolu güvencesizdi.
+- **Düzeltme:** Ayrı `scripts/test-interrupt.js` (`npm run test:interrupt`): uzun bir cevabı ~200 karakterde keser, `interrupted:true` bekler, ardından aynı oturumun cevap verdiğini doğrular. Köprü testinden etkisiz adım çıkarıldı.
+- **Test:** test:interrupt ✓ (205 karakterde kesildi, sonraki tur "ready"), test:bridge ✓, test:agents ✓ (Codex, Antigravity, OpenCode iki tur). Canlı uygulamada adaya gerçek soru: ilk kelime 0,9 sn, tam cevap 1,5 sn, konsolda hata yok (test sohbeti geçmişten silindi). Gerçek ayarlar penceresi gerçek verilerle doğru.
+- **Ürün hatası bulunmadı.** Uygulama normal açılışla yeniden başlatıldı, hata ayıklama portu kapalı.
