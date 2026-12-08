@@ -8,7 +8,7 @@
 - **Uygulama · Durdur hatası (U15):** Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu (yedek zamanlayıcı yeni turu öldürüyordu). Düzeltildi, test artık hatayı yakalıyor.
 - **Uygulama · Gizlilik (U4):** Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar temizlendi.
 - **Uygulama · Akış:** Cevap akarken yazılan ek soru Enter'la gönderiliyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20); tanıtımın izin adımı sığıyor (U2); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
-- **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları artık Türkçe gelmiyor (30); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
+- **Site · İlk izlenim:** İngilizce/diğer dillerde turun cevapları artık Türkçe gelmiyor (30), Japonca/Çince cevaplar da akarak geliyor (31); tur ürün tanımıyla açılıyor (12), dağınık bitmiyor (15), telefonda indirme düğmesi ilk ekranda (19), açılış JS'i %15 küçük (21).
 - **Site · Gerçekçilik:** Menüler çentiğe girmiyor (3), ada hedefi örtünce küçülüyor (5), etiketler bir sonraki adımı örtmüyor (6), pencereler adanın altında açılıyor (10–11), toplantı dökümü düzgün (16–17).
 - **Site · Erişilebilirlik:** Klavyeyle ada (22), "Hareketi azalt"ta otomatik tur yok ve yay animasyonları sakin (23–24).
 
@@ -307,3 +307,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Panelin altındaki ipucu satırı "⌥ Space göster/gizle · ⌘ ↩ ekrana bak" diyordu; bu iki kısayol hemen üstteki Sor / Ekrana bak karolarında zaten yazılı (U-turlarında eklendi). İpucu iki satıra taşıyordu, ama gizleme tuşu (Control'e dokunmak) panelin hiçbir yerinde görünmüyordu.
 - **Düzeltme:** İpucu satırında yalnızca karolarda olmayan tuşlar kaldı: "Sağ Option basılı: konuş · Control dokun: gizle" (Ayarlar'da "Çift" seçiliyse "iki kez dokun"). Tek satır; panel 18 px kısaldı (yükseklik otomatik).
 - **Test:** `node --check` ✓; `scripts/shot-app.js` panel görüntüsü (normal + dinleme) ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 31. Japonca ve Çince cevaplar akmıyor, bir anda beliriyordu (UI / animasyon)
+- **Sorun:** Adanın cevabı boşluklardan bölünüp kelime kelime akıyor. Japonca ve Çincede boşluk olmadığı için tüm cevap tek parça kalıyor, ~0,3 sn sonra bir anda beliriyordu. Ada o sırada büyürken metin bir an alt satırın (⌘⏎ · esc) üstüne biniyordu (1440×900 Japonca turda yakalandı).
+- **Düzeltme:** Cevap, Latin yazıda kelimelere, CJK'de karakterlere bölünüyor; Japonca/Çince de diğer diller gibi ~1 sn'de akıyor. Ayrıca akış sırasında henüz kapanmamış kalın yazı (`**Q1 Bud…`) yıldızlarla değil, kalın görünüyor (tüm dillerde).
+- **Test:** tsc + build temiz; Japonca cevabın akışı 60 ms aralıklarla çekildi: parça parça geliyor, "Q1予算" kalın, yıldız yok, alt satırla çakışma yok. `npm run test:site` 11/11.

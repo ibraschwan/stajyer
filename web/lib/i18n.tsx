@@ -40,6 +40,8 @@ export const useLang = () => useContext(LangCtx);
 
 // "**bold**" → <b>
 export function Rich({ text }: { text: string }) {
+  // While an answer streams in, a bold run may be open ("**Q1 Bud"): show it bold, not as asterisks.
+  if ((text.match(/\*\*/g)?.length ?? 0) % 2) text = text.endsWith('**') ? text.slice(0, -2) : `${text}**`;
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return (
     <>

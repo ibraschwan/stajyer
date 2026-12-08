@@ -157,7 +157,9 @@ export function Desktop() {
       setGuide(null);
       setChips([]);
       if (streamTimer.current) clearTimeout(streamTimer.current);
-      const words = reply.text.split(/(\s+)/);
+      // Words and the spaces between them; CJK has no spaces, so each of its characters is a
+      // piece of its own (else a Japanese or Chinese answer appears all at once instead of streaming).
+      const words = reply.text.match(/\s+|[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]|[^\s\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]+/g) ?? [reply.text];
       let i = 0;
       setTurn({ q: text.trim(), a: '', streaming: true });
       const step = () => {
