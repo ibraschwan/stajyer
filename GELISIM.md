@@ -77,3 +77,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** Ayrı `scripts/test-interrupt.js` (`npm run test:interrupt`): uzun bir cevabı ~200 karakterde keser, `interrupted:true` bekler, ardından aynı oturumun cevap verdiğini doğrular. Köprü testinden etkisiz adım çıkarıldı.
 - **Test:** test:interrupt ✓ (205 karakterde kesildi, sonraki tur "ready"), test:bridge ✓, test:agents ✓ (Codex, Antigravity, OpenCode iki tur). Canlı uygulamada adaya gerçek soru: ilk kelime 0,9 sn, tam cevap 1,5 sn, konsolda hata yok (test sohbeti geçmişten silindi). Gerçek ayarlar penceresi gerçek verilerle doğru.
 - **Ürün hatası bulunmadı.** Uygulama normal açılışla yeniden başlatıldı, hata ayıklama portu kapalı.
+
+### 12. İlk 3 saniyede Stajyer'in ne olduğu yazmıyordu
+- **Sorun:** Sayfa açılınca ziyaretçi boş bir masaüstü ve altta "Bu Mac canlı…" görüyordu; ürünün ne olduğu ilk karede hiçbir yerde yoktu (1920×1080'de daha da boş görünüyor). Hayalet imleç de tam bu yazının üstünde başlıyordu.
+- **Düzeltme:** Turun ilk açıklaması ürünün tek cümlelik tanımıyla başlar, kalın: "**Ekranını gören stajyer.** Bu Mac canlı…" (9 dilde mevcut çevirilerden, yeni metin yok). İlk sahne 3,4 sn. Hayalet imleç ekranın ortasından başlar.
+- **Test:** tsc + build temiz; tur TR, EN (1440×900) ve DE (1024×700) baştan sona oynadı; 1920×1080'de düzen ve tur sorunsuz.

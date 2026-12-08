@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import type { AppId, Step } from '@/lib/brain';
-import { useLang } from '@/lib/i18n';
+import { Rich, useLang } from '@/lib/i18n';
 import { Arrow, Check, Doc, Gear, GitHub, Grid, Ring, Video } from './icons';
 import { GITHUB_URL } from './links';
 
@@ -315,7 +315,7 @@ export function TourBar({ caption, step, total, onStop }: { caption: string | nu
           </span>
           {/* keyed fade-in only: an exit + mode="wait" left the caption invisible when captions changed quickly */}
           <motion.span key={caption} className="tb-cap" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-            {caption}
+            <Rich text={caption} />
           </motion.span>
           <span className="tb-dots">
             {Array.from({ length: total }, (_, i) => (

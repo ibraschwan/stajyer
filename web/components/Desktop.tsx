@@ -342,12 +342,14 @@ export function Desktop() {
     setGuide(null);
     setDraft('');
     setPrefsState((p) => ({ ...p, pointing: true, tracking: true, agent: 'claude' }));
-    setGhost({ x: window.innerWidth / 2, y: window.innerHeight - 160, on: true, click: 0 });
+    setGhost({ x: window.innerWidth / 2, y: Math.round(window.innerHeight * 0.5), on: true, click: 0 }); // clear of the tour bar's text
     const api: TourApi = {
       signal: ac.signal,
       t: () => tRef.current,
       caption: (key, i) => {
-        setCaption(tRef.current.tour.caps[key]);
+        const t = tRef.current;
+        // The first thing a visitor reads: what Stajyer is, then what this page is.
+        setCaption(key === 'intro' ? `**${t.about.h1}** ${t.tour.caps.intro}` : t.tour.caps[key]);
         setTourStep(i);
       },
       ghostTo: (x, y) => setGhost((g) => ({ ...g, x, y, on: true })),

@@ -64,7 +64,7 @@ export async function runTour(api: TourApi) {
 
   // 0 · intro
   api.caption('intro', 0);
-  await sleep(2600);
+  await sleep(3400);
 
   // 1 · open a spreadsheet
   api.caption('open', 1);
