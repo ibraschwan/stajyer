@@ -2,7 +2,9 @@
 # Builds the downloadable Stajyer for other Macs: a self-contained Stajyer.app (code inside the
 # bundle, native helpers prebuilt, ring icon) in a DMG.   bash scripts/build-dist.sh
 #   → dist/release/Stajyer-<version>-arm64.dmg  (+ Stajyer.dmg, the stable name the site links to)
-# Signed ad hoc (no Developer ID here): macOS asks once to "Open Anyway" in Privacy & Security.
+# With a "Developer ID Application" identity in the keychain it is signed (hardened runtime), notarized
+# (notarytool profile "stajyer") and stapled, so it opens without warnings. Without one: ad hoc, and
+# macOS asks once to "Open Anyway" in Privacy & Security.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VER=$(node -p "require('./package.json').version")
@@ -45,12 +47,34 @@ pb CFBundleShortVersionString "$VER"; pb CFBundleVersion "$VER"; pb CFBundleIcon
 pb LSUIElement true bool
 pb NSMicrophoneUsageDescription "'Stajyer konuşmayı yerelde yazıya dökmek için mikrofonu kullanır.'"
 mv "$APP/Contents/MacOS/Electron" "$APP/Contents/MacOS/Stajyer"; pb CFBundleExecutable Stajyer
-codesign --force --deep --sign - "$APP"
-codesign --verify --deep "$APP"
+IDENTITY=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)
+if [[ -n "$IDENTITY" ]]; then
+  echo "signing: $IDENTITY"
+  ENT=assets/entitlements.mac.plist
+  sig() { codesign --force --timestamp --options runtime --entitlements "$ENT" --sign "$IDENTITY" "$@"; }
+  # inside-out: loose binaries, frameworks, helper apps, then the app itself
+  find "$APP/Contents" -type f \( -name '*.dylib' -o -name '*.so' -o -name '*.node' \) -print0 | while IFS= read -r -d '' f; do sig "$f"; done
+  for f in "$R/app/src/native/prebuilt/"*; do sig "$f"; done
+  for f in "$APP/Contents/Frameworks/"*.framework/Versions/A/Helpers/* ; do [[ -f "$f" ]] && sig "$f"; done
+  for f in "$APP/Contents/Frameworks/"*.framework; do sig "$f"; done
+  for f in "$APP/Contents/Frameworks/"*.app; do sig "$f"; done
+  sig "$APP"
+  codesign --verify --deep --strict "$APP"
+else
+  echo "no Developer ID Application identity: signing ad hoc"
+  codesign --force --deep --sign - "$APP"
+  codesign --verify --deep "$APP"
+fi
 
 # 4) DMG (LZMA: the R2 upload API takes ~100 MB per object): the app and a shortcut to Applications.
 ln -s /Applications "$STAGE/Applications"
 rm -rf "$STAGE/Stajyer.iconset" "$STAGE/icon-1024.png" "$STAGE/Stajyer.icns"
 hdiutil create -volname Stajyer -srcfolder "$STAGE" -fs HFS+ -format ULMO -ov "$OUT/Stajyer-$VER-arm64.dmg" >/dev/null
+if [[ -n "$IDENTITY" ]]; then
+  codesign --force --timestamp --sign "$IDENTITY" "$OUT/Stajyer-$VER-arm64.dmg"
+  xcrun notarytool submit "$OUT/Stajyer-$VER-arm64.dmg" --keychain-profile stajyer --wait
+  xcrun stapler staple "$OUT/Stajyer-$VER-arm64.dmg"
+  spctl -a -t open --context context:primary-signature -v "$OUT/Stajyer-$VER-arm64.dmg"
+fi
 cp "$OUT/Stajyer-$VER-arm64.dmg" "$OUT/Stajyer.dmg"
 ls -lh "$OUT"
