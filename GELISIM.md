@@ -184,3 +184,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Izgara düğmesindeki menü (Ajan + Model + Bağlam + Mod) 18 öğeyle 715 px uzunluğundaydı; ada penceresi 780 px olduğundan alt kenar 860'ta bitiyor, son modlar ("Öğret") ve "Talimatları düzenle…" görünmüyor, tıklanamıyordu. Mod ekledikçe kötüleşir.
 - **Düzeltme:** Menü kaydırılabilir; yüksekliği pencerenin kalanına göre ayarlanır (ada büyüme animasyonu bitince yeniden ölçülür).
 - **Test:** Canlı uygulamada (CDP): alt kenar 768 ≤ 780, menü kayıyor, en alttaki öğe görünür; ekran görüntüsü. `node --check` ✓, paketlendi, normal açılış, günlükte hata yok, port kapalı. (Mod listesindeki "Toplanti" kullanıcının kendi profili; dokunulmadı.)
+
+### 21. Her ziyaretçi 9 dilin tüm metinlerini indiriyordu (performans / ilk izlenim)
+- **Sorun:** Açılışta ~290 KB (gzip) JavaScript iniyordu; bunun ~53 KB'ı ziyaretçinin kullanmayacağı yedi dilin (pt, es, de, fr, it, ja, zh) metinleriydi. Telefondan gelen pazarlama trafiğinde ilk açılışı yavaşlatıyordu.
+- **Düzeltme:** Türkçe ve İngilizce sayfayla gelir; diğer yedi dil yalnızca seçildiğinde (tarayıcı dili ya da 🌐 menüsü) ayrı bir dosya olarak yüklenir. Dil, metinleri gelince değişir (yarım çeviri görünmez); yükleme başarısız olursa İngilizce.
+- **Test:** tsc + build temiz. İlk JS ~290 → ~248 KB gzip (−%15). JA tur ilk açıklamadan itibaren Japonca; DE öneriler 4/4; menüden 简体中文 seçimi: başlık, `lang`, menü çubuğu ve kayıt Çince. TR tur baştan sona.

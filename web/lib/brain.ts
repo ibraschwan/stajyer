@@ -2,7 +2,7 @@
 // (Claude Code, Codex, Antigravity…) and looks at your real screen; this page can't, so it
 // matches a few intents and says so when it doesn't know.
 
-import { STRINGS, type Lang } from './strings';
+import { EN, strings, TR, type Lang } from './strings';
 
 export type AppId = 'sheets' | 'meeting' | 'about' | 'download' | 'settings' | 'info';
 
@@ -17,16 +17,16 @@ export type Reply = {
   settingsPage?: string;
 };
 
-export const suggestions = (lang: Lang) => STRINGS[lang].brain.suggestions;
+export const suggestions = (lang: Lang) => strings(lang).brain.suggestions;
 
 const norm = (s: string, lang: Lang = 'tr') => s.toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en').replace(/[^\p{L}\p{N}\s]/gu, ' ');
 const has = (t: string, words: readonly string[]) => words.some((w) => t.includes(w));
-type Kw = keyof (typeof STRINGS)['tr']['brain']['kw'];
+type Kw = keyof (typeof TR)['brain']['kw'];
 // A question may be typed in any language: the visitor's own, plus Turkish and English.
-const kw = (lang: Lang, k: Kw) => [...STRINGS[lang].brain.kw[k], ...STRINGS.tr.brain.kw[k], ...STRINGS.en.brain.kw[k]];
+const kw = (lang: Lang, k: Kw) => [...strings(lang).brain.kw[k], ...TR.brain.kw[k], ...EN.brain.kw[k]];
 
 export function think(input: string, openApps: AppId[], lang: Lang): Reply {
-  const r = STRINGS[lang].brain;
+  const r = strings(lang).brain;
   const t = norm(input, lang);
   const is = (k: Kw) => has(t, kw(lang, k).map((w) => norm(w, lang)));
   const chart = (): Reply => ({

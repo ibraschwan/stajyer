@@ -1,15 +1,19 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { LANGS, STRINGS, type Lang, type Strings } from './strings';
+import { LANGS, loadLang, strings, TR, type Lang, type Strings } from './strings';
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: Strings };
-const LangCtx = createContext<Ctx>({ lang: 'tr', setLang: () => {}, t: STRINGS.tr });
+const LangCtx = createContext<Ctx>({ lang: 'tr', setLang: () => {}, t: TR });
 
 // Turkish by default (that's how the static page is rendered); after mount a saved choice,
 // else the browser's language (falling back to English) takes over.
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>('tr');
+  const [lang, setLangRaw] = useState<Lang>('tr');
+  // Switch only once the language's strings are here (the rarer ones load on demand).
+  const setLangState = useCallback((l: Lang) => {
+    loadLang(l).then(() => setLangRaw(l)).catch(() => setLangRaw('en'));
+  }, []);
   useEffect(() => {
     const saved = localStorage.getItem('stajyer.lang');
     const known = LANGS.find((l) => l.id === saved);
@@ -17,16 +21,19 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     const nav = (navigator.languages?.length ? navigator.languages : [navigator.language]).map((l) => l.toLowerCase());
     const hit = nav.map((n) => LANGS.find((l) => n.startsWith(l.match))).find(Boolean);
     setLangState(hit ? hit.id : 'en');
-  }, []);
+  }, [setLangState]);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = STRINGS[lang].meta.title;
+    document.title = strings(lang).meta.title;
   }, [lang]);
-  const setLang = useCallback((l: Lang) => {
-    setLangState(l);
-    localStorage.setItem('stajyer.lang', l);
-  }, []);
-  return <LangCtx.Provider value={{ lang, setLang, t: STRINGS[lang] }}>{children}</LangCtx.Provider>;
+  const setLang = useCallback(
+    (l: Lang) => {
+      setLangState(l);
+      localStorage.setItem('stajyer.lang', l);
+    },
+    [setLangState],
+  );
+  return <LangCtx.Provider value={{ lang, setLang, t: strings(lang) }}>{children}</LangCtx.Provider>;
 }
 
 export const useLang = () => useContext(LangCtx);
