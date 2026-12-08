@@ -63,13 +63,33 @@ export function SettingsApp() {
 
   // Search matches page names and the titles/descriptions of their rows, like System Settings.
   const matches = useMemo(() => {
-    const s = q.trim().toLocaleLowerCase();
+    // Locale lower-case, then fold dotted/dotless i so "API" (→ "apı" in Turkish) still matches "api".
+    const low = (x: string) => x.toLocaleLowerCase(t.locale).replace(/ı/g, 'i').normalize('NFD').replace(/\u0307/g, '');
+    const s = low(q.trim());
     if (!s) return null;
     const rows = t.set.rows as unknown as Record<string, unknown>;
+    const r = t.set.rows;
+    // What each page shows besides its plain rows (nested lists, names), so search finds it too.
+    const extra: Partial<Record<PageId, string[]>> = {
+      general: [r.permsBtn],
+      agents: [r.agent, r.anyAcp, ...AGENTS.flatMap((a) => [a.name, ...a.models]), ...r.sessions.flat()],
+      instructions: [r.profiles, ...t.set.profiles.flat()],
+      tracking: [r.liveLog],
+      permissions: [...Object.values(r.perm).flat(), r.granted],
+      privacy: r.privacy.flat(),
+      about: [t.aboutBox.version, t.aboutBox.line, t.aboutBox.license, r.tour, r.source],
+    };
     return new Set(
       ALL.filter((p) => {
-        const texts = [...t.set.pages[p.id], ...p.rows.flatMap((r) => (Array.isArray(rows[r]) ? (rows[r] as string[]) : typeof rows[r] === 'string' ? [rows[r] as string] : []))];
-        return texts.some((x) => typeof x === 'string' && x.toLocaleLowerCase().includes(s));
+        const texts = [
+          ...t.set.pages[p.id],
+          ...(extra[p.id] ?? []),
+          ...p.rows.flatMap((k) => (Array.isArray(rows[k]) ? (rows[k] as string[]) : typeof rows[k] === 'string' ? [rows[k] as string] : [])),
+        ];
+        // Word-start match like System Settings ("api" shouldn't hit "yapış"); CJK has no spaces, so substring there.
+        const cjk = /[\u3040-\u30ff\u4e00-\u9fff]/.test(s);
+        const words = (x: string) => ' ' + low(x).replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ');
+        return texts.some((x) => typeof x === 'string' && (cjk ? low(x).includes(s) : words(x).includes(' ' + s)));
       }).map((p) => p.id),
     );
   }, [q, t]);

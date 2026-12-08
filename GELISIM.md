@@ -44,3 +44,8 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Sorun:** 1024×700 gibi kısa ekranlarda pencereler şeridin altına kadar iniyordu; toplantı sahnesinde "Stajyer notları" düğmesi şeridin altında kalıyordu. Şerit daralıp açıklamayı 3–4 satıra bölüyordu.
 - **Düzeltme:** Varsayılan pencere konumları ekranın alt 175 px'ini (şerit + Dock) boş bırakır; kısa ekranda pencere yukarı kayar ve gerekirse küçülür. Şerit sabit genişlikte (en fazla 820 px), açıklama esnek.
 - **Test:** tsc + build temiz; tur 1024×700 (EN) ve 1440×900 (TR) baştan sona oynadı. 1024'te notlar düğmesi şeridin üstünde, açıklama tek satır.
+
+### 8. Ayarlar'da arama bazı sayfaları hiç bulmuyordu
+- **Sorun:** "mikrofon", "erişilebilirlik" → İzinler; "API" → Gizlilik; "Opus" → Ajanlar; profil adları → Talimatlar bulunmuyordu (bu sayfaların içerikleri arama dizininde yoktu). Türkçede "API" küçük harfe "apı" olarak çevrildiği için "api" araması hiç eşleşmiyordu. Ayrıca harf ortası eşleşme "api"yi "yapış" içinde buluyordu.
+- **Düzeltme:** Her sayfanın görünen içeriği (izinler, gizlilik maddeleri, ajan/model adları, oturumlar, profiller, sürüm) dizinde. Karşılaştırma dile göre küçük harf + ı/i ve aksan katlamalı; System Settings gibi kelime başından eşleşme (Japonca/Çincede alt dize).
+- **Test:** tsc + build temiz. Yeni `shot-tour.js … search` senaryosu: TR mikrofon→İzinler, opus→Ajanlar, api→Gizlilik, kodlama→Ajanlar+Talimatlar, xyzzy→Sonuç yok; JA マイク→権限; EN micro→Permissions. Tur baştan sona oynadı.

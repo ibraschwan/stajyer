@@ -32,6 +32,20 @@ app.whenReady().then(async () => {
       console.log(at, cap);
       await shot(`t${String(at).padStart(2, '0')}`);
     }
+  } else if (mode === 'search') {
+    // Settings search: which pages does each query leave in the sidebar?
+    for (let i = 0; i < 40 && !(await js(`!!document.querySelector('.tourbar button')`)); i++) await sleep(100);
+    await js(`document.querySelector('.tourbar button')?.click()`);
+    await js(`document.querySelector('[data-target="dock-settings"]').click()`);
+    await sleep(700);
+    for (const q of (process.env.Q || 'mikrofon|erişilebilirlik|opus|kodlama|api|sürüm|codex|xyzzy').split('|')) {
+      await js(`(() => { const i = document.querySelector('.sys-search input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, ${JSON.stringify(q)}); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+      await sleep(300);
+      const items = await js(`[...document.querySelectorAll('.sys-item')].map(b => b.textContent).join(', ') || document.querySelector('.sys-none')?.textContent`);
+      const head = await js(`document.querySelector('.sys-top b')?.textContent`);
+      console.log(`search "${q}" → [${items}] showing: ${head}`);
+    }
+    await shot('search');
   } else if (mode === 'chips') {
     // A visitor's own path: each suggestion chip from a clean desktop; does the pointer find its target?
     for (let i = 0; i < 40 && !(await js(`!!document.querySelector('.tourbar button')`)); i++) await sleep(100);
