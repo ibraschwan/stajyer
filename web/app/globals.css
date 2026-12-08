@@ -2288,3 +2288,9 @@ kbd {
     animation: none !important;
   }
 }
+
+/* "About Stajyer": like macOS About windows, the title bar melts into the body */
+.win-info .win-bar {
+  background: #fff;
+  border-bottom: 0;
+}

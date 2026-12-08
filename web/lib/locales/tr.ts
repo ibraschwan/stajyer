@@ -21,7 +21,7 @@ export const tr = {
 
   island: {
     ask: 'Stajyer’e sor', step: 'Adım', placeholder: 'Bir şey sor… (ör. Tabloya grafik nasıl eklerim?)',
-    look: 'Ekrana bak', lookKey: 'ekrana bak', close: 'kapat', demo: 'Bu sayfadaki Stajyer kuralları olan bir demo',
+    look: 'Ekrana bak', lookKey: 'ekrana bak', close: 'kapat', demo: 'Bu sayfadaki Stajyer, kurallarla cevap veren bir demo',
     listening: 'Dinliyorum…', send: 'Gönder',
   },
 
@@ -250,7 +250,7 @@ export const tr = {
     tracking: `Ne yaptığını tahmin etmem, macOS’tan okurum: hangi uygulama, hangi sayfa, hangi düğme. Bu sayfada yaptıkların da kayıtta; bak:`,
     settings: `Ayarlarım macOS Ayarları gibi: kısayollar, ajan, gösterme, takip, izinler. Buradan açılır:`,
     whoami: `Ben **Stajyer**: Mac’inin üstünde, çentiğin altında duran bir yardımcıyım. Ekranına bakarım, toplantını dinlerim, projeni bilirim ve gereken düğmeyi gösteririm. Bu sayfa canlı bir demo; aşağıdakilerden birini dene.`,
-    fallback: `Bu sayfada ben kuralları olan küçük bir demoyum; gerçek Stajyer senin ajanınla düşünür ve senin ekranına bakar, bu soruyu da cevaplardı. Şunları deneyebilirsin:`,
+    fallback: `Bu sayfada ben kurallarla cevap veren küçük bir demoyum; gerçek Stajyer senin ajanınla düşünür ve senin ekranına bakar, bu soruyu da cevaplardı. Şunları deneyebilirsin:`,
     chart: `Önce **Ekle** menüsünü aç, sonra **Grafik**’i seç. Gösteriyorum; gösterdiğim yere tıkla.`,
     labels: { ekle: 'Ekle', grafik: 'Grafik', notlar: 'Stajyer notları', indir: 'İndir', ajan: 'Ajan seç', github: 'GitHub', log: 'Canlı kayıt' },
     // lower-case fragments; a question containing any of them triggers the intent

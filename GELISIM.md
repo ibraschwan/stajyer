@@ -150,3 +150,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** "Ekranını gören stajyer. Mac'indeki ajanınla düşünür." Uygulamada başka "asistan" kalıbı kalmadı ("Genel asistan" mod adı hariç).
 - **Test:** `node --check` ✓; `shot-app.js` 23 görüntü; paketlendi, yeniden başlatıldı, günlükte hata yok.
 - **Ayrıca bakıldı:** Toplantı & transkript sayfası tutarlı.
+
+### 18. Aksak Türkçe demo notu; "Stajyer hakkında" kutusunda gri başlık şeridi (UI metni + cila)
+- **Sorun:** Adanın altında her etkileşimde görünen not "Bu sayfadaki Stajyer kuralları olan bir demo" ve kurallı cevaptaki "kuralları olan küçük bir demoyum" aksaktı. "Stajyer hakkında" kutusunda gerçek macOS'ta olmayan gri başlık şeridi vardı.
+- **Düzeltme:** "Bu sayfadaki Stajyer, kurallarla cevap veren bir demo" / "kurallarla cevap veren küçük bir demoyum". Hakkında kutusunun başlığı gövdeyle bütünleşik (beyaz, çizgisiz).
+- **Test:** tsc + build temiz; `keys` senaryosu ✓; hakkında kutusu görüntüsü; tur baştan sona.
+- **Test aracı:** Electron'un HTTP önbelleği bir kez eski CSS'i verdi (değişiklik görünmüyordu). `shot-tour.js` ve `shot-site.js` artık her açılışta önbelleği temizliyor; doğrulama hep son derlemeye karşı.

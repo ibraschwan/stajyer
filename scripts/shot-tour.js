@@ -8,6 +8,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ width: +(process.env.W || 1440), height: +(process.env.H || 900), show: false, webPreferences: { offscreen: true } });
+  await win.webContents.session.clearCache(); // never verify against a stale build
   win.webContents.on('console-message', (e) => {
     const { level, message } = e;
     console.log('console:', level, String(message).slice(0, 300));

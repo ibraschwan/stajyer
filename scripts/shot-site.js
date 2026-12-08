@@ -9,6 +9,7 @@ const width = Number(widthArg) || 1440;
 app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ width, height: 900, show: false, webPreferences: { offscreen: true } });
+  await win.webContents.session.clearCache(); // never verify against a stale build
   if (/^https?:/.test(file)) await win.loadURL(file);
   else await win.loadFile(path.resolve(file));
   await new Promise((r) => setTimeout(r, Number(waitArg) || 2500));
