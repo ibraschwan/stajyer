@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Rich, useLang } from '@/lib/i18n';
 import { Arrow, Chevron, GitHub, Ring } from './icons';
 import { GITHUB_URL, RELEASES_URL } from './links';
@@ -13,6 +13,16 @@ export function Sheets() {
   const s = t.sheets;
   const [menu, setMenu] = useState(false);
   const [chart, setChart] = useState(false);
+  const chartRef = useRef<HTMLDivElement>(null);
+  // On short windows the new chart lands below the fold: scroll the sheet so the result is seen.
+  useEffect(() => {
+    if (!chart) return;
+    const id = setTimeout(() => {
+      const sheet = chartRef.current?.closest('.sh-sheet');
+      sheet?.scrollTo({ top: sheet.scrollHeight, behavior: 'smooth' });
+    }, 250);
+    return () => clearTimeout(id);
+  }, [chart]);
   useEffect(() => {
     if (!menu) return;
     const close = (e: PointerEvent) => {
@@ -78,7 +88,13 @@ export function Sheets() {
           </div>
           <AnimatePresence>
             {chart && (
-              <motion.div className="sh-chart" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
+              <motion.div
+                className="sh-chart"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                ref={chartRef}
+              >
                 <div className="sh-chart-title">{s.chartTitle}</div>
                 <div className="sh-bars">
                   {[58, 61, 72].map((h, i) => (

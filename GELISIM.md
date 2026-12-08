@@ -103,3 +103,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Düzeltme:** Arama ve dizin aynı `lower()` ile küçültülüyor; artık noktasız ı da i'ye katlanıyor.
 - **Test:** Canlı uygulamada (CDP): önce "api" → sonuç yok, "API" → Talimatlar; düzeltmeden sonra ikisi de → Talimatlar; "İzin"/"izin" aynı sonucu veriyor. `node --check` ✓, paketlendi, normal açılışla yeniden başlatıldı, günlükte hata yok, port kapalı.
 - **Ayrıca kontrol edildi, sorun yok:** Ayarlar penceresinden "ekran görüntüsü gönder" kapatılınca adaya anında ulaşıyor (önce şüphelendim; test yöntemimden kaynaklıydı). Canlı adada markdown cevabı (liste + kod bloğu) düzgün görünüyor. Test sohbeti geçmişten silindi.
+
+### 14. Kısa ekranlarda eklenen grafik pencerenin altında yarım kalıyordu
+- **Sorun:** 1280×800'de (MacBook Air'lerde yaygın tarayıcı yüksekliği) "Grafik"e basınca grafik tablonun altında, pencerenin kenarında yarım çıkıyordu; ay etiketleri kesikti, adımın sonucu görünmüyordu.
+- **Düzeltme:** Grafik eklenince tablo alanı yumuşakça en alta kayar; grafik tamamen görünür.
+- **Test:** tsc + build temiz. Ölçüm: tablo alanı sona kaydı (33/33 px), grafiğin alt kenarı pencere içinde. Tur ZH ve IT (1280×800) ile TR (1440×900) baştan sona oynadı; CJK ve İtalyanca metinlerde taşma yok.
+- **Ayrıca kontrol edildi:** Menü çubuğu panelinin arkasındaki yazı yalnızca açılış animasyonunun ilk karelerinde görünüyor; açıldıktan sonra panel opak (opaklık 1, arka plan 0,94).
