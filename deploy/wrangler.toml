@@ -1,0 +1,14 @@
+name = "stajyer-site"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# stajyer.app (and www → redirected to the apex in worker.js)
+routes = [
+  { pattern = "stajyer.app", custom_domain = true },
+  { pattern = "www.stajyer.app", custom_domain = true },
+]
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "stajyer-app"

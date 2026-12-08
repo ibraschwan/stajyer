@@ -2,6 +2,7 @@
 // compiled with swiftc on first use). Needs the Accessibility permission; without it points stay as-is.
 
 const { execFile } = require('node:child_process');
+const { copyPrebuilt } = require('./prebuilt');
 const fs = require('node:fs');
 const path = require('node:path');
 const { systemPreferences } = require('electron');
@@ -27,6 +28,7 @@ class AxSnapper {
       /* missing */
     }
     if (!stale) return Promise.resolve();
+    if (copyPrebuilt('stajyer-ax', this.bin)) return Promise.resolve();
     if (!this.building) {
       fs.mkdirSync(path.dirname(this.bin), { recursive: true });
       this.building = new Promise((resolve, reject) =>

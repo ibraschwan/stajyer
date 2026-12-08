@@ -2,6 +2,7 @@
 // helper in src/native/stajyer-keys.swift (compiled on first use with swiftc).
 
 const { spawn, execFile } = require('node:child_process');
+const { copyPrebuilt } = require('./prebuilt');
 const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,6 +29,7 @@ class TapKey extends EventEmitter {
   }
 
   build() {
+    if (copyPrebuilt('stajyer-keys', this.bin)) return Promise.resolve();
     fs.mkdirSync(path.dirname(this.bin), { recursive: true });
     return new Promise((resolve, reject) => {
       execFile('/usr/bin/swiftc', ['-O', SOURCE, '-o', this.bin], { timeout: 120000 }, (err, _out, stderr) => {

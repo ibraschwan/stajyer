@@ -2,7 +2,7 @@
 
 ## ☀️ Sabah özeti (8 Aralık: 58 site + 47 uygulama turu; son turlar çoğunlukla kontrol)
 
-**Senden önce gereken (pazarlamadan önce):** (1) GitHub ve indirme bağlantıları hâlâ yer tutucu; (2) paylaşım önizlemesi (OG görseli) ve dil başına başlık yok; (3) uygulama simgesi Electron'un atomu ve kurulu kabuk "45.6.1" sürümünde, yeniden üretilmesi izinleri bir kez sıfırlar. Üçü de aşağıda "Sana sorulacaklar"da.
+**Yayın (9 Aralık):** Site ve indirilebilir uygulama Cloudflare R2'de (`stajyer-app` bucket'ı), `stajyer-site` Worker'ı sunuyor (https://stajyer-site.coban-ibrahim.workers.dev çalışıyor). **stajyer.app henüz bağlı değil:** Cloudflare DNS'te stajyer.app için Vercel'e giden A kaydı (216.198.79.1) silinmeli, sonra `cd deploy && wrangler deploy`. GitHub bağlantısı hâlâ yer tutucu.
 
 **En önemli düzeltmeler**
 - **Uygulama · Dağıtım:** Paketleme betiği artık doğru sürümü (0.1.0) yazıyor; simge ve kabuğu yeniden üretme sana soruldu (U39).
@@ -601,3 +601,11 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - `npm run test:site` 15/15, `test:bridge` ✓, `test:stt` ✓; çalışma ağacı temiz.
 - Sabah özetinin başı güncellendi: tur sayıları, pazarlamadan önce senin kararını bekleyen üç madde (bağlantılar, paylaşım önizlemesi, uygulama simgesi/kabuk) ve her testin en son ne zaman geçtiği.
 - Son turlarda (49, 52, 54, 55, 57, U47) yeni sorun çıkmadı; bundan sonra turlar daha seyrek.
+
+## 2026-12-09 · Yayın: Cloudflare R2
+
+- **İndirilebilir uygulama:** `scripts/build-dist.sh` kendi içinde çalışan bir Stajyer.app üretiyor (kod paketin içinde; önceki kurulum kabuğu kodu ~/Library'den okuyordu, başka Mac'te çalışmazdı). Yerel yardımcılar (`stajyer-keys/watch/ax`) önceden derlenip pakete konuyor; uygulama bunları kopyalıyor, swiftc yoksa da çalışıyor (`src/main/prebuilt.js`). Halka logolu simge (`assets/icon.svg`), sürüm 0.1.0, Chromium dil paketleri sitenin 9 diline indirildi, LZMA DMG: **86 MB** (`dist/release/Stajyer.dmg`). DMG'den açılıp 8 sn hatasız çalıştığı denendi.
+- **İmza:** Developer ID / noter onayı yok (bu Mac'te yalnızca "Apple Development" sertifikası var); uygulama ad-hoc imzalı. İndiren kişi ilk açılışta Sistem Ayarları › Gizlilik ve Güvenlik › "Yine de Aç" demek zorunda.
+- **R2 + Worker:** `stajyer-app` bucket'ına site (`web/out`, 34 dosya) ve `download/Stajyer.dmg` yüklendi (`deploy/upload.sh`). `deploy/worker.js` R2'den sunuyor: `/` → index.html, bilinmeyen adres → 404.html (404), `_next/static` bir yıl önbellek, DMG `attachment` + Range (devam ettirilebilir indirme), www → apex yönlendirme. workers.dev üzerinde denendi: sayfa 200, olmayan sayfa 404, DMG 90 240 531 bayt, Range 206.
+- **Site:** "macOS için indir" artık `https://stajyer.app/download/Stajyer.dmg`.
+- **Bekleyen:** stajyer.app'teki Vercel A kaydı silinince `cd deploy && wrangler deploy` alan adını bağlar (Worker'ın Cloudflare oturumunda DNS düzenleme yetkisi yok). GitHub bağlantısı hâlâ yer tutucu.

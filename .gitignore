@@ -2,3 +2,8 @@ node_modules/
 .context/
 dist/
 .DS_Store
+
+src/native/prebuilt/
+
+# wrangler local state
+deploy/.wrangler/

@@ -2,6 +2,7 @@
 // browser URLs, clicked controls and how their state changed. In memory only, last 15 minutes.
 
 const { spawn, execFile } = require('node:child_process');
+const { copyPrebuilt } = require('./prebuilt');
 const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -56,6 +57,7 @@ class ActivityWatcher extends EventEmitter {
       /* missing */
     }
     if (!stale) return Promise.resolve();
+    if (copyPrebuilt('stajyer-watch', this.bin)) return Promise.resolve();
     fs.mkdirSync(path.dirname(this.bin), { recursive: true });
     return new Promise((resolve, reject) =>
       execFile('/usr/bin/swiftc', ['-O', SOURCE, '-o', this.bin], { timeout: 180000 }, (err) => (err ? reject(err) : resolve())),
