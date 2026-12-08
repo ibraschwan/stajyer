@@ -52,6 +52,14 @@ export function Island({
         className={`island${open ? ' open' : ''}`}
         transition={{ type: 'spring', stiffness: 420, damping: 36 }}
         onClick={() => !open && setOpen(true)}
+        // Reachable from the keyboard like any button: Tab to it, Enter/Space opens it.
+        tabIndex={open ? -1 : 0}
+        onKeyDown={(e) => {
+          if (!open && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
         role={open ? 'dialog' : 'button'}
         aria-label="Stajyer"
         data-target="island"

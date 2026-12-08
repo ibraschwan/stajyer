@@ -196,3 +196,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Yapılan:** Yalnızca test mesajlarımla başlayan ve zamanı testlerle örtüşen 3 dosya silindi (`~/.claude/projects/-Users-ibrahim/` altında 2, `~/.codex/sessions/2026/12/08/` altında 1). Kod değişikliği yok.
 - **Süreç düzeltmesi:** Canlı uygulama testlerinden sonra ajanın oturum deposu da temizlenecek.
 - **Ürün sorusu:** Gerçek kullanıcılarda da Stajyer sohbetleri Claude Code geçmişine karışıyor; "Sana sorulacaklar"a eklendi.
+
+### 22. Kapalı ada klavyeyle açılamıyordu (erişilebilirlik)
+- **Ön temizlik:** Gecenin başındaki `test:agents` koşusundan kalan test oturumları silindi: Antigravity'de 2 (`~/.gemini/antigravity-cli/brain/…`), Codex'te 1 (`~/.codex/sessions/2026/12/08/…`). OpenCode oturumu kendi SQLite veritabanında; şemasına dokunmamak için silinmedi (1 kısa "favourite colour" test oturumu kalıyor).
+- **Sorun:** Kapalı ada `role="button"` ama odaklanamıyordu; Tab ile gezen ziyaretçi adaya ulaşamıyor, Enter/Space ile açamıyordu (yalnızca ⌘⏎ çalışıyordu).
+- **Düzeltme:** Kapalıyken `tabIndex=0`, Enter/Space açar, odak halkası (`:focus-visible`) görünür; açılınca giriş kutusu odaklanır.
+- **Test:** tsc + build temiz; gerçek tuş olaylarıyla: Tab ile adaya ulaşılıyor ✓, Enter açıyor ✓, giriş kutusu odakta ✓. Tur baştan sona, `keys` senaryosu ✓.

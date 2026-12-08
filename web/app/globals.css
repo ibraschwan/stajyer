@@ -2297,3 +2297,8 @@ kbd {
   background: #fff;
   border-bottom: 0;
 }
+
+.island:focus-visible {
+  outline: 2px solid var(--blue-400);
+  outline-offset: 2px;
+}
