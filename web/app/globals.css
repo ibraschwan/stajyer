@@ -1060,8 +1060,6 @@ kbd {
 }
 .pl-label {
   position: absolute;
-  left: 4px;
-  top: calc(100% + 10px);
   white-space: nowrap;
   padding: 6px 10px;
   border-radius: 10px;
@@ -1070,6 +1068,20 @@ kbd {
   color: #fff;
   background: #1e2024;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.pl-label.right {
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.pl-label.left {
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.pl-label.below {
+  left: 4px;
+  top: calc(100% + 10px);
 }
 .pl-tick {
   position: absolute;

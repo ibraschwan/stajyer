@@ -34,3 +34,8 @@ Yeni özellik yok; yalnızca düzeltme. Geri alınanlar da burada.
 - **Düzeltme:** Bir adım başladığında hedef adanın altında kalıyorsa ada hap haline küçülür (hapta "Adım 1/1" görünmeye devam eder). Hedef açıktaysa ada açık kalır.
 - **Test:** tsc + build temiz. Yeni `shot-tour.js … chips` senaryosu dört öneri düğmesini temiz masaüstünden tek tek tıklıyor: dördü de hedefi buluyor, hepsi ekranın içinde (TR ve EN). Tur baştan sona oynadı.
 - **Not:** "İndir" etiketinin altındaki "Kaynak kod" bağlantısını biraz örtmesi küçük bir görsel kusur, sonraya kaldı.
+
+### 6. İşaretçi etiketi bir sonraki adımı örtüyordu
+- **Sorun:** "2/2 · Grafik" gibi etiketler hedefin altına konuyordu; Ekle menüsünde "Metin kutusu"/"Şekil" öğelerini, İndir penceresinde "Kaynak kod" bağlantısını örtüyordu.
+- **Düzeltme:** Etiket hedefin sağına, sığmazsa soluna, o da olmazsa altına konur.
+- **Test:** tsc + build temiz; `chips` senaryosu dört hedefi buluyor; tur baştan sona oynadı; ekran görüntülerinde menü öğeleri ve bağlantı açık. (5. turdaki "İndir etiketi" notu bununla kapandı.)

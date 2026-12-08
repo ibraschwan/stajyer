@@ -333,6 +333,11 @@ export function TourBar({ caption, step, total, onStop }: { caption: string | nu
 
 type Rect = { x: number; y: number; w: number; h: number };
 
+// Put the label beside the target, not under it: under it sits what comes next (a menu's items, a link).
+const LABEL_ROOM = 200;
+const side = (r: Rect) =>
+  typeof window === 'undefined' ? 'below' : r.x + r.w + 18 + LABEL_ROOM < window.innerWidth ? 'right' : r.x - 18 - LABEL_ROOM > 0 ? 'left' : 'below';
+
 export function Pointer({
   step,
   fallback,
@@ -396,7 +401,7 @@ export function Pointer({
             transition={{ type: 'spring', stiffness: 300, damping: 24 }}
             style={{ left: rect.x - 6, top: rect.y - 6, width: rect.w + 12, height: rect.h + 12 }}
           >
-            <span className="pl-label">
+            <span className={`pl-label ${side(rect)}`}>
               {usingFallback && fallback ? `${first}: ${fallback.label}` : total > 1 ? `${stepNo}/${total} · ${step.label}` : step.label}
             </span>
           </motion.div>
