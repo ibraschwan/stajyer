@@ -86,7 +86,7 @@
     const sel = h(
       'select',
       { class: 'popup', onchange: (e) => onchange(e.target.value), ...extra },
-      options.map(([v, label]) => h('option', { value: v }, label)),
+      options.map(([v, label, disabled]) => h('option', { value: v, disabled: !!disabled }, label)),
     );
     sel.value = value;
     if (sel.selectedIndex < 0 && options.length) sel.selectedIndex = 0;
@@ -262,6 +262,16 @@
     ['off', 'Kapalı'],
   ];
   const keyName = (list, k) => (list.find(([v]) => v === k) || [k, k])[1];
+  // The hide key and the push-to-talk key must differ: on the same key a 220–400 ms press both
+  // starts listening (hold) and counts as a tap (hide). "control" (either side) also clashes with
+  // "control-right", as main.js matches a sideless setting on both sides.
+  const keysClash = (a, b) => {
+    if (!a || !b || a === 'off' || b === 'off') return false;
+    const [ka, sa] = a.split('-');
+    const [kb, sb] = b.split('-');
+    return ka === kb && (!sa || !sb || sa === sb);
+  };
+  const keyOptions = (list, other, otherName) => list.map(([v, label]) => (keysClash(v, other) ? [v, `${label} (${otherName} kullanıyor)`, true] : [v, label]));
   const EFFORTS = [
     ['default', 'Varsayılan'],
     ['low', 'Düşük'],
@@ -444,7 +454,7 @@
                 icon: ['eyeOff', C.graphite],
                 title: 'Gizleme tuşu',
                 desc: hideDesc,
-                ctrl: popup(HIDE_KEYS, s.hideKey, (v) => save({ hideKey: v })),
+                ctrl: popup(keyOptions(HIDE_KEYS, s.pttKey || 'option-right', 'bas-konuş'), s.hideKey, (v) => save({ hideKey: v })),
                 keys: 'gizle göster control fn',
               }),
               row({
@@ -466,7 +476,7 @@
                 icon: ['mic', C.red],
                 title: 'Bas-konuş tuşu',
                 desc: 'Basılı tutup konuş; bırakınca ekranınla birlikte gönderilir.',
-                ctrl: popup(PTT_KEYS, s.pttKey || 'option-right', (v) => save({ pttKey: v })),
+                ctrl: popup(keyOptions(PTT_KEYS, s.hideKey, 'gizleme'), s.pttKey || 'option-right', (v) => save({ pttKey: v })),
                 keys: 'ptt konuş mikrofon',
               }),
             ],

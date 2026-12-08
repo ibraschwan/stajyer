@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 51 site + 40 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 51 site + 41 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -9,7 +9,7 @@
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
-- **Uygulama · Ayarlar:** Aynı kısayol iki işe atanamıyor (U40); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Ayarlar:** Aynı kısayol ya da tek tuş iki işe atanamıyor (U40–U41); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -534,3 +534,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** U40'ın sitedeki karşılığı: demo Ayarlar → Kısayollar'da "Show / hide"a "Look at screen"in birleşimi (⌘ ⏎) verilebiliyordu; masaüstünün klavye işleyicisi ilk eşleşmeyi çalıştırdığı için ikinci kısayol ölü kalıyordu.
 - **Düzeltme:** Kaydedici diğer kısayolun birleşimini kaydetmiyor; turuncu "⚠ <diğer kısayolun adı>" gösterip 1,6 sn sonra yeniden kısayol istiyor. Ad, zaten 9 dilde çevrili kısayol adından geliyor (yeni metin yok).
 - **Test:** tsc + build temiz; gerçek tuşlarla: ⌘⏎ → "⚠ Look at screen", 1,8 sn sonra "Press shortcut…"; ⌥K → "⌥ K" kaydedildi, diğeri "⌘ ⏎" kaldı ✓. `npm run test:site` 15/15.
+
+### U41. Gizleme tuşu ve bas-konuş tuşu aynı seçilebiliyordu (UX)
+- **Sorun:** Kısayollar → Tek tuş'ta gizleme ve bas-konuş için aynı tuş (ya da örtüşen tuşlar: gizleme "Control" = iki taraf, bas-konuş "Sağ Control") seçilebiliyordu. Yerel yardımcıda dokunma ≤400 ms, bas-konuş 220 ms basılı tutunca başlıyor (`stajyer-keys.swift`, `main.js`); aynı tuşta 220–400 ms'lik bir basış hem dinlemeyi başlatıp hem de bırakınca "dokunma" sayılıp adayı gizliyordu.
+- **Düzeltme:** İki açılır listede diğerinin kullandığı (ya da onunla örtüşen) tuş devre dışı ve "(bas-konuş kullanıyor)" / "(gizleme kullanıyor)" diye işaretli. Eşleşme kuralı `main.js`'teki `keyMatches` ile aynı (taraf belirtilmemişse iki taraf).
+- **Test:** `node --check` ✓; sahte API'li Ayarlar: gizleme=Control, bas-konuş=Sağ Option iken gizleme listesinde iki Option seçeneği, bas-konuş listesinde Sağ Control devre dışı ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
