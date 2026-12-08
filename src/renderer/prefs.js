@@ -983,7 +983,7 @@
         const aboutCard = h(
           'section',
           { class: 'group' },
-          h('div', { class: 'card about' }, h('div', { class: 'big', html: SF.ring }), h('h2', {}, 'Stajyer'), h('p', {}, `Sürüm ${i.version || '—'}`), h('p', {}, 'Ekranındaki, bilgisayarındaki ajanlarla çalışan asistan.')),
+          h('div', { class: 'card about' }, h('div', { class: 'big', html: SF.ring }), h('h2', {}, 'Stajyer'), h('p', {}, `Sürüm ${i.version || '—'}`), h('p', {}, 'Ekranını gören stajyer. Mac’indeki ajanınla düşünür.')),
         );
         aboutCard.dataset.search = 'stajyer sürüm';
         return [

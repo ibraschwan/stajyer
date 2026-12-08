@@ -144,3 +144,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Döküm dört satıra ulaşınca tek satıra dönüyordu; ziyaretçi satırların kaybolduğunu, pencerenin bozulduğunu görüyordu (turun son karesi tam bu ana denk geliyordu).
 - **Düzeltme:** Satırlar gerçek bir döküm gibi birikir ve sonda kalır; en yeni satır (karşı tarafın sorusu) görünür kalır ve "Söyleyebileceğin" notuyla eşleşir.
 - **Test:** tsc + build temiz; tur baştan sona oynadı; son karede dört satır, en yenisi görünür, koyu kaydırma çubuğu.
+
+### U7. Ayarlar › Hakkında'daki tanıtım cümlesi bozuk ve markadan farklıydı (UI metni)
+- **Sorun:** "Ekranındaki, bilgisayarındaki ajanlarla çalışan asistan." Hem dil olarak aksak hem sitede/tanıtımda kullanılan marka cümlesinden ("Ekranını gören stajyer.") farklı.
+- **Düzeltme:** "Ekranını gören stajyer. Mac'indeki ajanınla düşünür." Uygulamada başka "asistan" kalıbı kalmadı ("Genel asistan" mod adı hariç).
+- **Test:** `node --check` ✓; `shot-app.js` 23 görüntü; paketlendi, yeniden başlatıldı, günlükte hata yok.
+- **Ayrıca bakıldı:** Toplantı & transkript sayfası tutarlı.
