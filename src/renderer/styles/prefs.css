@@ -962,3 +962,9 @@ html.opaque .sidebar {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 0.95em;
 }
+
+/* Shortcut recorder: the pressed combination belongs to the other shortcut (not saved). */
+.keys.recording.taken {
+  color: #ff9f0a;
+  border-color: rgba(255, 159, 10, 0.6);
+}

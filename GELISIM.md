@@ -1,6 +1,6 @@
 # Gelişim günlüğü (stajyer.app)
 
-## ☀️ Sabah özeti (8 Aralık gecesi: 50 site + 39 uygulama turu)
+## ☀️ Sabah özeti (8 Aralık gecesi: 50 site + 40 uygulama turu)
 
 **Senden önce gereken (pazarlamadan önce):** GitHub ve indirme bağlantıları hâlâ yer tutucu; paylaşım önizlemesi (OG görseli) ve dil başına başlık yok. İkisi de aşağıda "Sana sorulacaklar"ın ilk iki maddesi.
 
@@ -9,7 +9,7 @@
 - **Uygulama · Hata ve gizlilik:** Bozuk ayar/geçmiş dosyası artık uygulamayı çökertmiyor, dosya yedeklenip varsayılanla açılıyor (U34). Yeni kullanıcının panelinde "null" yazıyordu, düzeldi (U32). Durdur'dan hemen sonra sorulan sorunun cevabı kayboluyordu, düzeldi ve test yakalıyor (U15). Tuş dinleyicisi her Command/Shift/Option basışını diske yazıyordu; artık yazmıyor, eski kayıtlar silindi (U4).
 - **Uygulama · İlk açılış (tanıtım):** Hiç ajan ya da Whisper yoksa bunu açıkça söylüyor (U29, U30); "konuşur" diye olmayan bir özelliği vaat etmiyor (U28); ajanlar 2×2, kurulu olanlar önde (U23); izin adımında tek birincil düğme (U24) ve ekrana sığıyor (U2).
 - **Uygulama · Ada ve panel:** Ajanda oturum kapalıysa Türkçe "giriş yap" yönergesi (U35); Whisper yoksa bas-konuş konuşmadan önce söylüyor ve Ayarlar’a götürüyor (U31); cevap akarken yazılan ek soru Enter'la gidiyor (U16); kurulu olmayan ajan hatasında "Ajanı seç" düğmesi (U9); mod menüsü kesilmiyor (U10); gösterme etiketi düğmenin yanında (U19); panelin altı tekrar etmiyor, gizleme tuşunu gösteriyor (U20).
-- **Uygulama · Ayarlar:** Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
+- **Uygulama · Ayarlar:** Aynı kısayol iki işe atanamıyor (U40); Bölüm başlıkları, panelin ve adanın küçük yazıları, mavi düğmeler AA kontrastında (U36–U38); Ajan kurulu değilse "bulunamadı" diyor (U33); Ajan listesi sitedeki gibi renkli rozetli (U21); mod açıklamaları Türkçe (U25); İzinler'de "Aç" yalnızca eksik izinde (U27); Whisper satırı sade: tek satır yol, "Hazır · MLX" (U22, U26); "Hareketi azalt" desteği (U13); koyu kaydırma çubukları (U8).
 - **Site · Kritik:** Çerez/site verisi engelli tarayıcılarda site hiç açılmıyordu ("This page couldn't load"); düzeldi, testi var (44).
 - **Site · Doğruluk:** İndirme penceresi ses için Whisper gerektiğini söylüyor (41).
 - **Site · Diller:** Açılışta bir an Türkçe görünmüyor (42; 404 sayfasındaki yan etkisi 50’de düzeldi); İngilizce ve diğer dillerde turun cevapları (30) ve sekme başlığı (36) artık Türkçe kalmıyor; Japonca/Çince cevaplar akarak geliyor (31).
@@ -523,3 +523,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** 42. turda eklenen "dil yüklenene kadar sayfayı gizle" betiği ortak sayfa düzeninde olduğu için 404 sayfasında da çalışıyordu. 404 sayfasında gizlemeyi kaldıracak dil sağlayıcısı yok; dili Türkçe olmayan ziyaretçi, yanlış yazılmış/eski bir paylaşım bağlantısıyla geldiğinde 1,5 sn'lik güvenlik süresi dolana kadar boş bir sayfa görüyordu (1,2 sn'deki ekran görüntüsü bomboştu). Kontrast denetimi gizli öğeleri atladığı için "all pass" demişti; yakalayan ekran görüntüsü oldu. (Yerel `python http.server` bilinmeyen adreslerde kendi "Error response" sayfasını döndürdüğü için ölçüm `/404.html` üzerinden yapıldı; gerçek barındırıcılar `404.html`'i kullanır.)
 - **Düzeltme:** Betik yalnızca ana sayfada (`/` ya da `/index.html`) çalışıyor.
 - **Test:** build temiz; Almanca kayıtlı ziyaretçi: 404 sayfası 300 ms'de görünür, başlık yerinde ✓; ana sayfa yine doğrudan Almanca açılıyor (69 ms) ✓. Kalıcı: `scripts/check-404.js` → `npm run test:site` 15. kontrol. `npm run test:site` 15/15.
+
+### U40. Aynı kısayol iki işe atanınca biri sessizce kayboluyordu (UX)
+- **Kontrol (gece boyunca yapılan uygulama değişikliklerinin yan etkileri, 50. turdaki dersten sonra):** `test:bridge` ✓, `test:stt` ✓; günlükte yeni hata yok, `.corrupt` dosyası oluşmamış (U34), test oturumu kalıntısı yok. `test:interrupt` yalnızca `claude.js`'i kullanıyor ve o dosya U16'dan beri değişmedi.
+- **Sorun:** Kısayollar'da "Göster / gizle"ye "Ekrana bak"ın birleşimi (ör. ⌘⏎) verilebiliyordu. İkinci kayıt `globalShortcut.register` ile başarısız oluyor, uyarı ("Kısayol kaydedilemedi") Ayarlar'da değil adada çıkıyor ve kısayollardan biri çalışmıyordu.
+- **Düzeltme:** Kaydedici diğer kısayolun birleşimini kaydetmiyor; düğmede turuncu "“Ekrana bak” bunu kullanıyor" yazar, 1,6 sn sonra "Kısayola basın…"ya döner, kayıt sürer.
+- **Test:** `node --check` ✓; sahte API'li Ayarlar: Göster/gizle'ye ⌘⏎ → uyarı, ayar `Alt+Space` olarak kaldı ✓; ardından ⌥K → `Alt+K` kaydedildi ✓; görüntü. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.

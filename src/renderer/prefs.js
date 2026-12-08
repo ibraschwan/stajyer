@@ -160,7 +160,9 @@
   const keyParts = (accel) => (accel ? accel.split('+').map((p) => PRETTY[p] || p) : []);
   const keycaps = (parts, cls = 'keys') => h('span', { class: cls }, parts.length ? parts.map((p) => h('span', { class: 'k' }, p)) : h('span', { class: 'value' }, 'Yok'));
 
-  function recorder(accel, onchange) {
+  // `taken`: the other shortcut's accelerator and name. Saving the same combination twice made the
+  // second one fail to register; the warning went to the island and the shortcut was silently lost.
+  function recorder(accel, onchange, taken = null) {
     const b = h('button', { class: 'keys', title: 'Değiştirmek için tıklayıp yeni kombinasyona basın' });
     const show = (a) => b.replaceChildren(...keyParts(a).map((p) => h('span', { class: 'k' }, p)));
     show(accel);
@@ -175,6 +177,15 @@
         e.stopPropagation();
         if (e.key === 'Escape') return stop();
         const a = accelFromEvent(e);
+        if (a && taken && taken.accel === a) {
+          b.textContent = `“${taken.name}” bunu kullanıyor`;
+          b.classList.add('taken');
+          setTimeout(() => {
+            b.classList.remove('taken');
+            if (stop) b.textContent = 'Kısayola basın…'; // still recording: ask again
+          }, 1600);
+          return;
+        }
         if (a) {
           stop(a);
           onchange(a);
@@ -421,8 +432,8 @@
           group(
             'Her yerde',
             [
-              row({ icon: ['camera', C.blue], title: 'Ekrana bak ve yardım et', desc: 'Ekranı ve konuşmayı görüp yardım eder; kutuda yazı varsa onu sorar.', ctrl: recorder(s.assistShortcut, (v) => save({ assistShortcut: v })), keys: 'kısayol assist' }),
-              row({ icon: ['island', C.indigo], title: 'Göster / gizle', desc: 'Adayı açar ya da kapatır.', ctrl: recorder(s.toggleShortcut, (v) => save({ toggleShortcut: v })), keys: 'kısayol toggle' }),
+              row({ icon: ['camera', C.blue], title: 'Ekrana bak ve yardım et', desc: 'Ekranı ve konuşmayı görüp yardım eder; kutuda yazı varsa onu sorar.', ctrl: recorder(s.assistShortcut, (v) => save({ assistShortcut: v }), { accel: s.toggleShortcut, name: 'Göster / gizle' }), keys: 'kısayol assist' }),
+              row({ icon: ['island', C.indigo], title: 'Göster / gizle', desc: 'Adayı açar ya da kapatır.', ctrl: recorder(s.toggleShortcut, (v) => save({ toggleShortcut: v }), { accel: s.assistShortcut, name: 'Ekrana bak' }), keys: 'kısayol toggle' }),
             ],
             'Değiştirmek için kutuya tıklayıp yeni kombinasyona basın. Esc iptal eder.',
           ),
