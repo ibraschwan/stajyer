@@ -570,3 +570,6 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Adanın geçmiş listesinde çöp kutusu, sohbeti açmak için tıklanan satırın üstünde duruyor ve tek tıkla, onaysız siliyordu (U43'teki mod silmenin karşılığı).
 - **Düzeltme:** İki adım: ilk tıklama simgeyi kırmızı yapar, ipucu "Silmek için tekrar tıkla"; 3 sn içinde ikinci tıklama siler, yoksa eski haline döner.
 - **Test:** `node --check` ✓; canlı uygulamada (geçici hata ayıklama portu) yalnızca ilk adım denendi: `armed=true`, 36/36 sohbet duruyor, 3,3 sn sonra `armed=false` ✓ (ikinci tıklama yapılmadı, hiçbir sohbet silinmedi). Uygulama portsuz yeniden açıldı; geçmiş (36 sohbet, aynı kimlikler) ve ayarlar değişmedi, günlükte hata yok.
+
+### 55. Kontrol turu: düzeltilecek sorun bulunmadı (site)
+- Statik HTML yapısı (arama motorları ve ekran okuyucular): tek `<h1>` ("Ekranını gören stajyer."), 7 `<h2>`, bir `<main>`; `<img>` yok; `aria-hidden` olmayan 3 SVG'nin hepsi `aria-hidden` kapların içinde (duvar kağıdı, işaretçi ve hayalet imleç katmanları); `target="_blank"` bağlantılarının hepsinde `noopener`.
