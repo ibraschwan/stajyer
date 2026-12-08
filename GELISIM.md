@@ -217,3 +217,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Uygulamada hiç `prefers-reduced-motion` kuralı yoktu: adanın giriş/çıkış animasyonları, nabız/dalga/parıltı efektleri, tanıtımdaki süzülen küre ve özellikle ekranda kavis çizerek uçan gösterme imleci, "Hareketi azalt" açık kullanıcıda da hareket ediyordu.
 - **Düzeltme:** Ortak `tokens.css`'te hareket azaltıldığında animasyon/geçişler anında biter, döngüler durur. Gösterme imleci uçmak yerine hedefte belirir. Hedef halkası (normalde büyüyüp sönen) sabit ve görünür kalır; tek seferlik animasyon son karesinde görünmez kalmasın diye ayrıca ele alındı.
 - **Test:** `node --check` ✓. İmleç sayfası Electron'da `force-prefers-reduced-motion` ile: halka animasyon yok, opaklık 0,85, ölçek 1 (normalde büyüyen animasyon sürüyor). `shot-app.js` 23 görüntü; paketlendi, yeniden başlatıldı, günlükte hata yok.
+
+### 24. Sitedeki yay animasyonları "Hareketi azalt"a uymuyordu (erişilebilirlik)
+- **Sorun:** 23. tur yalnızca turun kendiliğinden oynamasını durdurmuştu; pencere açılışları, ada yayları, işaretçi ve hayalet imleç `motion` ile çiziliyor ve sistem tercihini dikkate almıyordu.
+- **Düzeltme:** Tüm site `MotionConfig reducedMotion="user"` içinde: hareket azaltılmışsa konum/ölçek animasyonları atlanır, yalnızca opaklık geçişleri kalır.
+- **Test:** tsc + build temiz; `force-prefers-reduced-motion` ile Tablolar açılırken 60. ms'de `transform: none` (normalde 0,957 ölçek + kayma); tur kendiliğinden başlamıyor, bildirim görünür; normal modda TR tur baştan sona.

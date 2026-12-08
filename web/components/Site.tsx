@@ -1,5 +1,6 @@
 'use client';
 
+import { MotionConfig } from 'motion/react';
 import { LangProvider } from '@/lib/i18n';
 import { About } from './apps';
 import { Desktop } from './Desktop';
@@ -20,10 +21,13 @@ function Mobile() {
 export function Site() {
   return (
     <LangProvider>
-      {/* Desktop / laptop: the page is a Mac with Stajyer running on it. */}
-      <Desktop />
-      {/* Phones: a Mac can't be faked on a phone; a calm page instead. */}
-      <Mobile />
+      {/* "Reduce motion" in the OS: windows and the island snap instead of springing. */}
+      <MotionConfig reducedMotion="user">
+        {/* Desktop / laptop: the page is a Mac with Stajyer running on it. */}
+        <Desktop />
+        {/* Phones: a Mac can't be faked on a phone; a calm page instead. */}
+        <Mobile />
+      </MotionConfig>
     </LangProvider>
   );
 }
