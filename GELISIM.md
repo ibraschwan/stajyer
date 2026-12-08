@@ -385,3 +385,9 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** İzinler sayfasında dört satırın hepsinde "İzin verildi"nin yanında "Aç" düğmesi duruyordu; eksik olan tek izin (Giriş İzleme) kalabalıkta kayboluyordu. Ekran bağlamı, Gösterme ve Toplantı sayfaları ise düğmeyi yalnızca izin eksikken gösteriyordu.
 - **Düzeltme:** İzinler sayfası da diğerleri gibi: "Aç" yalnızca eksik izinde.
 - **Test:** `node --check` ✓; `scripts/shot-app.js` İzinler sayfası: verilmiş 3 satır sade, Giriş İzleme'de "Aç" ✓. Paketlendi, yeniden başlatıldı, günlükte hata yok, port kapalı.
+
+### 38. Kontrol turu: düzeltilecek sorun bulunmadı (site)
+- "Is it free?" cevabı (37): "Nasıl çalışır" SSS bölümünde açılıyor, altında "How do I download it?" çipi ✓.
+- Favicon: `layout.tsx`'te data-URI halka simgesi zaten var (yanlışlıkla eklenen `app/icon.svg` geri alındı, commit yok). `/favicon.ico` 404'ü yalnızca eski istemcileri ilgilendiriyor; robots/sitemap/OG görseli yok, bunlar "Sana sorulacaklar"daki meta/OG maddesine dahil.
+- Ayarlar araması: sonuç yoksa "No results"; "mic" İzinler'i buluyor (sitenin toplantı sayfasında mikrofon satırı yok, doğru).
+- İtalyanca Apple/dil/Pencere menüsü, panel ve Ayarlar 1440×900'de düzgün; Pencere menüsü adları 9 dilde macOS'un kendi adlarıyla uyumlu (İtalyanca "Contrai", Fransızca "Placer dans le Dock", Japonca "しまう").
