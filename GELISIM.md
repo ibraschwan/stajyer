@@ -82,3 +82,8 @@ Uygulama testleri: `npm run test:bridge`, `npm run test:interrupt`, `npm run tes
 - **Sorun:** Sayfa açılınca ziyaretçi boş bir masaüstü ve altta "Bu Mac canlı…" görüyordu; ürünün ne olduğu ilk karede hiçbir yerde yoktu (1920×1080'de daha da boş görünüyor). Hayalet imleç de tam bu yazının üstünde başlıyordu.
 - **Düzeltme:** Turun ilk açıklaması ürünün tek cümlelik tanımıyla başlar, kalın: "**Ekranını gören stajyer.** Bu Mac canlı…" (9 dilde mevcut çevirilerden, yeni metin yok). İlk sahne 3,4 sn. Hayalet imleç ekranın ortasından başlar.
 - **Test:** tsc + build temiz; tur TR, EN (1440×900) ve DE (1024×700) baştan sona oynadı; 1920×1080'de düzen ve tur sorunsuz.
+
+### U2. Tanıtımın izin adımında son kart düğmelerin altında kalıyordu
+- **Sorun:** İlk açılış tanıtımının 3. adımında ("Birkaç izin lazım") dört izin kartı pencereye sığmıyordu: "Giriş izleme" kartı Geri/Devam düğmelerinin altında kalıyor, altındaki not ("macOS izninden sonra…") düğmelerle çakışıyordu. Pazarlamadan gelen her yeni kullanıcının ilk dakikada gördüğü ekran.
+- **Düzeltme:** Yalnızca bu adım için daha sıkı düzen (başlık/alt metin boşlukları, kart iç boşluğu, simge 30 px, açıklama 11,5 px). Metinler aynı.
+- **Test:** Canlı uygulamada (CDP) ölçüm: son kart 417 px, not 442 px'te bitiyor, düğmeler 475 px'te başlıyor (önce kart düğmelerin altına giriyordu). Diğer 5 adımın ekran görüntüleri temiz. `npm run test:stt` ✓ (MLX Whisper, cümle 354 ms'de doğru). Paketlendi; tanıtım adımı eski haline (0) döndürüldü, uygulama normal açılışla yeniden başlatıldı, günlükte hata yok, hata ayıklama portu kapalı.
